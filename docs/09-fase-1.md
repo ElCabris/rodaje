@@ -105,9 +105,39 @@ Las metas son una propuesta, no una medida. Si no se cumplen, compara con los ti
 
   ```
   git config user.email
-  git log --format='%an <%ae>' | sort -u
+  git log --format='%an <%ae>%n%cn <%ce>' | sort -u
   ```
 
-  Si prefieres uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*. Los commits que ya existen conservan el anterior hasta reescribir el historial, y eso solo es sencillo antes de publicar.
+  Si prefieres uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*.
+- [ ] **Si decides cambiarlo, reescribir el historial antes de publicar.** Después obligaría a todos a volver a clonar. Con el árbol limpio (`git status`), y con tu dirección en lugar de `CORREO_NUEVO`:
+
+  ```
+  git config --local user.email 'CORREO_NUEVO'
+  git bundle create ../rodaje-historial-anterior.bundle main
+  git filter-branch --env-filter '
+    GIT_AUTHOR_EMAIL="$(git config user.email)"
+    GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+    export GIT_AUTHOR_EMAIL GIT_COMMITTER_EMAIL
+  ' -- main
+  ```
+
+  Cambia el correo del autor y del *committer* en todos los commits. El contenido, las fechas y los mensajes se conservan; el identificador de cada commit sí cambia. Git muestra una advertencia sobre `filter-branch`: se puede ignorar en un historial lineal como este.
+
+  Para comprobarlo, el primer comando no debe mostrar nada y el segundo solo el correo nuevo:
+
+  ```
+  git diff refs/original/refs/heads/main main
+  git log --format='%ae%n%ce' main | sort -u
+  ```
+
+  Con eso confirmado, quita del repositorio los commits con el correo anterior:
+
+  ```
+  git update-ref -d refs/original/refs/heads/main
+  git reflog expire --expire=now --all
+  git gc --prune=now
+  ```
+
+  El archivo `rodaje-historial-anterior.bundle`, junto a la carpeta del proyecto, conserva el historial de antes: no lo publiques. Para volver a él: `git fetch ../rodaje-historial-anterior.bundle main && git reset --hard FETCH_HEAD`.
 - [ ] **Confirmar `app.rodaje`** como identificador definitivo. Después de publicar la app no se puede cambiar sin perder a los usuarios y sus datos.
 - [ ] Comprobar que no se cuela información personal: `git ls-files | grep -E '\.(db|bmoto|jks|keystore)$|key\.properties|\.env'` solo debe mostrar los respaldos ficticios de `test/data/respaldo/publicados/`.
