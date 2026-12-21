@@ -6,6 +6,7 @@ library;
 export 'src/consumo.dart';
 export 'src/estadistica.dart';
 export 'src/fecha.dart';
+export 'src/intervalos.dart';
 export 'src/odometro.dart';
 export 'src/resultado.dart';
 export 'src/unidades.dart';
