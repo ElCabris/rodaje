@@ -4,6 +4,7 @@
 // debug las cifras no sirven: el código no está compilado de antemano.
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:rodaje/data/adjuntos/almacen.dart';
 import 'package:rodaje/data/db/apertura.dart';
 import 'package:rodaje/data/db/base.dart';
 import 'package:rodaje/data/db/escritura.dart';
@@ -21,9 +23,20 @@ const _contrasena = 'contraseña ficticia';
 
 /// Unos cinco años de uso intenso.
 const _lecturas = 2000;
+const _fotos = 60, _bytesPorFoto = 300 * 1024;
 const _repeticiones = 3;
 
-Future<void> _llenar(BaseRodaje base) async {
+Future<void> _llenar(BaseRodaje base, AlmacenDeAdjuntos almacen) async {
+  // Bytes al azar: no se comprimen, igual que una foto.
+  final azar = Random(1);
+  final fotos = [
+    for (var i = 0; i < _fotos; i++)
+      almacen.guardar(
+        Uint8List.fromList([
+          for (var j = 0; j < _bytesPorFoto; j++) azar.nextInt(256),
+        ]),
+      ),
+  ];
   final escritor = await Escritor.crear(base, dispositivo: 'medicion');
   await escritor.transaccion((e) async {
     await e.insertar(
@@ -60,6 +73,19 @@ Future<void> _llenar(BaseRodaje base) async {
         ),
       );
     }
+    for (final (i, sha) in fotos.indexed) {
+      await e.insertar(
+        base.attachments,
+        AttachmentsCompanion(
+          id: Value('f$i'),
+          entryId: Value('r$i'),
+          sha256: Value(sha),
+          mime: const Value('image/jpeg'),
+          bytes: const Value(_bytesPorFoto),
+          kind: const Value('photo'),
+        ),
+      );
+    }
   });
 }
 
@@ -90,10 +116,14 @@ Stream<List<String>> _medir() async* {
   final temporal = await getTemporaryDirectory();
   final carpeta = await temporal.createTemp('medicion_');
   final archivo = File(p.join(carpeta.path, 'ficticia.db'));
+  final almacen = AlmacenDeAdjuntos.junto(archivo);
   final base = await abrirBase(archivo);
   try {
-    await _llenar(base);
-    yield anotar('Registros ficticios: $_lecturas');
+    await _llenar(base, almacen);
+    yield anotar(
+      'Datos ficticios: $_lecturas registros y $_fotos fotos de '
+      '${_bytesPorFoto ~/ 1024} KB',
+    );
 
     final kdf = await Isolate.run(ParametrosKdf.calibrar);
     yield anotar('Argon2id elegido: ${kdf.mib} MiB, t=${kdf.iteraciones}');
@@ -102,7 +132,11 @@ Stream<List<String>> _medir() async* {
       final modo = clave == null ? 'sin contraseña' : 'con contraseña';
       late Uint8List respaldo;
       final crear = await _cronometrar(
-        () async => respaldo = await crearRespaldo(base, contrasena: clave),
+        () async => respaldo = await crearRespaldo(
+          base,
+          adjuntos: almacen,
+          contrasena: clave,
+        ),
       );
       yield anotar(
         'Crear $modo: $crear ms (${(respaldo.length / 1024).round()} KB)',

@@ -8,6 +8,7 @@ import 'package:drift/remote.dart';
 import 'package:motor/motor.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../adjuntos/almacen.dart';
 import '../db/ajustes.dart';
 import '../db/apertura.dart';
 import '../db/base.dart';
@@ -28,16 +29,29 @@ String nombreRespaldo(DateTime cuando) =>
 /// Sin [contrasena] el archivo queda en claro: quien lo tenga puede leerlo.
 Future<Uint8List> crearRespaldo(
   BaseRodaje base, {
+  required AlmacenDeAdjuntos adjuntos,
   String? contrasena,
   ParametrosKdf? kdf,
   DateTime Function() ahora = DateTime.now,
 }) async {
-  final paquete = Paquete(
-    esquema: versionEsquema,
-    creado: ahora(),
-    tablas: await _volcar(base),
-  );
+  final creado = ahora();
+  final (tablas, fotos) = await _leerTodo(base);
+  final carpeta = adjuntos.carpeta.path;
   return Isolate.run(() async {
+    final almacen = AlmacenDeAdjuntos(Directory(carpeta));
+    final leidas = {for (final sha in fotos) sha: almacen.leer(sha)};
+    final paquete = Paquete(
+      esquema: versionEsquema,
+      creado: creado,
+      tablas: tablas,
+      adjuntos: {
+        for (final MapEntry(key: sha, :value) in leidas.entries) sha: ?value,
+      },
+      adjuntosFaltantes: {
+        for (final MapEntry(key: sha, :value) in leidas.entries)
+          if (value == null) sha,
+      },
+    );
     final claro = empaquetar(paquete);
     final archivo = contrasena == null
         ? claro
@@ -52,9 +66,18 @@ Future<Uint8List> crearRespaldo(
         throw RespaldoDanado('la tabla $nombre no se guardó bien');
       }
     }
+    if (leido.adjuntos.length != paquete.adjuntos.length) {
+      throw const RespaldoDanado('una foto no se guardó bien');
+    }
     return archivo;
   });
 }
+
+/// Aparte, para que el isolate no intente llevarse la base.
+Future<(Map<String, TablaVolcada>, List<String>)> _leerTodo(BaseRodaje base) =>
+    base.transaction(
+      () async => (await _volcar(base), (await _fotos(base)).keys.toList()),
+    );
 
 Future<Paquete> _abrir(Uint8List archivo, String? contrasena) async {
   if (!estaCifrado(archivo)) return desempaquetar(archivo);
@@ -120,7 +143,16 @@ Future<Map<String, TablaVolcada>> _volcar(GeneratedDatabase base) =>
       },
     );
 
-/// La base temporal con un respaldo ya comprobado.
+/// Las fotos de los registros vigentes y la fecha de alguno que la usa.
+Future<Map<String, Fecha>> _fotos(GeneratedDatabase base) async => {
+  for (final f in await base.customSelect(consultaAdjuntosVigentes).get())
+    f.read<String>('sha256'): Fecha.leer(f.read('fecha')),
+};
+
+AlmacenDeAdjuntos _fotosDe(File temporal) =>
+    AlmacenDeAdjuntos(Directory('${temporal.path}.adjuntos'));
+
+/// La base temporal con un respaldo ya comprobado, y sus fotos al lado.
 final class RestauracionEnArchivo implements RestauracionLista {
   const RestauracionEnArchivo._(this._temporal, this.resumen);
   final File _temporal;
@@ -159,6 +191,12 @@ Future<RestauracionEnArchivo> prepararRestauracion(
     } else {
       await _llenar(BaseRodaje(conectar(temporal, clave)), paquete);
     }
+    final carpeta = _fotosDe(temporal).carpeta.path;
+    final fotos = paquete.adjuntos;
+    await Isolate.run(() {
+      final almacen = AlmacenDeAdjuntos(Directory(carpeta));
+      fotos.values.forEach(almacen.guardar);
+    });
     // Al abrirla se migra si hace falta, con las mismas comprobaciones que una
     // base instalada.
     final base = BaseRodaje(conectar(temporal, clave));
@@ -261,8 +299,14 @@ Future<ResumenRespaldo> _resumir(BaseRodaje base, Paquete paquete) async {
     null => null,
     final f => Fecha.leer(f),
   };
+  final fotos = await _fotos(base);
   return ResumenRespaldo(
     creado: paquete.creado,
+    fotos: fotos.length,
+    fotosFaltantes: [
+      for (final MapEntry(key: sha, :value) in fotos.entries)
+        if (!paquete.adjuntos.containsKey(sha)) value,
+    ]..sort(),
     motos: [for (final m in motos) m.read('nickname')],
     registros: r.read('n'),
     desde: fecha('desde'),
@@ -323,6 +367,8 @@ Future<File> reemplazarBase(
         throw StateError('La base actual no se cerró bien');
       }
     }
+    // Antes que la base: si algo falla, solo sobran fotos.
+    AlmacenDeAdjuntos.junto(File(ruta)).recibirDe(_fotosDe(File(temporal)));
     // Atómico: si el teléfono se apaga, queda la vieja o la nueva, entera.
     File(temporal).renameSync(ruta);
   });
@@ -332,6 +378,7 @@ Future<File> reemplazarBase(
 const _diarios = ['-journal', '-wal', '-shm'];
 
 void _limpiar(File temporal) {
+  _fotosDe(temporal).borrar();
   for (final sufijo in ['', ..._diarios]) {
     final f = File('${temporal.path}$sufijo');
     if (f.existsSync()) f.deleteSync();

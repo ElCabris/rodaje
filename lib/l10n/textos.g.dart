@@ -1617,6 +1617,18 @@ abstract class Textos {
   /// **'{n, plural, =0{Sin registros} =1{1 registro, del {desde}} other{{n} registros, del {desde} al {hasta}}}'**
   String registrosEntre(int n, String desde, String hasta);
 
+  /// No description provided for @fotosEnRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 foto} other{{n} fotos}}'**
+  String fotosEnRespaldo(int n);
+
+  /// No description provided for @fotosFaltantes.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Falta 1 foto, de un registro del {fechas}. Lo demás está completo.} other{Faltan {n} fotos, de registros del {fechas}. Lo demás está completo.}}'**
+  String fotosFaltantes(int n, String fechas);
+
   /// No description provided for @reemplazaTodo.
   ///
   /// In es, this message translates to:

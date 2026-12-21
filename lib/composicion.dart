@@ -5,6 +5,7 @@ import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'data/adjuntos/sin_uso.dart';
 import 'data/db/ajustes.dart';
 import 'data/db/apertura.dart';
 import 'data/db/base.dart';
@@ -36,10 +37,11 @@ final archivoBaseProvider = FutureProvider<File>((_) async {
 /// La base abierta y lo que cuelga de ella. Tras restaurar un respaldo se
 /// invalida, y todo lo demás se vuelve a leer.
 final entornoProvider = FutureProvider<Entorno>((ref) async {
-  final entorno = await Entorno.abrir(
-    await abrirBase(await ref.watch(archivoBaseProvider.future)),
-  );
+  final archivo = await ref.watch(archivoBaseProvider.future);
+  final entorno = await Entorno.abrir(await abrirBase(archivo));
   ref.onDispose(entorno.base.close);
+  // Al abrir no hay ningún formulario con fotos a medio guardar.
+  await borrarFotosSinUso(entorno.base, archivo);
   return entorno;
 });
 

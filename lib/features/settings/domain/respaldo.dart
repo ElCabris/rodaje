@@ -10,6 +10,8 @@ final class ResumenRespaldo {
     required this.registros,
     this.desde,
     this.hasta,
+    this.fotos = 0,
+    this.fotosFaltantes = const [],
   });
 
   final DateTime creado;
@@ -19,6 +21,10 @@ final class ResumenRespaldo {
   final int registros;
   final Fecha? desde;
   final Fecha? hasta;
+  final int fotos;
+
+  /// Fecha del registro de cada foto que el respaldo no trae.
+  final List<Fecha> fotosFaltantes;
 }
 
 /// Un respaldo ya cargado aparte y comprobado. Falta que el usuario confirme.

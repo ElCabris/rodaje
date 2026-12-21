@@ -916,6 +916,29 @@ class TextosEs extends Textos {
   }
 
   @override
+  String fotosEnRespaldo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fotos',
+      one: '1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fotosFaltantes(int n, String fechas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Faltan $n fotos, de registros del $fechas. Lo demás está completo.',
+      one: 'Falta 1 foto, de un registro del $fechas. Lo demás está completo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get reemplazaTodo =>
       'Reemplazará todo lo que hay ahora en este teléfono. Se conserva una copia de lo actual.';
 

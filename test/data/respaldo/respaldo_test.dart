@@ -4,10 +4,12 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:cryptography/dart.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
+import 'package:rodaje/data/adjuntos/almacen.dart';
+import 'package:rodaje/data/adjuntos/sin_uso.dart';
 import 'package:rodaje/data/db/ajustes.dart';
 import 'package:rodaje/data/db/apertura.dart';
 import 'package:rodaje/data/db/base.dart';
@@ -84,8 +86,12 @@ void main() {
     for (final f in carpeta.listSync()) p.basename(f.path),
   };
 
-  Future<Uint8List> respaldar({String? contrasena = _clave}) =>
-      crearRespaldo(base, contrasena: contrasena, kdf: _kdf);
+  Future<Uint8List> respaldar({String? contrasena = _clave}) => crearRespaldo(
+    base,
+    adjuntos: AlmacenDeAdjuntos.junto(archivo),
+    contrasena: contrasena,
+    kdf: _kdf,
+  );
 
   Future<RestauracionEnArchivo> preparar(
     Uint8List r, {
@@ -170,6 +176,163 @@ void main() {
     expect(lista.resumen.motos, ['La Negra']);
     lista.descartar();
     expect(enCarpeta(), {'rodaje.db'});
+  });
+
+  group('fotos', () {
+    late AlmacenDeAdjuntos almacen;
+    setUp(() => almacen = AlmacenDeAdjuntos.junto(archivo));
+
+    /// Una foto en cada registro vigente o borrado. Devuelve sus nombres.
+    Future<List<String>> adjuntar() async {
+      final escritor = await Escritor.crear(base, dispositivo: 'uno');
+      final registros = await (base.select(
+        base.entries,
+      )..orderBy([(e) => OrderingTerm(expression: e.occurredOn)])).get();
+      final nombres = <String>[];
+      for (final (i, r) in registros.indexed) {
+        final bytes = utf8.encode('foto ficticia $i ' * 200);
+        nombres.add(almacen.guardar(bytes));
+        await escritor.transaccion(
+          (e) => e.insertar(
+            base.attachments,
+            AttachmentsCompanion.insert(
+              id: 'foto$i',
+              entryId: r.id,
+              sha256: nombres.last,
+              mime: 'image/jpeg',
+              bytes: bytes.length,
+              kind: 'photo',
+              createdAt: 0,
+              updatedAt: 0,
+              hlc: '',
+              deviceId: '',
+            ),
+          ),
+        );
+      }
+      return nombres;
+    }
+
+    Set<String> guardadas() => {
+      if (almacen.carpeta.existsSync())
+        for (final f in almacen.carpeta.listSync()) p.basename(f.path),
+    };
+
+    test('viajan con los datos y vuelven a su sitio', () async {
+      await llenar(base);
+      final [inicial, vigente, _] = await adjuntar();
+      final r = await respaldar();
+      almacen.borrar();
+
+      final lista = await preparar(r);
+      // La del gasto borrado no viaja.
+      expect(lista.resumen.fotos, 2);
+      expect(lista.resumen.fotosFaltantes, isEmpty);
+      expect(guardadas(), isEmpty, reason: 'aún no se ha confirmado');
+      await reemplazarBase(lista, actual: base, archivo: archivo);
+      base = await abrirBase(archivo);
+      expect(guardadas(), {inicial, vigente});
+      expect(almacen.leer(vigente), utf8.encode('foto ficticia 1 ' * 200));
+      expect(enCarpeta(), {
+        'rodaje.db',
+        'rodaje.db.antes-de-restaurar',
+        'adjuntos',
+      });
+    });
+
+    test('al descartar no queda nada', () async {
+      await llenar(base);
+      await adjuntar();
+      final r = await respaldar();
+      almacen.borrar();
+      (await preparar(r)).descartar();
+      expect(enCarpeta(), {'rodaje.db'});
+    });
+
+    test('si falta una, se dice cuál y se recupera el resto', () async {
+      await llenar(base);
+      final [inicial, vigente, _] = await adjuntar();
+      almacen.archivo(vigente).deleteSync();
+      almacen.archivo(inicial).writeAsStringSync('dañada');
+      final lista = await preparar(await respaldar());
+      expect(lista.resumen.registros, 2);
+      expect(lista.resumen.fotosFaltantes, [
+        Fecha(2026, 3, 1),
+        Fecha(2026, 3, 5),
+      ]);
+      lista.descartar();
+    });
+
+    test('una foto alterada no impide recuperar los datos', () async {
+      await llenar(base);
+      final [inicial, vigente, _] = await adjuntar();
+      final zip = ZipDecoder().decodeBytes(await respaldar(contrasena: null));
+      final nuevo = Archive();
+      for (final f in zip.files) {
+        nuevo.add(
+          ArchiveFile.bytes(
+            f.name,
+            f.name == 'attachments/$inicial' ? [1, 2, 3] : f.content,
+          ),
+        );
+      }
+      final lista = await preparar(
+        ZipEncoder().encodeBytes(nuevo),
+        contrasena: null,
+      );
+      expect(lista.resumen.fotosFaltantes, [Fecha(2026, 3, 1)]);
+      await reemplazarBase(lista, actual: base, archivo: archivo);
+      base = await abrirBase(archivo);
+      expect(guardadas(), contains(vigente));
+    });
+
+    test('un nombre de foto no puede salirse de su carpeta', () async {
+      final zip = ZipDecoder().decodeBytes(await respaldar(contrasena: null));
+      final m = jsonDecode(utf8.decode(zip.findFile('manifest.json')!.content));
+      (m as Map<String, Object?>)['adjuntos'] = {'../rodaje.db': 3};
+      final nuevo = Archive()
+        ..add(ArchiveFile.string('manifest.json', jsonEncode(m)))
+        ..add(ArchiveFile.string('attachments/../rodaje.db', 'xxx'));
+      for (final f in zip.files.where((f) => f.name != 'manifest.json')) {
+        nuevo.add(ArchiveFile.bytes(f.name, f.content));
+      }
+      await expectLater(
+        preparar(ZipEncoder().encodeBytes(nuevo), contrasena: null),
+        throwsA(isA<RespaldoDanado>()),
+      );
+      expect(enCarpeta(), {'rodaje.db'});
+    });
+
+    test('se borran solo las que no usa ni la copia anterior', () async {
+      await llenar(base);
+      final [inicial, vigente, borrada] = await adjuntar();
+      await borrarFotosSinUso(base, archivo);
+      expect(guardadas(), {inicial, vigente});
+
+      // Se restaura un respaldo sin fotos: la copia anterior aún las usa.
+      almacen.guardar(utf8.encode('suelta'));
+      final otra = await abrirBase(File(p.join(carpeta.path, 'otra.db')));
+      final vacio = await crearRespaldo(
+        otra,
+        adjuntos: almacen,
+        contrasena: _clave,
+        kdf: _kdf,
+      );
+      await otra.close();
+      await reemplazarBase(
+        await preparar(vacio),
+        actual: base,
+        archivo: archivo,
+      );
+      base = await abrirBase(archivo);
+      await borrarFotosSinUso(base, archivo);
+      expect(guardadas(), {inicial, vigente});
+
+      File('${archivo.path}.antes-de-restaurar').deleteSync();
+      await borrarFotosSinUso(base, archivo);
+      expect(guardadas(), isEmpty);
+      expect(borrada, isNotEmpty);
+    });
   });
 
   test('una base vacía también se respalda', () async {
@@ -314,7 +477,7 @@ void main() {
         ),
       );
       await rechaza<RespaldoMasNuevo>(
-        preparar(await alterar((m, _) => m['formato'] = 2), contrasena: null),
+        preparar(await alterar((m, _) => m['formato'] = 3), contrasena: null),
       );
     });
   });

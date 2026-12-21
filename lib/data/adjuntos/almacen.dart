@@ -12,6 +12,14 @@ typedef FotoGuardada = ({String sha256, String mime, int bytes});
 
 final _nombre = RegExp(r'^[0-9a-f]{64}$');
 
+bool esSha256(String s) => _nombre.hasMatch(s);
+
+/// Las fotos de registros vigentes. `fecha` es la del registro.
+const consultaAdjuntosVigentes =
+    'SELECT DISTINCT a.sha256, e.occurred_on AS fecha '
+    'FROM attachments a JOIN entries e ON e.id = a.entry_id '
+    'WHERE a.deleted_at IS NULL AND e.deleted_at IS NULL';
+
 String sha256Hex(List<int> bytes) => [
   for (final b in const DartSha256().hashSync(bytes).bytes)
     b.toRadixString(16).padLeft(2, '0'),
@@ -29,7 +37,7 @@ final class AlmacenDeAdjuntos {
   final Directory carpeta;
 
   File archivo(String sha256) {
-    if (!_nombre.hasMatch(sha256)) {
+    if (!esSha256(sha256)) {
       throw ArgumentError.value(sha256, 'sha256', 'No es un nombre válido');
     }
     return File(p.join(carpeta.path, sha256));
@@ -45,6 +53,14 @@ final class AlmacenDeAdjuntos {
     });
   }
 
+  /// `null` si no está o ya no es la que se guardó.
+  Uint8List? leer(String sha256) {
+    final f = archivo(sha256);
+    if (!f.existsSync()) return null;
+    final bytes = f.readAsBytesSync();
+    return sha256Hex(bytes) == sha256 ? bytes : null;
+  }
+
   /// Guarda bytes ya limpios y devuelve su nombre.
   String guardar(Uint8List bytes) {
     final sha256 = sha256Hex(bytes);
@@ -56,6 +72,20 @@ final class AlmacenDeAdjuntos {
       ..writeAsBytesSync(bytes, flush: true)
       ..renameSync(destino.path);
     return sha256;
+  }
+
+  /// Lleva aquí las fotos de [otro], que queda vacío y se borra.
+  void recibirDe(AlmacenDeAdjuntos otro) {
+    if (!otro.carpeta.existsSync()) return;
+    carpeta.createSync(recursive: true);
+    for (final f in otro.carpeta.listSync().whereType<File>()) {
+      f.renameSync(archivo(p.basename(f.path)).path);
+    }
+    otro.borrar();
+  }
+
+  void borrar() {
+    if (carpeta.existsSync()) carpeta.deleteSync(recursive: true);
   }
 
   /// Borra lo que ya no usa nadie.

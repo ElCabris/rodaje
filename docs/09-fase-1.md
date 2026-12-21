@@ -32,7 +32,7 @@ La app ya sirve para el uso diario: crear motos, registrar tanqueadas, gastos, l
 
 ## Lo que todavía no hace
 
-- **Gráfico de consumo**, `Fusionar` un respaldo y respaldar adjuntos, que llegan con sus fases.
+- **Gráfico de consumo** y `Fusionar` un respaldo, que llegan con sus fases.
 
 ## Validación en un teléfono real
 

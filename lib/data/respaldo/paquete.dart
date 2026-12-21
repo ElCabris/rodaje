@@ -2,11 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:cryptography/dart.dart';
 
+import '../adjuntos/almacen.dart';
 import '../../features/settings/domain/respaldo.dart';
 
-const _formato = 1;
+/// 1: tablas. 2: además, las fotos.
+const _formato = 2;
 const _manifiesto = 'manifest.json';
 
 /// Un respaldo con más texto que esto no es de una moto: es un archivo hecho
@@ -21,7 +22,7 @@ final class TablaVolcada {
   final List<Map<String, Object?>> filas;
   final Uint8List jsonl;
 
-  String get sha256 => _sha256(jsonl);
+  String get sha256 => sha256Hex(jsonl);
 
   static Uint8List _enLineas(List<Map<String, Object?>> filas) =>
       utf8.encode([for (final f in filas) '${jsonEncode(f)}\n'].join());
@@ -33,11 +34,19 @@ final class Paquete {
     required this.esquema,
     required this.creado,
     required this.tablas,
+    this.adjuntos = const {},
+    this.adjuntosFaltantes = const {},
   });
 
   final int esquema;
   final DateTime creado;
   final Map<String, TablaVolcada> tablas;
+
+  /// Fotos por su SHA-256.
+  final Map<String, Uint8List> adjuntos;
+
+  /// Las que ya no estaban al crear el respaldo, o llegaron dañadas.
+  final Set<String> adjuntosFaltantes;
 }
 
 /// Un ZIP corriente: se puede abrir y leer sin la app.
@@ -55,11 +64,20 @@ Uint8List empaquetar(Paquete p) {
             for (final MapEntry(key: nombre, value: t) in p.tablas.entries)
               nombre: {'filas': t.filas.length, 'sha256': t.sha256},
           },
+          'adjuntos': {
+            for (final MapEntry(key: sha, :value) in p.adjuntos.entries)
+              sha: value.length,
+          },
+          'adjuntos_faltantes': [...p.adjuntosFaltantes],
         }),
       ),
     );
   for (final MapEntry(key: nombre, value: t) in p.tablas.entries) {
     zip.add(ArchiveFile.bytes('data/$nombre.jsonl', t.jsonl));
+  }
+  for (final MapEntry(key: sha, :value) in p.adjuntos.entries) {
+    // Una foto ya viene comprimida.
+    zip.add(ArchiveFile.noCompress('attachments/$sha', value.length, value));
   }
   return ZipEncoder().encodeBytes(zip);
 }
@@ -94,7 +112,7 @@ Paquete desempaquetar(Uint8List bytes) {
       if (archivo == null) throw RespaldoDanado('falta la tabla $nombre');
       final jsonl = _contenido(archivo);
       final esperado = value! as Map<String, Object?>;
-      if (_sha256(jsonl) != esperado['sha256']) {
+      if (sha256Hex(jsonl) != esperado['sha256']) {
         throw RespaldoDanado('la tabla $nombre fue alterada');
       }
       final filas = [
@@ -106,6 +124,21 @@ Paquete desempaquetar(Uint8List bytes) {
       }
       tablas[nombre] = TablaVolcada._(filas, jsonl);
     }
+    // Perder una foto no debe impedir recuperar lo demás.
+    final adjuntos = <String, Uint8List>{};
+    final faltantes = {
+      ...(m['adjuntos_faltantes'] as List<Object?>? ?? const []).cast<String>(),
+    };
+    for (final sha
+        in (m['adjuntos'] as Map<String, Object?>? ?? const {}).keys) {
+      if (!esSha256(sha)) throw const RespaldoDanado('una foto sin nombre');
+      final bytes = archivos.remove('attachments/$sha')?.readBytes();
+      if (bytes != null && sha256Hex(bytes) == sha) {
+        adjuntos[sha] = bytes;
+      } else {
+        faltantes.add(sha);
+      }
+    }
     if (archivos.isNotEmpty) {
       throw RespaldoDanado('sobra el archivo ${archivos.keys.first}');
     }
@@ -113,6 +146,8 @@ Paquete desempaquetar(Uint8List bytes) {
       esquema: m['esquema']! as int,
       creado: DateTime.parse(m['creado']! as String),
       tablas: tablas,
+      adjuntos: adjuntos,
+      adjuntosFaltantes: faltantes,
     );
   } on ErrorRespaldo {
     rethrow;
@@ -128,8 +163,3 @@ Uint8List _contenido(ArchiveFile f) {
   }
   return bytes;
 }
-
-String _sha256(List<int> bytes) => [
-  for (final b in const DartSha256().hashSync(bytes).bytes)
-    b.toRadixString(16).padLeft(2, '0'),
-].join();

@@ -79,10 +79,17 @@ Corregir la lectura final de un tablero viejo desplaza todo lo posterior, sin ed
 
 ```
 respaldo-2026-12-21.bmoto
-├─ manifest.json                   versión de formato y de esquema; filas y SHA-256 por tabla
+├─ manifest.json                   versión de formato y de esquema; filas y SHA-256 por tabla; fotos
 ├─ data/<tabla>.jsonl              una fila por línea, legible sin la app
-└─ attachments/<sha256>            desde la Fase 2, con los adjuntos
+└─ attachments/<sha256>            las fotos de los registros vigentes, sin comprimir de nuevo
 ```
+
+| `formato` | Contenido |
+|---|---|
+| 1 | Solo tablas. Se sigue leyendo |
+| 2 | Añade `adjuntos` (SHA-256 y tamaño de cada foto) y `adjuntos_faltantes` (las que ya no estaban al crearlo) |
+
+Una foto que falta o llega dañada no impide restaurar: se dice de qué fecha es su registro y se recupera el resto. Una tabla dañada sí lo impide.
 
 Por dentro es un ZIP corriente. `app_settings` no se incluye: son preferencias de cada teléfono.
 

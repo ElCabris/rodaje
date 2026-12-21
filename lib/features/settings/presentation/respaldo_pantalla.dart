@@ -161,6 +161,12 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
       r.desde == null ? '' : Formato.fecha(r.desde!),
       r.hasta == null ? '' : Formato.fecha(r.hasta!),
     ),
+    if (r.fotos > 0) t.fotosEnRespaldo(r.fotos),
+    if (r.fotosFaltantes.isNotEmpty)
+      t.fotosFaltantes(
+        r.fotosFaltantes.length,
+        r.fotosFaltantes.toSet().map(Formato.fecha).join(', '),
+      ),
     '',
     t.reemplazaTodo,
   ].join('\n');

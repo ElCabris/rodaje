@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:motor/motor.dart';
 
+import '../../../data/adjuntos/almacen.dart';
 import '../../../data/db/ajustes.dart';
 import '../../../data/db/base.dart';
 import '../../../data/respaldo/respaldo.dart';
@@ -55,7 +56,11 @@ final class RespaldosEnArchivo implements Respaldos {
     final ahora = DateTime.now();
     final guardado = await guardar(
       nombreRespaldo(ahora),
-      await crearRespaldo(base, contrasena: contrasena),
+      await crearRespaldo(
+        base,
+        adjuntos: AlmacenDeAdjuntos.junto(await archivo()),
+        contrasena: contrasena,
+      ),
     );
     if (guardado) {
       await ajustes.anotarRespaldo(Fecha.deInstante(ahora), hasta: hasta);
