@@ -48,7 +48,53 @@ final class Escritor {
           e._cerrada = true;
         }
       });
+
+  /// Como [transaccion], y además devuelve cómo deshacerla entera.
+  Future<(T, Future<void> Function())> reversible<T>(
+    Future<T> Function(Escritura e) cuerpo,
+  ) async {
+    late int desde, hasta;
+    final resultado = await transaccion((e) async {
+      desde = await _ultimoRenglon();
+      final r = await cuerpo(e);
+      hasta = await _ultimoRenglon();
+      return r;
+    });
+    return (resultado, () => _deshacer(desde, hasta));
+  }
+
+  Future<int> _ultimoRenglon() async =>
+      (await _base
+              .customSelect('SELECT coalesce(max(seq), 0) AS n FROM change_log')
+              .getSingle())
+          .read('n');
+
+  /// Recorre los cambios del último al primero. Solo devuelve las columnas que
+  /// se tocaron, para no pisar lo que haya cambiado después.
+  Future<void> _deshacer(int desde, int hasta) => transaccion((e) async {
+    final renglones =
+        await (_base.select(_base.changeLog)
+              ..where((l) => l.seq.isBiggerThanValue(desde))
+              ..where((l) => l.seq.isSmallerOrEqualValue(hasta))
+              ..orderBy([(l) => OrderingTerm.desc(l.seq)]))
+            .get();
+    for (final l in renglones) {
+      final tabla = _base.allTables.firstWhere(
+        (t) => t.actualTableName == l.tableName$,
+      );
+      switch (l.op) {
+        case 'insert' || 'restore':
+          await e.borrar(tabla, l.rowId, motivo: motivoDeshacer);
+        case 'delete':
+          await e.restaurar(tabla, l.rowId, motivo: motivoDeshacer);
+        default:
+          await e._devolver(tabla, l);
+      }
+    }
+  });
 }
+
+const motivoDeshacer = 'deshacer';
 
 /// Cambios dentro de una transacción. No sirve fuera de ella.
 final class Escritura {
@@ -86,13 +132,49 @@ final class Escritura {
     await _tocarRegistro(tabla, id, hlc);
   }
 
-  /// Cambia solo las columnas presentes en [cambios].
+  /// Cambia solo las columnas presentes en [cambios]. Si todas valen ya lo
+  /// mismo no escribe nada: ni versión ni auditoría.
   Future<void> actualizar<D>(
     TableInfo<Table, D> tabla,
     String id,
     Insertable<D> cambios, {
     String? motivo,
-  }) => _modificar(tabla, id, cambios.toColumns(false), 'update', motivo);
+  }) async {
+    _exigirAbierta();
+    final columnas = cambios.toColumns(false);
+    final antes = await _leer(tabla, id);
+    if (antes != null &&
+        columnas.entries.every((c) => _vale(c.value, antes[c.key]))) {
+      return;
+    }
+    await _modificar(tabla, id, columnas, 'update', motivo);
+  }
+
+  static bool _vale(Expression<Object> nuevo, Object? actual) =>
+      switch (nuevo) {
+        Variable(:final value) => value == actual,
+        Constant(:final value) => value == actual,
+        _ => false,
+      };
+
+  /// Deja las columnas que cambió [renglon] como estaban antes.
+  Future<void> _devolver<D>(
+    TableInfo<Table, D> tabla,
+    ChangeLogData renglon,
+  ) async {
+    Map<String, Object?> leer(String? json) =>
+        jsonDecode(json!) as Map<String, Object?>;
+    final antes = leer(renglon.beforeJson), despues = leer(renglon.afterJson);
+    final cambios = {
+      for (final MapEntry(:key, :value) in antes.entries)
+        if (!_columnasDeVersion.contains(key) && value != despues[key])
+          key: Variable<Object>(value),
+    };
+    if (cambios.isEmpty) return;
+    await _modificar(tabla, renglon.rowId, cambios, 'update', motivoDeshacer);
+  }
+
+  static const _columnasDeVersion = {'updated_at', 'hlc', 'device_id'};
 
   /// Borrado lógico: se puede deshacer y se propaga al sincronizar.
   Future<void> borrar<D>(
@@ -139,8 +221,18 @@ final class Escritura {
     final hlc = version ?? _reloj.siguiente();
     final columnas = {...cambios, ..._metadatos(tabla, hlc)};
     if (columnas.isEmpty) return;
-    await (_base.update(tabla)..where((_) => _esLaFila(tabla, id))).write(
-      RawValuesInsertable<D>(columnas),
+    // Al deshacer, la tabla sale de la auditoría y su tipo de fila no se conoce:
+    // por eso no se usa `update`, que lo exige.
+    await _base.customUpdate(
+      'UPDATE "${tabla.actualTableName}" '
+      'SET ${columnas.keys.map((c) => '"$c" = ?').join(', ')} '
+      'WHERE ${_filtro(tabla)}',
+      variables: [
+        for (final v in columnas.values) _variable(v),
+        for (final p in id.split('|')) Variable<String>(p),
+      ],
+      updates: {tabla},
+      updateKind: UpdateKind.update,
     );
     await _anotar(
       tabla,
@@ -202,24 +294,25 @@ final class Escritura {
     tabla,
   ).map((c) => '${(columnas[c.name]! as Variable<Object>).value}').join('|');
 
-  Expression<bool> _esLaFila<D>(TableInfo<Table, D> tabla, String id) {
-    final clave = _clave(tabla), partes = id.split('|');
-    return Expression.and([
-      for (final (i, c) in clave.indexed)
-        (c as GeneratedColumn<String>).equals(partes[i]),
-    ]);
-  }
+  /// Condición que deja solo la fila de una clave, con un `?` por columna.
+  String _filtro<D>(TableInfo<Table, D> tabla) =>
+      _clave(tabla).map((c) => '"${c.name}" = ?').join(' AND ');
+
+  static Variable<Object> _variable(Expression<Object> valor) =>
+      switch (valor) {
+        Variable() => valor,
+        Constant(:final value) => Variable<Object>(value),
+        _ => throw ArgumentError('Solo se guardan valores: $valor'),
+      };
 
   Future<Map<String, Object?>?> _leer<D>(
     TableInfo<Table, D> tabla,
     String id,
   ) async {
-    final clave = _clave(tabla), partes = id.split('|');
     final fila = await _base
         .customSelect(
-          'SELECT * FROM "${tabla.actualTableName}" WHERE '
-          '${clave.map((c) => '"${c.name}" = ?').join(' AND ')}',
-          variables: [for (final p in partes) Variable<String>(p)],
+          'SELECT * FROM "${tabla.actualTableName}" WHERE ${_filtro(tabla)}',
+          variables: [for (final p in id.split('|')) Variable<String>(p)],
         )
         .getSingleOrNull();
     return fila?.data;

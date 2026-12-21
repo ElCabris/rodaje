@@ -236,4 +236,64 @@ void main() {
     await expectLater(fugada.borrar(base.vehicles, 'v1'), throwsStateError);
     expect(await base.select(base.vehicles).get(), hasLength(1));
   });
+
+  test('si nada cambia no se escribe ni versión ni auditoría', () async {
+    await crearMoto();
+    final antes = await base.select(base.vehicles).getSingle();
+    ahora = ahora.add(const Duration(days: 1));
+    await escritor.transaccion(
+      (e) => e.actualizar(
+        base.vehicles,
+        'v1',
+        const VehiclesCompanion(nickname: Value('Prueba'), vin: Value(null)),
+      ),
+    );
+    expect(await base.select(base.vehicles).getSingle(), antes);
+    expect(await registro(), hasLength(1));
+  });
+
+  test('deshace una transacción completa y también queda anotado', () async {
+    await crearMoto();
+    await crearLavada();
+    final (_, deshacer) = await escritor.reversible((e) async {
+      await e.actualizar(
+        base.washDetails,
+        'r1',
+        const WashDetailsCompanion(washType: Value('motor')),
+      );
+      await e.borrar(base.entries, 'r1');
+      await e.insertar(
+        base.vehicles,
+        moto.copyWith(id: const Value('v2'), nickname: const Value('Otra')),
+      );
+      await e.actualizar(
+        base.vehicles,
+        'v1',
+        const VehiclesCompanion(nickname: Value('Nueva')),
+      );
+    });
+    // Un cambio posterior en otra columna se conserva.
+    await escritor.transaccion(
+      (e) => e.actualizar(
+        base.vehicles,
+        'v1',
+        const VehiclesCompanion(modelYear: Value(2024)),
+      ),
+    );
+    final previos = (await registro()).length;
+    await deshacer();
+
+    final motos = {
+      for (final v in await base.select(base.vehicles).get()) v.id: v,
+    };
+    expect(motos['v1']!.nickname, 'Prueba');
+    expect(motos['v1']!.modelYear, 2024);
+    expect(motos['v2']!.deletedAt, isNotNull);
+    expect((await base.select(base.entries).getSingle()).deletedAt, isNull);
+    final lavada = await base.select(base.washDetails).getSingle();
+    expect(lavada.washType, 'general');
+    final nuevos = (await registro()).skip(previos);
+    expect(nuevos.map((l) => l.op), containsAll(['delete', 'restore']));
+    expect(nuevos.map((l) => l.reason), contains('deshacer'));
+  });
 }
