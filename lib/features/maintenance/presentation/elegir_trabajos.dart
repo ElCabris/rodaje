@@ -72,7 +72,7 @@ class _ElegirTrabajosState extends ConsumerState<ElegirTrabajos> {
         ref.watch(procedimientosProvider).value ?? const <Procedimiento>[];
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.queSeHizo),
+        title: Text(widget.soloUno ? t.queToca : t.queSeHizo),
         actions: [
           if (!widget.soloUno)
             TextButton(

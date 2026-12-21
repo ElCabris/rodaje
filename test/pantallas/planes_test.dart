@@ -19,6 +19,7 @@ void main() {
   }) async {
     await app.tocar('Nuevo plan');
     await app.tocar(find.byType(InputDecorator).first);
+    expect(find.text('Qué se hace'), findsOneWidget);
     await app.escribir('Buscar', buscar);
     await app.tocar(trabajo);
     if (km != null) await app.escribir('Por kilómetros', km);
