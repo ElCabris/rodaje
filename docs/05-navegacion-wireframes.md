@@ -26,7 +26,7 @@ flowchart LR
   G --> TP[Consejos]
 ```
 
-Barra inferior de cinco posiciones, con **Registrar** en el centro. Hasta la fase 3, el lugar de **Análisis** lo ocupa **Consumo**. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan o la alerta.
+Barra inferior de cinco posiciones, con **Registrar** en el centro. **Análisis** reúne alertas, costo por km, consumo y costo total de propiedad. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan o la alerta.
 
 ## Primer uso
 
@@ -163,6 +163,30 @@ Tocar una fila muestra la operación completa: registros sumados, distancia y di
 │ [Es real]  [Hay una razón]  [Listo]│
 └────────────────────────────────────┘
 ```
+
+Cada registro abre su corrección. Las tres acciones cambian el estado y se pueden deshacer; «Hay una razón» pregunta cuál. Una alerta obsoleta no tiene acciones.
+
+## Consejos
+
+```
+┌────────────────────────────────────┐
+│ ‹ Consejos                         │
+│ ¿CÓMO USAS LA MOTO?                │
+│ (Ciudad) (Lluvia ✓) (Destapado) …  │
+│ Lubricar la cadena               ˅ │
+│ Porque tu moto tiene cadena        │
+│ Con lluvia                       ˅ │
+│ Porque la usas: lluvia             │
+│ Presión de las llantas           ˅ │
+│ Para todas las motos               │
+│                                    │
+│ Son consejos generales. Si el      │
+│ manual de tu moto dice otra cosa,  │
+│ manda el manual.                   │
+└────────────────────────────────────┘
+```
+
+Si la ficha no dice la transmisión o la alimentación, se pide en vez de suponerla.
 
 ## Costo por km
 

@@ -58,7 +58,7 @@ Cada registro con odómetro se compara con el anterior y el siguiente en el orde
 | E4 | Cambiar `completa` a `parcial` | Las ventanas vecinas se unen |
 | E5 | Cambiar la fecha a otra posición | Se valida en el origen y en el destino |
 | E6 | Editar una intervención que reinició un plan | El vencimiento se recalcula desde la más reciente que quede |
-| E7 | Editar un registro citado por una alerta | La alerta se recalcula o pasa a `obsolete` |
+| E7 | Editar un registro citado por una alerta | La alerta se recalcula. Si nadie la había revisado y ya no se cumple, pasa a `obsolete`; si el usuario la revisó, solo cuando cambia un registro que cita ([4.5](04-matematica.md#cómo-se-guardan-las-alertas)) |
 | E8 | Corregir la capacidad del tanque | Recalcula calidad y autonomía. *Cambiar* el tanque solo afecta desde esa fecha |
 
 Toda edición retroactiva guarda en `change_log` el valor anterior, el nuevo y el motivo. Se puede deshacer.

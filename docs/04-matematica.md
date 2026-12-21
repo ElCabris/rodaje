@@ -179,7 +179,27 @@ De ahí salen tres decisiones:
 
 Comportamiento detectado, registros que lo sustentan (enlazados), causas posibles, componentes a inspeccionar y acciones preventivas. Las causas se listan sin orden de probabilidad, porque no hay datos para estimarla. Texto fijo: «Es una diferencia estadística, no un diagnóstico».
 
-El usuario puede **confirmar**, **descartar** (tráfico, montaña, clima, carga, registro errado) o **marcar como resuelta**. Al editar un registro citado, la alerta se recalcula o pasa a `obsolete`.
+El usuario puede **confirmar**, **descartar** o **marcar como resuelta**. Tráfico, montaña, clima y carga solo explican un consumo; para las demás reglas quedan «registro errado» u «otra razón». Al editar un registro citado, la alerta se recalcula o pasa a `obsolete`.
+
+### Cómo se guardan las alertas
+
+Siempre se recalculan con los datos de ahora. Se guardan (`anomalies`, y sus registros en `anomaly_evidence`) para no olvidar lo que dijo el usuario, con la firma de cada registro citado: la distancia y el volumen de un tanque, o la fecha y los km de los demás.
+
+| Estado | Si se vuelve a detectar | Si deja de detectarse |
+|---|---|---|
+| `new` | Se actualiza | `obsolete` |
+| `confirmed` | Sigue igual | Sigue igual, como «ya no se cumple» |
+| `dismissed` | Vuelve a `new` solo si sube de nivel | Sigue igual |
+| `resolved` | Vuelve a `new` si sube de nivel o aparece en registros nuevos | Sigue igual |
+| `obsolete` | Vuelve a `new` | — |
+
+- Lo que el usuario revisó y ya no se detecta pasa a `obsolete` solo si cambió o se borró un registro que cita.
+- Se guarda de nuevo cuando cambian el nivel, la versión de la regla, los registros citados o sus firmas. Los valores del cálculo no cuentan: un mantenimiento vencido cambiaría cada día. La pantalla muestra los de hoy.
+- Solo los picos de consumo deciden la línea base: confirmada o resuelta la saca, descartada la deja. Confirmar una tendencia no vuelve anómalos sus ocho tanques.
+- El identificador sale de la moto y la huella (UUIDv5), para que dos teléfonos que detectan lo mismo no la dupliquen.
+- **Pieza reincidente** cuenta los trabajos de reemplazar, con el intervalo de su plan, y los repuestos por unidad. No cuenta los fluidos (aceites, refrigerante, líquido de frenos) ni lo que se anota en ml o g. La misma pieza dos veces en un registro cuenta una, y una llanta sin posición no se evalúa. Si la misma pieza se anotó como trabajo y como repuesto, queda una sola alerta.
+- **Gasto mensual** suma lo recurrente de los meses completos desde el primer registro, en costo causado.
+- En Inicio solo aparecen las nuevas de advertencia o prioritarias, menos los mantenimientos vencidos, que tienen su tarjeta. Todas se ven en *Análisis → Alertas*. No se notifican: aparecen al anotar, con la app abierta.
 
 ## 4.6 Valoración para la venta
 

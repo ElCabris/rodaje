@@ -73,6 +73,6 @@ Se suma a la [lista de la fase 1](09-fase-1.md#validación-en-un-teléfono-real)
 ## Lo que todavía no hace
 
 - **Dar por arreglada una falla sin anotar un mantenimiento.** Si desapareció sola, se puede anotar una revisión general con lo que se vio y enlazarla.
-- **Repuestos que se cambian demasiado seguido** y **mantenimientos omitidos** como alertas, que llegan con la fase 3.
+- **Repuestos que se cambian demasiado seguido** y **mantenimientos omitidos** como alertas: llegaron con la [fase 3](11-fase-3.md).
 - **Recuperar una foto si Android cierra la app** mientras la cámara está abierta. Puede pasar en teléfonos con poca memoria: hay que volver a llenar el formulario.
-- **Respaldos muy grandes**: se arman en memoria. Con fotos de unos 300 KB, 60 fotos son 18 MB; falta medir cuántas admite un teléfono de gama baja.
+- **Respaldos muy grandes**: se arman en memoria. Con 60 fotos de unos 300 KB, 18 MB, un emulador con la CPU limitada tardó 15,5 s en crearlo con contraseña y 14,5 s en cargarlo; la meta es 5 s. Las cifras y lo que hay que decidir están en la [medición de la fase 1](09-fase-1.md#2-medir-el-cifrado-y-la-restauración). En un teléfono real sigue sin medirse.

@@ -68,6 +68,30 @@ adb -s <dispositivo> shell cat /proc/meminfo | head -1
 
 Como referencia, el emulador con Android 15 y el procesador de un PC, que es mucho más rápido que un teléfono de gama baja: Argon2id con 64 MiB y t=3; 3,4 s para crear y 2,3 s para comprobar y cargar, con contraseña; 0,7 s y 1,0 s sin ella. No sirve para dar por cumplida la meta: indica que con muchas fotos puede no cumplirse.
 
+**Aproximación de un teléfono lento (21 de diciembre de 2026).** Sin un teléfono de gama baja a mano, se repitió la medición en un emulador aparte, con Android 15 y la CPU limitada al 20 % de un núcleo del PC. Así resultó entre 6 y 8 veces más lento que sin límite. Cuánto más lento que eso es un teléfono concreto no se ha medido: esto no sustituye la tabla de arriba.
+
+| Con 2.000 registros y 60 fotos (18 MB) | Sin límite | CPU al 20 % |
+|---|---|---|
+| Argon2id elegido | 64 MiB, t=3 | 19 MiB, t=2, el mínimo |
+| Crear sin contraseña | 0,7 s | 4,2 s |
+| Comprobar y cargar sin contraseña | 1,0 s | 8,6 s |
+| Crear con contraseña | 3,2 s | 15,5 s |
+| Comprobar y cargar con contraseña | 2,2 s | 14,5 s |
+
+En esa aproximación **la meta de 5 s no se cumple**, ni siquiera sin contraseña: armar y comprobar un archivo de 18 MB en Dart puro ya pasa de 4 s, y la contraseña suma entre 6 y 11 s más con el Argon2id mínimo. Bajar `limiteMs` no ayuda, porque ya está en el mínimo. Antes de publicar el formato hay que elegir entre cifrar y comprobar con una biblioteca nativa, mostrar el progreso y aceptar la espera, o sacar las fotos del archivo cifrado.
+
+Para repetirla, con un emulador que no tenga datos tuyos, porque la medición reemplaza la app:
+
+```
+avdmanager create avd -n rodaje_pruebas -k "system-images;android-35;google_apis;x86_64" -d pixel_4
+systemd-run --user --scope --unit=rodaje-emu-pruebas -- emulator -avd rodaje_pruebas -port 5580 -no-window -no-snapshot -memory 2048 -cores 2
+flutter build apk --profile -t tool/medir_respaldo.dart
+adb -s emulator-5580 install -r build/app/outputs/flutter-apk/app-profile.apk
+systemctl --user set-property --runtime rodaje-emu-pruebas.scope CPUQuota=20%
+adb -s emulator-5580 shell monkey -p app.rodaje -c android.intent.category.LAUNCHER 1
+adb -s emulator-5580 logcat -s flutter:I | grep RESPALDO
+```
+
 Las metas son una propuesta, no una medida. Si no se cumplen, compara con los tiempos «sin contraseña»: la diferencia es el cifrado. Entonces hay que decidir si se baja `limiteMs` en `ParametrosKdf.elegir` o se pasa a una biblioteca nativa, antes de publicar.
 
 ### 3. Probar el recorrido completo
