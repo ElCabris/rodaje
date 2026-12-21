@@ -216,11 +216,13 @@ abstract interface class RepositorioTaller {
   /// Talleres ya usados, para no volver a escribirlos.
   Stream<List<String>> observarTalleres();
 
+  /// Con [arregla], además deja esa falla resuelta por esta intervención.
   Future<String> guardar(
     String motoId,
     BorradorIntervencion borrador,
-    RevisionIntervencion revision,
-  );
+    RevisionIntervencion revision, {
+    String? arregla,
+  });
 
   /// Lo que se anotó en una intervención, para verla o corregirla.
   Future<BorradorIntervencion> leer(String id);

@@ -19,7 +19,7 @@ final class BitacoraDrift implements RepositorioBitacora {
         't.odometer_m, t.total_m, t.title, t.note, t.review_json, '
         '(SELECT sum(c.amount_minor) FROM cost_lines c '
         ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe, '
-        "coalesce(w.wash_type, a.product, CASE t.kind WHEN 'expense' THEN "
+        "coalesce(w.wash_type, a.product, i.symptom, CASE t.kind WHEN 'expense' THEN "
         '(SELECT k.name FROM cost_lines c JOIN expense_categories k '
         ' ON k.code = c.category_code WHERE c.entry_id = t.id '
         ' AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) '
@@ -34,6 +34,7 @@ final class BitacoraDrift implements RepositorioBitacora {
         ' AND u.deleted_at IS NULL ORDER BY u.id))) END) AS detalle '
         'FROM v_timeline t LEFT JOIN wash_details w ON w.entry_id = t.id '
         'LEFT JOIN additive_details a ON a.entry_id = t.id '
+        'LEFT JOIN incident_details i ON i.entry_id = t.id '
         'WHERE t.vehicle_id = ? '
         'ORDER BY t.occurred_on, t.day_seq, t.id',
         variables: [Variable(motoId)],
@@ -44,6 +45,7 @@ final class BitacoraDrift implements RepositorioBitacora {
           _base.expenseCategories,
           _base.washDetails,
           _base.additiveDetails,
+          _base.incidentDetails,
           _base.maintenanceTasks,
           _base.procedures,
           _base.partUsages,

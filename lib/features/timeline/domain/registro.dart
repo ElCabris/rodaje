@@ -54,7 +54,7 @@ final class Registro {
   /// Lo que escribió el usuario.
   final String? titulo;
 
-  /// Categoría, tipo de lavado o producto.
+  /// Categoría, tipo de lavado, producto, trabajos o síntoma.
   final String? detalle;
   final String? nota;
 

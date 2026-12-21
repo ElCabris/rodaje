@@ -7,6 +7,7 @@ import '../../../data/db/escritura.dart';
 import '../../../data/db/registros.dart';
 import '../../timeline/domain/registro.dart';
 import '../domain/intervencion.dart';
+import 'fallas_drift.dart';
 
 const _manoDeObra = 'labor';
 
@@ -112,8 +113,9 @@ final class TallerDrift implements RepositorioTaller {
   Future<String> guardar(
     String motoId,
     BorradorIntervencion b,
-    RevisionIntervencion revision,
-  ) {
+    RevisionIntervencion revision, {
+    String? arregla,
+  }) {
     _exigir(revision);
     return _escritor.transaccion((e) async {
       final id = await insertarRegistro(
@@ -132,6 +134,7 @@ final class TallerDrift implements RepositorioTaller {
         _detalle(b).copyWith(entryId: Value(id)),
       );
       await _guardarPartes(e, id, b, BorradorIntervencion(fecha: b.fecha));
+      if (arregla != null) await enlazarReparacion(e, _base, arregla, id);
       return id;
     });
   }

@@ -23,7 +23,9 @@ import 'features/fuel/domain/consumo_de_moto.dart';
 import 'features/fuel/domain/tanqueada.dart';
 import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
+import 'features/maintenance/data/fallas_drift.dart';
 import 'features/maintenance/data/taller_drift.dart';
+import 'features/maintenance/domain/falla.dart';
 import 'features/maintenance/domain/intervencion.dart';
 import 'features/maintenance/domain/trabajos_de_moto.dart';
 import 'features/planner/data/planes_drift.dart';
@@ -62,6 +64,7 @@ final class Entorno {
       combustible = CombustibleDrift(base, escritor),
       gastos = GastosDrift(base, escritor),
       taller = TallerDrift(base, escritor),
+      fallas = FallasDrift(base, escritor),
       planes = PlanesDrift(base, escritor),
       avisos = AvisosDrift(base);
 
@@ -84,6 +87,7 @@ final class Entorno {
   final RepositorioCombustible combustible;
   final RepositorioGastos gastos;
   final RepositorioTaller taller;
+  final RepositorioFallas fallas;
   final RepositorioPlanes planes;
   final RepositorioAvisos avisos;
 }
@@ -212,6 +216,8 @@ final trabajosProvider = Provider<TrabajosDeMoto?>((ref) {
     },
   );
 });
+
+final fallasProvider = _deLaActiva((e, id) => e.fallas.observar(id));
 
 final talleresProvider = StreamProvider<List<String>>((ref) async* {
   yield* (await ref.watch(entornoProvider.future)).taller.observarTalleres();
