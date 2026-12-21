@@ -1,0 +1,8 @@
+/// Motor de cálculo de Rodaje: funciones puras y deterministas.
+///
+/// La especificación está en `docs/04-matematica.md`.
+library;
+
+export 'src/fecha.dart';
+export 'src/resultado.dart';
+export 'src/unidades.dart';
