@@ -46,7 +46,9 @@ void main() {
     await app.tocar('Consumo por encima de lo habitual');
     expect(find.text('Advertencia'), findsOneWidget);
     expect(
-      find.textContaining('El último tanque rindió 93,8 km/gal'),
+      find.textContaining(
+        'El último tanque rindió 93,8 km/gal; lo habitual en tu moto son 120,0',
+      ),
       findsOneWidget,
     );
     expect(find.text('Pasó en 2 tanques seguidos.'), findsOneWidget);
