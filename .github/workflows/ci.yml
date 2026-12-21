@@ -29,3 +29,40 @@ jobs:
         run: python3 docs/verificacion/verificar_spec.py
       - name: Comprobar que vectores.json está al día
         run: git diff --exit-code -- docs/verificacion/vectores.json
+
+  motor:
+    name: Motor (Dart puro) y arquitectura
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # A propósito sin Flutter: si el motor lo necesitara, este trabajo fallaría.
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.12.2"
+      - name: Reglas de arquitectura
+        run: dart tool/verificar_arquitectura.dart
+      - run: dart pub get --enforce-lockfile
+        working-directory: packages/motor
+      - run: dart format --output=none --set-exit-if-changed .
+        working-directory: packages/motor
+      - run: dart analyze --fatal-infos
+        working-directory: packages/motor
+      - run: dart test
+        working-directory: packages/motor
+
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.44.7"
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: flutter analyze
+      - run: flutter test
