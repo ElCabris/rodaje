@@ -10,6 +10,9 @@ import 'data/db/apertura.dart';
 import 'data/db/base.dart';
 import 'data/db/escritura.dart';
 import 'data/db/registros.dart';
+import 'features/expenses/data/gastos_drift.dart';
+import 'features/expenses/domain/gasto.dart';
+import 'features/expenses/domain/resumen_gastos.dart';
 import 'features/fuel/data/combustible_drift.dart';
 import 'features/fuel/domain/consumo_de_moto.dart';
 import 'features/fuel/domain/tanqueada.dart';
@@ -40,7 +43,8 @@ final class Entorno {
   Entorno._(this.base, Escritor escritor)
     : motos = MotosDrift(base, escritor),
       bitacora = BitacoraDrift(base, escritor),
-      combustible = CombustibleDrift(base, escritor);
+      combustible = CombustibleDrift(base, escritor),
+      gastos = GastosDrift(base, escritor);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
     final ajustes = Ajustes(base);
@@ -59,6 +63,7 @@ final class Entorno {
   final RepositorioMotos motos;
   final RepositorioBitacora bitacora;
   final RepositorioCombustible combustible;
+  final RepositorioGastos gastos;
 }
 
 final hoyProvider = Provider<Fecha Function()>(
@@ -103,6 +108,25 @@ final consumoProvider = Provider<ConsumoDeMoto?>((ref) {
     tableros: tableros,
     capacidadMl: moto.capacidadMl,
     reservaMl: moto.reservaMl,
+  );
+});
+
+final categoriasProvider = StreamProvider<List<CategoriaGasto>>((ref) async* {
+  yield* (await ref.watch(entornoProvider.future)).gastos.observarCategorias();
+});
+
+final lineasCostoProvider = _deLaActiva((e, id) => e.gastos.observarLineas(id));
+
+/// El mes en curso. `null` mientras se cargan los datos.
+final resumenDelMesProvider = Provider<ResumenGastos?>((ref) {
+  final lineas = ref.watch(lineasCostoProvider).value;
+  final linea = ref.watch(lineaProvider).value;
+  if (lineas == null || linea == null) return null;
+  final hoy = ref.watch(hoyProvider)();
+  return resumirGastos(
+    lineas: lineas,
+    linea: linea,
+    periodo: Periodo.mes(hoy.anio, hoy.mes),
   );
 });
 

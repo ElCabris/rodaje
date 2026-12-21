@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'armazon.dart';
 import 'composicion.dart';
 import 'features/dashboard/presentation/inicio.dart';
+import 'features/expenses/presentation/gasto_pantalla.dart';
 import 'features/fuel/presentation/consumo_pantalla.dart';
 import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/timeline/domain/registro.dart';
 import 'features/timeline/presentation/historial.dart';
 import 'features/timeline/presentation/lectura_pantalla.dart';
 
@@ -26,6 +28,9 @@ abstract final class Rutas {
   static const cambioTablero = '/cambio-tablero';
   static const lectura = '/lectura';
   static const tanqueada = '/tanqueada';
+  static const gasto = '/gasto';
+  static const lavada = '/lavada';
+  static const aditivo = '/aditivo';
 }
 
 /// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
@@ -112,6 +117,12 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: Rutas.tanqueada,
         builder: (_, _) => const TanqueadaPantalla(),
       ),
+      for (final (ruta, tipo) in [
+        (Rutas.gasto, TipoRegistro.gasto),
+        (Rutas.lavada, TipoRegistro.lavada),
+        (Rutas.aditivo, TipoRegistro.aditivo),
+      ])
+        GoRoute(path: ruta, builder: (_, _) => GastoPantalla(tipo)),
     ],
   );
   ref.onDispose(() {

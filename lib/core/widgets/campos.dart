@@ -106,6 +106,7 @@ class CampoFecha extends StatelessWidget {
     required this.fecha,
     required this.alCambiar,
     this.hasta,
+    this.error,
     super.key,
   });
 
@@ -115,6 +116,7 @@ class CampoFecha extends StatelessWidget {
 
   /// Última fecha que se puede elegir.
   final Fecha? hasta;
+  final String? error;
 
   static DateTime _local(Fecha f) => DateTime(f.anio, f.mes, f.dia);
 
@@ -133,6 +135,7 @@ class CampoFecha extends StatelessWidget {
     child: InputDecorator(
       decoration: InputDecoration(
         labelText: etiqueta,
+        errorText: error,
         suffixIcon: const Icon(Icons.calendar_today),
       ),
       child: Text(Formato.fecha(fecha)),

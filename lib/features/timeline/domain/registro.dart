@@ -29,6 +29,7 @@ final class Registro {
     this.lecturaM,
     this.totalM,
     this.titulo,
+    this.detalle,
     this.nota,
     this.importe,
   });
@@ -46,7 +47,12 @@ final class Registro {
 
   /// Distancia real acumulada; se deriva de la lectura y sus tableros.
   final int? totalM;
+
+  /// Lo que escribió el usuario.
   final String? titulo;
+
+  /// Categoría, tipo de lavado o producto.
+  final String? detalle;
   final String? nota;
 
   /// Centésimas; `null` si el registro no lleva dinero.

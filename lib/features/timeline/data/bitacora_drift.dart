@@ -17,11 +17,24 @@ final class BitacoraDrift implements RepositorioBitacora {
         'SELECT t.id, t.kind, t.occurred_on, t.day_seq, t.segment_id, '
         't.odometer_m, t.total_m, t.title, t.note, '
         '(SELECT sum(c.amount_minor) FROM cost_lines c '
-        ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe '
-        'FROM v_timeline t WHERE t.vehicle_id = ? '
+        ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe, '
+        'coalesce(w.wash_type, a.product, CASE WHEN t.kind = \'expense\' THEN '
+        '(SELECT k.name FROM cost_lines c JOIN expense_categories k '
+        ' ON k.code = c.category_code WHERE c.entry_id = t.id '
+        ' AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) END) AS detalle '
+        'FROM v_timeline t LEFT JOIN wash_details w ON w.entry_id = t.id '
+        'LEFT JOIN additive_details a ON a.entry_id = t.id '
+        'WHERE t.vehicle_id = ? '
         'ORDER BY t.occurred_on, t.day_seq, t.id',
         variables: [Variable(motoId)],
-        readsFrom: {_base.entries, _base.odometerSegments, _base.costLines},
+        readsFrom: {
+          _base.entries,
+          _base.odometerSegments,
+          _base.costLines,
+          _base.expenseCategories,
+          _base.washDetails,
+          _base.additiveDetails,
+        },
       )
       .watch()
       .map(
@@ -36,6 +49,7 @@ final class BitacoraDrift implements RepositorioBitacora {
               lecturaM: f.read('odometer_m'),
               totalM: f.read('total_m'),
               titulo: f.read('title'),
+              detalle: f.read('detalle'),
               nota: f.read('note'),
               importe: f.read('importe'),
             ),

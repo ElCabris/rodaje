@@ -94,6 +94,24 @@ class Armazon extends ConsumerWidget {
                 Rutas.tanqueada,
               ),
               (
+                Icons.receipt_long_outlined,
+                t.tipoGasto,
+                t.gastoDetalle,
+                Rutas.gasto,
+              ),
+              (
+                Icons.water_drop_outlined,
+                t.tipoLavada,
+                t.lavadaDetalle,
+                Rutas.lavada,
+              ),
+              (
+                Icons.science_outlined,
+                t.tipoAditivo,
+                t.aditivoDetalle,
+                Rutas.aditivo,
+              ),
+              (
                 Icons.speed,
                 t.soloOdometro,
                 t.soloOdometroDetalle,

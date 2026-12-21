@@ -62,7 +62,7 @@ class Historial extends ConsumerWidget {
               ),
             ListTile(
               leading: Icon(_icono(r.tipo)),
-              title: Text(r.titulo ?? _nombre(t, r.tipo)),
+              title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
               subtitle: Text(
                 [
                   Formato.fecha(r.fecha),
@@ -164,9 +164,13 @@ class _Detalle extends ConsumerWidget {
           children: [
             ListTile(
               leading: Icon(_icono(r.tipo)),
-              title: Text(r.titulo ?? _nombre(t, r.tipo)),
+              title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
               subtitle: Text(
-                '${_nombre(t, r.tipo)} · ${Formato.fecha(r.fecha)}',
+                [
+                  _nombre(t, r.tipo),
+                  if (r.titulo != null) ?r.detalle,
+                  Formato.fecha(r.fecha),
+                ].join(' · '),
               ),
             ),
             if (r.importe != null) _Dato(t.importe, Formato.dinero(r.importe!)),

@@ -600,4 +600,83 @@ class TextosEs extends Textos {
 
   @override
   String get siOcurrio => 'Sí, pero el dato no sirve';
+
+  @override
+  String get gastoDetalle => 'Parqueadero, SOAT, repuestos…';
+
+  @override
+  String get lavadaDetalle => 'Lavado y su costo';
+
+  @override
+  String get aditivoDetalle => 'Producto, cantidad y costo';
+
+  @override
+  String get cuantoFue => '¿Cuánto fue?';
+
+  @override
+  String get ceroSiFueGratis => 'Escribe 0 si fue gratis o en garantía';
+
+  @override
+  String get categoria => 'Categoría';
+
+  @override
+  String get tipoDeLavado => 'Tipo de lavado';
+
+  @override
+  String get producto => 'Producto';
+
+  @override
+  String get aplicadoA => 'Se aplicó a';
+
+  @override
+  String get aplicadoCombustible => 'Combustible';
+
+  @override
+  String get aplicadoAceite => 'Aceite';
+
+  @override
+  String get aplicadoRefrigerante => 'Refrigerante';
+
+  @override
+  String get aplicadoOtro => 'Otro';
+
+  @override
+  String get cantidadOpcional => 'Cantidad (opcional)';
+
+  @override
+  String get odometroOpcional => 'Odómetro (opcional)';
+
+  @override
+  String get descripcion => 'Descripción';
+
+  @override
+  String get masGasto => 'Más: descripción, periodo y reembolso';
+
+  @override
+  String get esReembolso => 'Es un reembolso';
+
+  @override
+  String get esReembolsoDetalle => 'Te devolvieron este dinero: resta';
+
+  @override
+  String get esExtraordinario => 'Es un gasto extraordinario';
+
+  @override
+  String get esExtraordinarioDetalle => 'No se espera que se repita';
+
+  @override
+  String get cubreUnPeriodo => 'Cubre varios meses';
+
+  @override
+  String get cubreUnPeriodoDetalle =>
+      'Como el SOAT: se reparte en el costo por km, no en lo pagado';
+
+  @override
+  String get cubreDesde => 'Desde';
+
+  @override
+  String get cubreHasta => 'Hasta';
+
+  @override
+  String get periodoAlReves => 'Debe terminar después de empezar';
 }

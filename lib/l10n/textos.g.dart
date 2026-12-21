@@ -1094,6 +1094,162 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Sí, pero el dato no sirve'**
   String get siOcurrio;
+
+  /// No description provided for @gastoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Parqueadero, SOAT, repuestos…'**
+  String get gastoDetalle;
+
+  /// No description provided for @lavadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lavado y su costo'**
+  String get lavadaDetalle;
+
+  /// No description provided for @aditivoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto, cantidad y costo'**
+  String get aditivoDetalle;
+
+  /// No description provided for @cuantoFue.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuánto fue?'**
+  String get cuantoFue;
+
+  /// No description provided for @ceroSiFueGratis.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe 0 si fue gratis o en garantía'**
+  String get ceroSiFueGratis;
+
+  /// No description provided for @categoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get categoria;
+
+  /// No description provided for @tipoDeLavado.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de lavado'**
+  String get tipoDeLavado;
+
+  /// No description provided for @producto.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get producto;
+
+  /// No description provided for @aplicadoA.
+  ///
+  /// In es, this message translates to:
+  /// **'Se aplicó a'**
+  String get aplicadoA;
+
+  /// No description provided for @aplicadoCombustible.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible'**
+  String get aplicadoCombustible;
+
+  /// No description provided for @aplicadoAceite.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceite'**
+  String get aplicadoAceite;
+
+  /// No description provided for @aplicadoRefrigerante.
+  ///
+  /// In es, this message translates to:
+  /// **'Refrigerante'**
+  String get aplicadoRefrigerante;
+
+  /// No description provided for @aplicadoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get aplicadoOtro;
+
+  /// No description provided for @cantidadOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad (opcional)'**
+  String get cantidadOpcional;
+
+  /// No description provided for @odometroOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Odómetro (opcional)'**
+  String get odometroOpcional;
+
+  /// No description provided for @descripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get descripcion;
+
+  /// No description provided for @masGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: descripción, periodo y reembolso'**
+  String get masGasto;
+
+  /// No description provided for @esReembolso.
+  ///
+  /// In es, this message translates to:
+  /// **'Es un reembolso'**
+  String get esReembolso;
+
+  /// No description provided for @esReembolsoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te devolvieron este dinero: resta'**
+  String get esReembolsoDetalle;
+
+  /// No description provided for @esExtraordinario.
+  ///
+  /// In es, this message translates to:
+  /// **'Es un gasto extraordinario'**
+  String get esExtraordinario;
+
+  /// No description provided for @esExtraordinarioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se espera que se repita'**
+  String get esExtraordinarioDetalle;
+
+  /// No description provided for @cubreUnPeriodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cubre varios meses'**
+  String get cubreUnPeriodo;
+
+  /// No description provided for @cubreUnPeriodoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Como el SOAT: se reparte en el costo por km, no en lo pagado'**
+  String get cubreUnPeriodoDetalle;
+
+  /// No description provided for @cubreDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get cubreDesde;
+
+  /// No description provided for @cubreHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get cubreHasta;
+
+  /// No description provided for @periodoAlReves.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe terminar después de empezar'**
+  String get periodoAlReves;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {
