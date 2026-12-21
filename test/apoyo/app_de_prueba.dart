@@ -82,11 +82,16 @@ final class AppDePrueba {
   Future<void> crearMoto({
     String apodo = 'La Negra',
     String km = '10.000',
+    String? litros,
   }) async {
     await escribir('Nombre', apodo);
     await escribir('Marca', 'Ficticia');
     await escribir('Modelo', 'Uno');
     await escribir('Odómetro actual', km);
+    if (litros != null) {
+      await tocar('Más datos');
+      await escribir('Capacidad del tanque', litros);
+    }
     await tocar('Guardar');
   }
 }

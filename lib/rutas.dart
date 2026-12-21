@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'armazon.dart';
 import 'composicion.dart';
 import 'features/dashboard/presentation/inicio.dart';
+import 'features/fuel/presentation/consumo_pantalla.dart';
+import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
@@ -14,6 +16,7 @@ import 'features/timeline/presentation/lectura_pantalla.dart';
 abstract final class Rutas {
   static const inicio = '/';
   static const historial = '/historial';
+  static const consumo = '/consumo';
   static const moto = '/moto';
   static const cargando = '/cargando';
   static const error = '/error';
@@ -22,6 +25,7 @@ abstract final class Rutas {
   static const editarMoto = '/editar-moto';
   static const cambioTablero = '/cambio-tablero';
   static const lectura = '/lectura';
+  static const tanqueada = '/tanqueada';
 }
 
 /// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
@@ -73,6 +77,14 @@ final rutasProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: Rutas.consumo,
+                builder: (_, _) => const ConsumoPantalla(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: Rutas.moto,
                 builder: (_, _) => const MotoPantalla(),
               ),
@@ -96,6 +108,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const CambioTableroPantalla(),
       ),
       GoRoute(path: Rutas.lectura, builder: (_, _) => const LecturaPantalla()),
+      GoRoute(
+        path: Rutas.tanqueada,
+        builder: (_, _) => const TanqueadaPantalla(),
+      ),
     ],
   );
   ref.onDispose(() {

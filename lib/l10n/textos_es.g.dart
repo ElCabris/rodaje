@@ -29,6 +29,9 @@ class TextosEs extends Textos {
   String get navRegistrar => 'Registrar';
 
   @override
+  String get navConsumo => 'Consumo';
+
+  @override
   String get navMoto => 'Moto';
 
   @override
@@ -388,4 +391,213 @@ class TextosEs extends Textos {
 
   @override
   String get hallazgoVuelta => 'El contador pudo haber dado la vuelta.';
+
+  @override
+  String get tanqueadaDetalle => 'Combustible, total y odómetro';
+
+  @override
+  String get pagaste => 'Pagaste';
+
+  @override
+  String get precio => 'Precio';
+
+  @override
+  String get cantidad => 'Cantidad';
+
+  @override
+  String get calculado => 'calculado';
+
+  @override
+  String get porGalon => '/gal';
+
+  @override
+  String get porLitro => '/L';
+
+  @override
+  String get escribeDos =>
+      'Escribe dos de los tres valores y el otro se calcula';
+
+  @override
+  String get llenasteElTanque => '¿Llenaste el tanque?';
+
+  @override
+  String get lleno => 'Sí, lleno';
+
+  @override
+  String get parcial => 'Parcial';
+
+  @override
+  String get nivelDespues => '¿Hasta dónde quedó? Opcional';
+
+  @override
+  String get olvideUnaAnterior => 'Olvidé registrar una anterior';
+
+  @override
+  String get olvideUnaAnteriorDetalle =>
+      'Este tanque no dará consumo, para no mostrar uno falso';
+
+  @override
+  String get masTanqueada => 'Más: estación y nota';
+
+  @override
+  String get estacion => 'Estación';
+
+  @override
+  String get sinOdometroAviso =>
+      'Sin odómetro cuenta el dinero, pero no el consumo.';
+
+  @override
+  String resultadoVentana(String consumo, String distancia) {
+    return '$consumo km/gal en $distancia';
+  }
+
+  @override
+  String get parcialGuardada => 'Guardada. Contará en el próximo tanque lleno.';
+
+  @override
+  String get primerLleno =>
+      'Primer tanque lleno guardado. El próximo dará tu consumo.';
+
+  @override
+  String get kmPorGalon => 'km/gal';
+
+  @override
+  String get consumoPromedio => 'Consumo promedio';
+
+  @override
+  String otrasUnidades(String kmL, String l100) {
+    return '$kmL km/L · $l100 L/100 km';
+  }
+
+  @override
+  String tanquesValidos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tanques válidos',
+      one: '1 tanque válido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get faltaPrimerLleno =>
+      'Registra un tanque lleno con odómetro para empezar a medir.';
+
+  @override
+  String get faltaOtroLleno =>
+      'Te falta 1 tanque lleno para calcular el consumo.';
+
+  @override
+  String get faltaCapacidad =>
+      'Falta la capacidad del tanque para saber qué tanques sirven de medida.';
+
+  @override
+  String get agregarCapacidad => 'Agregar la capacidad';
+
+  @override
+  String get faltaVentanaConfiable =>
+      'Todavía no hay un tanque confiable. Abajo está el motivo de cada uno.';
+
+  @override
+  String get autonomia => 'Autonomía';
+
+  @override
+  String autonomiaValor(String lleno) {
+    return '$lleno con el tanque lleno';
+  }
+
+  @override
+  String autonomiaReserva(String lleno, String reserva) {
+    return '$lleno con el tanque lleno, $reserva hasta la reserva';
+  }
+
+  @override
+  String get combustiblePorKm => 'Combustible por km';
+
+  @override
+  String get tanqueEnCurso => 'Tanque en curso';
+
+  @override
+  String tanqueEnCursoDetalle(String cantidad) {
+    return '$cantidad desde el último lleno. Dará consumo al llenar.';
+  }
+
+  @override
+  String tanqueEnCursoEstimado(String consumo) {
+    return 'Cerca de $consumo km/gal, según el nivel que anotaste';
+  }
+
+  @override
+  String get tanques => 'Tanques';
+
+  @override
+  String get calidadDefinitiva => 'Definitivo';
+
+  @override
+  String get calidadBaja => 'Baja confianza';
+
+  @override
+  String get calidadEstimada => 'Estimado';
+
+  @override
+  String get calidadInvalida => 'Sin cálculo';
+
+  @override
+  String get marcaFaltaTanqueada => 'olvidaste registrar una tanqueada';
+
+  @override
+  String get marcaSaltoEstimado =>
+      'rodaste sin tablero una distancia aproximada';
+
+  @override
+  String get marcaSaltoDesconocido =>
+      'rodaste sin tablero una distancia desconocida';
+
+  @override
+  String get marcaLlenoSinOdometro => 'un tanque lleno quedó sin odómetro';
+
+  @override
+  String get marcaDistanciaNoPositiva =>
+      'no hay distancia entre los dos llenados';
+
+  @override
+  String get marcaDistanciaCorta => 'muy poca distancia para medir bien';
+
+  @override
+  String get marcaVolumenBajo => 'muy poco combustible para medir bien';
+
+  @override
+  String get marcaSinCapacidad => 'falta la capacidad del tanque';
+
+  @override
+  String get comoSeCalculo => 'Cómo se calculó';
+
+  @override
+  String sumaDeCargas(String suma) {
+    return 'Combustible: $suma';
+  }
+
+  @override
+  String distanciaEntreLlenos(String distancia) {
+    return 'Distancia entre los dos llenados: $distancia';
+  }
+
+  @override
+  String division(String distancia, String cantidad, String consumo) {
+    return '$distancia ÷ $cantidad = $consumo km/gal';
+  }
+
+  @override
+  String get ocurrioTanqueada => '¿Esta tanqueada ocurrió?';
+
+  @override
+  String get ocurrioTanqueadaDetalle =>
+      'De eso depende el consumo de los tanques vecinos.';
+
+  @override
+  String get noOcurrio => 'No, la anoté por error';
+
+  @override
+  String get siOcurrio => 'Sí, pero el dato no sirve';
 }

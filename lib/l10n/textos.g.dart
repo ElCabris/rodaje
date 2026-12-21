@@ -129,6 +129,12 @@ abstract class Textos {
   /// **'Registrar'**
   String get navRegistrar;
 
+  /// No description provided for @navConsumo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumo'**
+  String get navConsumo;
+
   /// No description provided for @navMoto.
   ///
   /// In es, this message translates to:
@@ -746,6 +752,348 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'El contador pudo haber dado la vuelta.'**
   String get hallazgoVuelta;
+
+  /// No description provided for @tanqueadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible, total y odómetro'**
+  String get tanqueadaDetalle;
+
+  /// No description provided for @pagaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagaste'**
+  String get pagaste;
+
+  /// No description provided for @precio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get precio;
+
+  /// No description provided for @cantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad'**
+  String get cantidad;
+
+  /// No description provided for @calculado.
+  ///
+  /// In es, this message translates to:
+  /// **'calculado'**
+  String get calculado;
+
+  /// No description provided for @porGalon.
+  ///
+  /// In es, this message translates to:
+  /// **'/gal'**
+  String get porGalon;
+
+  /// No description provided for @porLitro.
+  ///
+  /// In es, this message translates to:
+  /// **'/L'**
+  String get porLitro;
+
+  /// No description provided for @escribeDos.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe dos de los tres valores y el otro se calcula'**
+  String get escribeDos;
+
+  /// No description provided for @llenasteElTanque.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Llenaste el tanque?'**
+  String get llenasteElTanque;
+
+  /// No description provided for @lleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, lleno'**
+  String get lleno;
+
+  /// No description provided for @parcial.
+  ///
+  /// In es, this message translates to:
+  /// **'Parcial'**
+  String get parcial;
+
+  /// No description provided for @nivelDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Hasta dónde quedó? Opcional'**
+  String get nivelDespues;
+
+  /// No description provided for @olvideUnaAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Olvidé registrar una anterior'**
+  String get olvideUnaAnterior;
+
+  /// No description provided for @olvideUnaAnteriorDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este tanque no dará consumo, para no mostrar uno falso'**
+  String get olvideUnaAnteriorDetalle;
+
+  /// No description provided for @masTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'Más: estación y nota'**
+  String get masTanqueada;
+
+  /// No description provided for @estacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Estación'**
+  String get estacion;
+
+  /// No description provided for @sinOdometroAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin odómetro cuenta el dinero, pero no el consumo.'**
+  String get sinOdometroAviso;
+
+  /// No description provided for @resultadoVentana.
+  ///
+  /// In es, this message translates to:
+  /// **'{consumo} km/gal en {distancia}'**
+  String resultadoVentana(String consumo, String distancia);
+
+  /// No description provided for @parcialGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada. Contará en el próximo tanque lleno.'**
+  String get parcialGuardada;
+
+  /// No description provided for @primerLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer tanque lleno guardado. El próximo dará tu consumo.'**
+  String get primerLleno;
+
+  /// No description provided for @kmPorGalon.
+  ///
+  /// In es, this message translates to:
+  /// **'km/gal'**
+  String get kmPorGalon;
+
+  /// No description provided for @consumoPromedio.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumo promedio'**
+  String get consumoPromedio;
+
+  /// No description provided for @otrasUnidades.
+  ///
+  /// In es, this message translates to:
+  /// **'{kmL} km/L · {l100} L/100 km'**
+  String otrasUnidades(String kmL, String l100);
+
+  /// No description provided for @tanquesValidos.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 tanque válido} other{{n} tanques válidos}}'**
+  String tanquesValidos(int n);
+
+  /// No description provided for @faltaPrimerLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra un tanque lleno con odómetro para empezar a medir.'**
+  String get faltaPrimerLleno;
+
+  /// No description provided for @faltaOtroLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Te falta 1 tanque lleno para calcular el consumo.'**
+  String get faltaOtroLleno;
+
+  /// No description provided for @faltaCapacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la capacidad del tanque para saber qué tanques sirven de medida.'**
+  String get faltaCapacidad;
+
+  /// No description provided for @agregarCapacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar la capacidad'**
+  String get agregarCapacidad;
+
+  /// No description provided for @faltaVentanaConfiable.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay un tanque confiable. Abajo está el motivo de cada uno.'**
+  String get faltaVentanaConfiable;
+
+  /// No description provided for @autonomia.
+  ///
+  /// In es, this message translates to:
+  /// **'Autonomía'**
+  String get autonomia;
+
+  /// No description provided for @autonomiaValor.
+  ///
+  /// In es, this message translates to:
+  /// **'{lleno} con el tanque lleno'**
+  String autonomiaValor(String lleno);
+
+  /// No description provided for @autonomiaReserva.
+  ///
+  /// In es, this message translates to:
+  /// **'{lleno} con el tanque lleno, {reserva} hasta la reserva'**
+  String autonomiaReserva(String lleno, String reserva);
+
+  /// No description provided for @combustiblePorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible por km'**
+  String get combustiblePorKm;
+
+  /// No description provided for @tanqueEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanque en curso'**
+  String get tanqueEnCurso;
+
+  /// No description provided for @tanqueEnCursoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} desde el último lleno. Dará consumo al llenar.'**
+  String tanqueEnCursoDetalle(String cantidad);
+
+  /// No description provided for @tanqueEnCursoEstimado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerca de {consumo} km/gal, según el nivel que anotaste'**
+  String tanqueEnCursoEstimado(String consumo);
+
+  /// No description provided for @tanques.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanques'**
+  String get tanques;
+
+  /// No description provided for @calidadDefinitiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Definitivo'**
+  String get calidadDefinitiva;
+
+  /// No description provided for @calidadBaja.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja confianza'**
+  String get calidadBaja;
+
+  /// No description provided for @calidadEstimada.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado'**
+  String get calidadEstimada;
+
+  /// No description provided for @calidadInvalida.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cálculo'**
+  String get calidadInvalida;
+
+  /// No description provided for @marcaFaltaTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'olvidaste registrar una tanqueada'**
+  String get marcaFaltaTanqueada;
+
+  /// No description provided for @marcaSaltoEstimado.
+  ///
+  /// In es, this message translates to:
+  /// **'rodaste sin tablero una distancia aproximada'**
+  String get marcaSaltoEstimado;
+
+  /// No description provided for @marcaSaltoDesconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'rodaste sin tablero una distancia desconocida'**
+  String get marcaSaltoDesconocido;
+
+  /// No description provided for @marcaLlenoSinOdometro.
+  ///
+  /// In es, this message translates to:
+  /// **'un tanque lleno quedó sin odómetro'**
+  String get marcaLlenoSinOdometro;
+
+  /// No description provided for @marcaDistanciaNoPositiva.
+  ///
+  /// In es, this message translates to:
+  /// **'no hay distancia entre los dos llenados'**
+  String get marcaDistanciaNoPositiva;
+
+  /// No description provided for @marcaDistanciaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'muy poca distancia para medir bien'**
+  String get marcaDistanciaCorta;
+
+  /// No description provided for @marcaVolumenBajo.
+  ///
+  /// In es, this message translates to:
+  /// **'muy poco combustible para medir bien'**
+  String get marcaVolumenBajo;
+
+  /// No description provided for @marcaSinCapacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'falta la capacidad del tanque'**
+  String get marcaSinCapacidad;
+
+  /// No description provided for @comoSeCalculo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se calculó'**
+  String get comoSeCalculo;
+
+  /// No description provided for @sumaDeCargas.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible: {suma}'**
+  String sumaDeCargas(String suma);
+
+  /// No description provided for @distanciaEntreLlenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia entre los dos llenados: {distancia}'**
+  String distanciaEntreLlenos(String distancia);
+
+  /// No description provided for @division.
+  ///
+  /// In es, this message translates to:
+  /// **'{distancia} ÷ {cantidad} = {consumo} km/gal'**
+  String division(String distancia, String cantidad, String consumo);
+
+  /// No description provided for @ocurrioTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Esta tanqueada ocurrió?'**
+  String get ocurrioTanqueada;
+
+  /// No description provided for @ocurrioTanqueadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'De eso depende el consumo de los tanques vecinos.'**
+  String get ocurrioTanqueadaDetalle;
+
+  /// No description provided for @noOcurrio.
+  ///
+  /// In es, this message translates to:
+  /// **'No, la anoté por error'**
+  String get noOcurrio;
+
+  /// No description provided for @siOcurrio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, pero el dato no sirve'**
+  String get siOcurrio;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

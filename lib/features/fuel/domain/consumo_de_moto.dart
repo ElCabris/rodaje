@@ -11,6 +11,7 @@ final class ConsumoDeMoto {
     required this.promedio,
     required this.costoPorKm,
     required this.estimada,
+    required this.capacidadConocida,
     this.autonomia,
   });
 
@@ -26,16 +27,28 @@ final class ConsumoDeMoto {
   /// `null` si no se conoce la capacidad del tanque.
   final Resultado<Autonomia>? autonomia;
 
+  /// Sin la capacidad no se sabe si una carga alcanza para medir, y ninguna
+  /// ventana llega a definitiva.
+  final bool capacidadConocida;
+
   /// Qué falta para tener la primera cifra.
   FaltaParaConsumo? get falta {
     if (promedio.hayCifra) return null;
     if (abierta.desdeId == null) return FaltaParaConsumo.primerTanqueLleno;
     if (ventanas.isEmpty) return FaltaParaConsumo.otroTanqueLleno;
+    if (!capacidadConocida && ventanas.any((v) => v.calidad == Calidad.baja)) {
+      return FaltaParaConsumo.capacidadDelTanque;
+    }
     return FaltaParaConsumo.ventanaConfiable;
   }
 }
 
-enum FaltaParaConsumo { primerTanqueLleno, otroTanqueLleno, ventanaConfiable }
+enum FaltaParaConsumo {
+  primerTanqueLleno,
+  otroTanqueLleno,
+  capacidadDelTanque,
+  ventanaConfiable,
+}
 
 ConsumoDeMoto analizarConsumo({
   required List<RegistroTanqueada> tanqueadas,
@@ -50,6 +63,7 @@ ConsumoDeMoto analizarConsumo({
     abierta: v.abierta,
     promedio: rendimientoPromedio(v.cerradas),
     costoPorKm: combustiblePorKm(v.cerradas),
+    capacidadConocida: capacidadMl != null,
     estimada: capacidadMl == null
         ? const Resultado.sinCifra(Motivo.ventanaAbierta)
         : estimarVentanaAbierta(entradas, capacidadMl: capacidadMl),

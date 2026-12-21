@@ -34,6 +34,11 @@ abstract final class Formato {
   static String galones(int ml) =>
       '${numero(mlAGalones(ml), decimales: 3)} gal';
 
+  static String volumen(int ml, UnidadVolumen unidad) => switch (unidad) {
+    UnidadVolumen.galon => galones(ml),
+    UnidadVolumen.litro => '${numero(ml / unidad.ml, decimales: 2)} L',
+  };
+
   /// `marzo 2026`
   static String mes(Fecha f) => '${_mesesLargos[f.mes - 1]} ${f.anio}';
 

@@ -10,6 +10,9 @@ import 'data/db/apertura.dart';
 import 'data/db/base.dart';
 import 'data/db/escritura.dart';
 import 'data/db/registros.dart';
+import 'features/fuel/data/combustible_drift.dart';
+import 'features/fuel/domain/consumo_de_moto.dart';
+import 'features/fuel/domain/tanqueada.dart';
 import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
 import 'features/timeline/data/bitacora_drift.dart';
@@ -36,7 +39,8 @@ final entornoProvider = FutureProvider<Entorno>((ref) async {
 final class Entorno {
   Entorno._(this.base, Escritor escritor)
     : motos = MotosDrift(base, escritor),
-      bitacora = BitacoraDrift(base, escritor);
+      bitacora = BitacoraDrift(base, escritor),
+      combustible = CombustibleDrift(base, escritor);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
     final ajustes = Ajustes(base);
@@ -54,6 +58,7 @@ final class Entorno {
   final BaseRodaje base;
   final RepositorioMotos motos;
   final RepositorioBitacora bitacora;
+  final RepositorioCombustible combustible;
 }
 
 final hoyProvider = Provider<Fecha Function()>(
@@ -84,6 +89,22 @@ StreamProvider<List<T>> _deLaActiva<T>(
 
 final tablerosProvider = _deLaActiva((e, id) => e.motos.observarTableros(id));
 final lineaProvider = _deLaActiva((e, id) => e.bitacora.observar(id));
+
+final tanqueadasProvider = _deLaActiva((e, id) => e.combustible.observar(id));
+
+/// `null` mientras se cargan los datos.
+final consumoProvider = Provider<ConsumoDeMoto?>((ref) {
+  final moto = ref.watch(motoActivaProvider).value;
+  final tanqueadas = ref.watch(tanqueadasProvider).value;
+  final tableros = ref.watch(tablerosProvider).value;
+  if (moto == null || tanqueadas == null || tableros == null) return null;
+  return analizarConsumo(
+    tanqueadas: tanqueadas,
+    tableros: tableros,
+    capacidadMl: moto.capacidadMl,
+    reservaMl: moto.reservaMl,
+  );
+});
 
 enum Etapa { cargando, error, sinMoto, lista }
 

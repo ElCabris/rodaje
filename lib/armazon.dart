@@ -59,6 +59,11 @@ class Armazon extends ConsumerWidget {
             label: t.navRegistrar,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.insights_outlined),
+            selectedIcon: const Icon(Icons.insights),
+            label: t.navConsumo,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.two_wheeler_outlined),
             selectedIcon: const Icon(Icons.two_wheeler),
             label: t.navMoto,
@@ -82,6 +87,12 @@ class Armazon extends ConsumerWidget {
           shrinkWrap: true,
           children: [
             for (final (icono, titulo, detalle, ruta) in [
+              (
+                Icons.local_gas_station_outlined,
+                t.tipoTanqueada,
+                t.tanqueadaDetalle,
+                Rutas.tanqueada,
+              ),
               (
                 Icons.speed,
                 t.soloOdometro,

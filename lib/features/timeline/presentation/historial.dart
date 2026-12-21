@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
@@ -96,24 +97,65 @@ class Historial extends ConsumerWidget {
       builder: (_) => _Detalle(r),
     );
     if (borrar != true || !context.mounted) return;
-    final bitacora = (await ref.read(entornoProvider.future)).bitacora;
-    await bitacora.borrar(r.id);
+    final entorno = await ref.read(entornoProvider.future);
     if (!context.mounted) return;
-    avisarConDeshacer(
-      context,
-      Textos.of(context).registroBorrado,
-      () => bitacora.restaurar(r.id),
-    );
+    final Future<void> Function() deshacer;
+    if (r.tipo == TipoRegistro.tanqueada) {
+      final ocurrio = await _preguntarSiOcurrio(context);
+      if (ocurrio == null) return;
+      final marcada = await entorno.combustible.borrar(
+        r.id,
+        seOlvidoElDato: ocurrio,
+      );
+      deshacer = () => entorno.combustible.restaurar(r.id, desmarcar: marcada);
+    } else {
+      await entorno.bitacora.borrar(r.id);
+      deshacer = () => entorno.bitacora.restaurar(r.id);
+    }
+    if (!context.mounted) return;
+    avisarConDeshacer(context, Textos.of(context).registroBorrado, deshacer);
   }
+
+  /// Borrar una tanqueada que sí ocurrió haría parecer que la moto gastó menos.
+  Future<bool?> _preguntarSiOcurrio(BuildContext context) => showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final t = Textos.of(context);
+      return AlertDialog(
+        scrollable: true,
+        title: Text(t.ocurrioTanqueada),
+        content: Text(t.ocurrioTanqueadaDetalle),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.noOcurrio),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.siOcurrio),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.cancelar),
+          ),
+        ],
+      );
+    },
+  );
 }
 
-class _Detalle extends StatelessWidget {
+class _Detalle extends ConsumerWidget {
   const _Detalle(this.r);
   final Registro r;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Textos.of(context);
+    final carga = ref
+        .watch(tanqueadasProvider)
+        .value
+        ?.where((x) => x.id == r.id)
+        .firstOrNull;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
@@ -128,6 +170,22 @@ class _Detalle extends StatelessWidget {
               ),
             ),
             if (r.importe != null) _Dato(t.importe, Formato.dinero(r.importe!)),
+            if (carga != null) ...[
+              _Dato(
+                t.cantidad,
+                '${Formato.volumen(carga.ml, carga.unidad)} · '
+                '${carga.completa ? t.lleno : t.parcial}',
+              ),
+              if (carga.precioUnitario != null)
+                _Dato(
+                  t.precio,
+                  Formato.dinero(carga.precioUnitario!) +
+                      (carga.unidad == UnidadVolumen.galon
+                          ? t.porGalon
+                          : t.porLitro),
+                ),
+              if (carga.estacion != null) _Dato(t.estacion, carga.estacion!),
+            ],
             if (r.totalM != null) _Dato(t.distanciaReal, Formato.km(r.totalM!)),
             if (r.lecturaM != null && r.lecturaM != r.totalM)
               _Dato(t.loQueMarcaba, Formato.km(r.lecturaM!)),
