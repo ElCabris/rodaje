@@ -1,0 +1,124 @@
+{
+ "nota": "Datos ficticios de prueba. No representan consumos reales de ninguna moto.",
+ "combustible": {
+  "tanque_ml": 12000,
+  "tanqueadas": [
+   {
+    "id": "T1",
+    "total_m": 10000000,
+    "ml": 7949,
+    "full": true
+   },
+   {
+    "id": "T2",
+    "total_m": 10120000,
+    "ml": 3785,
+    "full": false
+   },
+   {
+    "id": "T3",
+    "total_m": 10290000,
+    "ml": 5678,
+    "full": true
+   },
+   {
+    "id": "T4",
+    "total_m": 10500000,
+    "ml": 6814,
+    "full": true
+   },
+   {
+    "id": "T5",
+    "total_m": 10705000,
+    "ml": 6814,
+    "full": true
+   },
+   {
+    "id": "T6",
+    "total_m": 10890000,
+    "ml": 4164,
+    "full": true,
+    "missed": true
+   },
+   {
+    "id": "T7",
+    "total_m": 10990000,
+    "ml": 3785,
+    "full": false
+   }
+  ],
+  "ventanas": [
+   {
+    "id": "T3",
+    "d_m": 290000,
+    "ml": 9463,
+    "calidad": "definitiva",
+    "marcas": []
+   },
+   {
+    "id": "T4",
+    "d_m": 210000,
+    "ml": 6814,
+    "calidad": "definitiva",
+    "marcas": []
+   },
+   {
+    "id": "T5",
+    "d_m": 205000,
+    "ml": 6814,
+    "calidad": "definitiva",
+    "marcas": []
+   },
+   {
+    "id": "T6",
+    "d_m": 185000,
+    "ml": 4164,
+    "calidad": "invalida",
+    "marcas": [
+     "falta_tanqueada"
+    ]
+   }
+  ],
+  "cola": {
+   "desde": "T6",
+   "ml": 3785
+  },
+  "promedio_km_gal": 115.5738
+ },
+ "prorrateo": {
+  "importe_minor": 36500000,
+  "desde": "2026-03-15",
+  "hasta": "2027-03-15",
+  "meses_desde": "2026-03",
+  "partes_minor": [
+   1700000,
+   3000000,
+   3100000,
+   3000000,
+   3100000,
+   3100000,
+   3000000,
+   3100000,
+   3000000,
+   3100000,
+   3100000,
+   2800000,
+   1400000
+  ]
+ },
+ "anomalia": {
+  "base_l100": [
+   3.2,
+   3.26,
+   3.31,
+   3.18,
+   3.25,
+   3.29,
+   3.22,
+   3.27
+  ],
+  "observado": 3.95,
+  "z": 5.3379,
+  "delta": 0.2135
+ }
+}

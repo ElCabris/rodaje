@@ -1,0 +1,81 @@
+# 3. Modelo entidad-relación y migraciones
+
+El esquema completo y ejecutable está en [`schema.sql`](schema.sql). Este documento explica su forma.
+
+## Diagrama
+
+```mermaid
+erDiagram
+  vehicles ||--o{ vehicle_specs : "ficha versionada"
+  vehicles ||--|{ odometer_segments : "tableros"
+  vehicles ||--o{ entries : "bitacora"
+  vehicles ||--o{ maintenance_plans : "planes"
+  vehicles ||--o{ anomalies : "alertas"
+  vehicles ||--o{ market_comparables : "precios vistos"
+  odometer_segments ||--o{ entries : "lectura"
+  places |o--o{ entries : "lugar"
+  entries ||--o| fuel_fills : "si es tanqueada"
+  entries ||--o| maintenance_details : "si es taller"
+  entries ||--o| additive_details : "si es aditivo"
+  entries ||--o| wash_details : "si es lavada"
+  entries ||--o| incident_details : "si es falla"
+  entries ||--o{ cost_lines : "dinero"
+  entries ||--o{ maintenance_tasks : "tareas"
+  entries ||--o{ part_usages : "repuestos"
+  entries ||--o{ attachments : "fotos y facturas"
+  expense_categories ||--o{ cost_lines : "clasifica"
+  cost_lines |o--o{ part_usages : "costo del repuesto"
+  procedures ||--o{ maintenance_tasks : "que se hizo"
+  procedures ||--o{ maintenance_plans : "que toca"
+  anomalies ||--o{ anomaly_evidence : "sustento"
+  entries ||--o{ anomaly_evidence : "registro citado"
+```
+
+Tablas sin relación directa: `reference_values`, `change_log`, `sync_conflicts` y `app_settings`.
+
+## Decisiones
+
+**Una sola bitácora.** Tanqueadas, taller, lavadas y fallas comparten `entries` (fecha, odómetro, lugar, nota). La coherencia de fechas y kilometrajes se valida una vez, contra todos los registros a la vez.
+
+**El dinero vive solo en `cost_lines`.** Una tanqueada tiene una línea; un servicio, varias (aceite, filtro, mano de obra). Todo total es una suma sobre esa tabla, así que un cambio de aceite no puede contarse como mantenimiento y también como gasto.
+
+**El odómetro se guarda crudo y por tramos.** Cada tablero es un tramo. La vista `v_timeline` calcula la distancia real:
+
+```
+total = base(tramo) + lectura − lectura_inicial(tramo)
+base(k) = apertura + Σ (lectura_final − lectura_inicial) de los tramos anteriores + Σ saltos hasta k
+```
+
+Corregir la lectura final de un tablero viejo desplaza todo lo posterior, sin editar un solo registro.
+
+**La ficha técnica se versiona dato por dato.** Hay dos acciones distintas en la interfaz:
+- *Corregir*: el valor estaba mal; se edita la fila y queda en auditoría.
+- *Cambiar*: la moto cambió (otra medida de llanta); se cierra la fila con `valid_to` y se abre otra.
+
+**Orden total y explícito.** La línea de tiempo se ordena por `(occurred_on, day_seq, id)`. La hora es opcional y sirve para proponer `day_seq`, que el usuario puede cambiar.
+
+**Unidades enteras.** Metros, mililitros y centésimas de moneda. Un mililitro basta para que cualquier valor en galones con tres decimales se recupere idéntico (comprobado de 0,001 a 10,000 gal). El galón es el estadounidense: 3,785411784 L.
+
+**Fechas civiles.** `occurred_on` es la fecha local, sin zona horaria. Una tanqueada del 31 de diciembre a las 23:50 pertenece a diciembre aunque el teléfono cambie de zona.
+
+**Borrado lógico.** `deleted_at` permite deshacer y propagar el borrado al sincronizar. Se purga a los 180 días y, si hay sincronización, solo cuando todos los dispositivos vinculados lo recibieron; de lo contrario, un teléfono atrasado reviviría el registro.
+
+## Migraciones
+
+1. `user_version` de SQLite guarda la versión. Cada cambio de esquema es un paso `vN → vN+1` que no se modifica después de publicado.
+2. Antes de migrar se copia la base con `VACUUM INTO`. Si el paso falla, la transacción se revierte y la app ofrece exportar la copia.
+3. En CI se guarda el esquema exportado de **cada** versión publicada. Las pruebas migran desde todas ellas con datos dentro y comparan el resultado con el esquema esperado.
+4. Después de migrar se ejecutan `PRAGMA foreign_key_check` e `integrity_check`, y se comparan los conteos por tabla.
+5. Los cambios incompatibles van en dos versiones: primero se añade y se copia, luego se retira.
+6. Una app antigua no abre una base más nueva: lo explica y no toca el archivo.
+
+## Respaldo
+
+```
+respaldo-2026-12-21.rodaje         (cifrado autenticado; clave por Argon2id)
+├─ manifest.json                   versión de formato y de esquema, conteos, SHA-256
+├─ data/<tabla>.jsonl              una fila por línea, legible sin la app
+└─ attachments/<sha256>
+```
+
+Se restaura siempre en una base temporal que se migra y se verifica. Solo entonces el usuario elige **reemplazar** o **fusionar** (reglas en [06](06-validaciones.md#respaldos-y-sincronización)).
