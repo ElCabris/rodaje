@@ -5,6 +5,7 @@ import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
+import '../../../core/widgets/renglon.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_analisis.dart';
 import '../../../rutas.dart';
@@ -56,24 +57,24 @@ class PropiedadPantalla extends ConsumerWidget {
           Text(t.comoSeCalculo, style: estilo.titleSmall),
           const SizedBox(height: 8),
           if (c.depreciacion case final d?) ...[
-            _Renglon(t.precioDeCompra, Formato.dinero(valor.precio!)),
-            _Renglon(
+            Renglon(t.precioDeCompra, Formato.dinero(valor.precio!)),
+            Renglon(
               valor.actualEl == null
                   ? t.valorActual
                   : t.valorActualDel(Formato.fecha(valor.actualEl!)),
               '−${Formato.dinero(valor.actual!)}',
             ),
-            _Renglon(t.loQuePerdio, Formato.dinero(d), fuerte: true),
+            Renglon(t.loQuePerdio, Formato.dinero(d), fuerte: true),
             const SizedBox(height: 8),
           ],
           for (final g in GrupoCosto.values)
             if (p.porGrupo[g] case final x?)
-              _Renglon(textoGrupo(t, g), Formato.dinero(x)),
-          _Renglon(t.gastosAnotados, Formato.dinero(c.gastos), fuerte: true),
+              Renglon(textoGrupo(t, g), Formato.dinero(x)),
+          Renglon(t.gastosAnotados, Formato.dinero(c.gastos), fuerte: true),
           const Divider(),
-          _Renglon(t.total, Formato.dinero(c.total), fuerte: true),
+          Renglon(t.total, Formato.dinero(c.total), fuerte: true),
           if (p.distanciaM case final m?)
-            _Renglon(t.rodadoDesde(Formato.fecha(p.desde)), Formato.km(m)),
+            Renglon(t.rodadoDesde(Formato.fecha(p.desde)), Formato.km(m)),
           const SizedBox(height: 16),
           Text(t.compraNoSeSuma),
           if (p.sinGastosHasta case final f?)
@@ -85,33 +86,4 @@ class PropiedadPantalla extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Renglon extends StatelessWidget {
-  const _Renglon(this.concepto, this.valor, {this.fuerte = false});
-  final String concepto;
-  final String valor;
-  final bool fuerte;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(fontWeight: fuerte ? FontWeight.w600 : null),
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(child: Text(concepto)),
-            Text(
-              valor,
-              style: const TextStyle(
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
