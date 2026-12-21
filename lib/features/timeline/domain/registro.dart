@@ -1,0 +1,104 @@
+import 'package:motor/motor.dart';
+
+enum TipoRegistro {
+  tanqueada('fuel'),
+  mantenimiento('maintenance'),
+  aditivo('additive'),
+  lavada('wash'),
+  gasto('expense'),
+  falla('incident'),
+  lectura('reading');
+
+  const TipoRegistro(this.codigo);
+
+  /// Valor de `entries.kind`.
+  final String codigo;
+
+  static TipoRegistro deCodigo(String codigo) =>
+      values.firstWhere((t) => t.codigo == codigo);
+}
+
+/// Un renglón de la bitácora, común a todos los tipos.
+final class Registro {
+  const Registro({
+    required this.id,
+    required this.tipo,
+    required this.fecha,
+    required this.orden,
+    this.tableroId,
+    this.lecturaM,
+    this.totalM,
+    this.titulo,
+    this.nota,
+    this.importe,
+  });
+
+  final String id;
+  final TipoRegistro tipo;
+  final Fecha fecha;
+
+  /// Posición dentro del día.
+  final int orden;
+  final String? tableroId;
+
+  /// Lo que marcaba el tablero.
+  final int? lecturaM;
+
+  /// Distancia real acumulada; se deriva de la lectura y sus tableros.
+  final int? totalM;
+  final String? titulo;
+  final String? nota;
+
+  /// Centésimas; `null` si el registro no lleva dinero.
+  final int? importe;
+}
+
+/// Un tablero y la fecha en que se instaló.
+final class Tablero {
+  const Tablero(this.tramo, this.desde);
+  final TramoOdometro tramo;
+  final Fecha desde;
+}
+
+abstract interface class RepositorioBitacora {
+  /// Registros vigentes en el orden de la línea de tiempo.
+  Stream<List<Registro>> observar(String motoId);
+
+  /// Borrado lógico: [restaurar] lo deshace.
+  Future<void> borrar(String registroId, {String? motivo});
+  Future<void> restaurar(String registroId);
+
+  /// Anota solo el odómetro.
+  Future<String> guardarLectura({
+    required String motoId,
+    required Fecha fecha,
+    required Ubicacion ubicacion,
+  });
+}
+
+/// Dónde queda un registro nuevo y qué se encontró al ponerlo ahí.
+final class Ubicacion {
+  const Ubicacion({
+    required this.orden,
+    this.tableroId,
+    this.lecturaM,
+    this.totalM,
+    this.anteriorTotalM,
+    this.renumerar = const {},
+    this.hallazgos = const [],
+  });
+
+  final int orden;
+  final String? tableroId;
+  final int? lecturaM;
+  final int? totalM;
+
+  /// Total del registro anterior con odómetro, para mostrar «+195 km».
+  final int? anteriorTotalM;
+
+  /// Registros del mismo día cuyo orden cambia para hacer sitio.
+  final Map<String, int> renumerar;
+  final List<Hallazgo> hallazgos;
+
+  bool get bloqueada => hallazgos.any((h) => h.bloquea);
+}

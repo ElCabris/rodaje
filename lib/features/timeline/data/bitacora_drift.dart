@@ -1,0 +1,68 @@
+import 'package:drift/drift.dart';
+import 'package:motor/motor.dart';
+
+import '../../../data/db/base.dart';
+import '../../../data/db/escritura.dart';
+import '../../../data/db/registros.dart';
+import '../domain/registro.dart';
+
+final class BitacoraDrift implements RepositorioBitacora {
+  BitacoraDrift(this._base, this._escritor);
+  final BaseRodaje _base;
+  final Escritor _escritor;
+
+  @override
+  Stream<List<Registro>> observar(String motoId) => _base
+      .customSelect(
+        'SELECT t.id, t.kind, t.occurred_on, t.day_seq, t.segment_id, '
+        't.odometer_m, t.total_m, t.title, t.note, '
+        '(SELECT sum(c.amount_minor) FROM cost_lines c '
+        ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe '
+        'FROM v_timeline t WHERE t.vehicle_id = ? '
+        'ORDER BY t.occurred_on, t.day_seq, t.id',
+        variables: [Variable(motoId)],
+        readsFrom: {_base.entries, _base.odometerSegments, _base.costLines},
+      )
+      .watch()
+      .map(
+        (filas) => [
+          for (final f in filas)
+            Registro(
+              id: f.read('id'),
+              tipo: TipoRegistro.deCodigo(f.read('kind')),
+              fecha: Fecha.leer(f.read('occurred_on')),
+              orden: f.read('day_seq'),
+              tableroId: f.read('segment_id'),
+              lecturaM: f.read('odometer_m'),
+              totalM: f.read('total_m'),
+              titulo: f.read('title'),
+              nota: f.read('note'),
+              importe: f.read('importe'),
+            ),
+        ],
+      );
+
+  @override
+  Future<void> borrar(String registroId, {String? motivo}) => _escritor
+      .transaccion((e) => e.borrar(_base.entries, registroId, motivo: motivo));
+
+  @override
+  Future<void> restaurar(String registroId) =>
+      _escritor.transaccion((e) => e.restaurar(_base.entries, registroId));
+
+  @override
+  Future<String> guardarLectura({
+    required String motoId,
+    required Fecha fecha,
+    required Ubicacion ubicacion,
+  }) => _escritor.transaccion(
+    (e) => insertarRegistro(
+      e,
+      _base,
+      motoId: motoId,
+      tipo: TipoRegistro.lectura,
+      fecha: fecha,
+      ubicacion: ubicacion,
+    ),
+  );
+}
