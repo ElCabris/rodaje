@@ -22,6 +22,7 @@ Contrato común de resultados: `valor`, `calidad`, `n` (tamaño de muestra), `pe
 | Módulo | Responsabilidad | No hace | § |
 |---|---|---|---|
 | `garage` | Motos, perfil versionado, cambio de tablero, moto activa | Calcular consumo | 1 |
+| `timeline` | Orden y validación de todos los registros, historial, borrado con deshacer, lectura de odómetro | Conocer el detalle de cada tipo | 1, 15 |
 | `fuel` | Captura rápida, historial y gráficos de tanqueadas | Crear gastos aparte: el costo es parte de la tanqueada | 3 |
 | `expenses` | Gastos, lavadas, aditivos, reembolsos, prorrateo | Volver a sumar costos de taller | 2 |
 | `maintenance` | Intervenciones, tareas, repuestos, fallas, adjuntos | Decidir cuándo toca la próxima | 4 |
@@ -46,8 +47,12 @@ Contrato común de resultados: `valor`, `calidad`, `n` (tamaño de muestra), `pe
 
 La anonimización ocurre antes de generar el PDF: el generador recibe un modelo que no contiene los campos ocultos. No se tapan datos con un recuadro encima.
 
+## Composición
+
+`lib/composicion.dart` es el único sitio que une las interfaces de `domain` con sus implementaciones. Las pantallas piden los datos ahí y no conocen drift. `lib/rutas.dart` y `lib/armazon.dart` arman la navegación. Ninguno pertenece a una capa.
+
 ## Reglas de dependencia
 
 - Una funcionalidad no importa la capa `presentation` ni `data` de otra; se comunican por interfaces de `domain`.
-- `dashboard` y `report` son los únicos que leen de varias funcionalidades.
+- El dominio de `timeline` lo usan todas: ubicar un registro es igual para una tanqueada que para una lavada. Aparte de eso, `dashboard` y `report` son los únicos que leen de varias funcionalidades.
 - Una prueba en CI analiza los `import` y falla si se rompe alguna regla.

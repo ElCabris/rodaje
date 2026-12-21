@@ -26,7 +26,7 @@ flowchart LR
   G --> TP[Consejos]
 ```
 
-Barra inferior de cinco posiciones, con **Registrar** en el centro. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan o la alerta.
+Barra inferior de cinco posiciones, con **Registrar** en el centro. Hasta la fase 3, el lugar de **Análisis** lo ocupa **Consumo**. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan o la alerta.
 
 ## Primer uso
 

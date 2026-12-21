@@ -2,7 +2,7 @@
 
 Aplicación móvil open source y offline-first para llevar el historial técnico, operativo y financiero de una o varias motocicletas.
 
-**Estado:** fase 0. Están el motor de cálculo y la base de datos; todavía no hay pantallas de uso.
+**Estado:** fase 1. Se puede registrar el uso diario (tanqueadas, gastos, odómetro), ver el consumo y respaldar o restaurar todo. Todavía no se ha probado en un teléfono físico.
 
 ## Documentos
 
@@ -14,6 +14,7 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 6. [Validaciones y casos borde](docs/06-validaciones.md)
 7. [Puntos de extensión](docs/07-extensiones.md)
 8. [Resultados de la fase 0](docs/08-fase-0.md)
+9. [Resultados de la fase 1](docs/09-fase-1.md)
 
 El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 
@@ -36,6 +37,8 @@ Después de cambiar un archivo `.drift` hay que regenerar el código, que se inc
 ```
 dart run build_runner build
 ```
+
+Los textos de la app están en `lib/l10n/app_es.arb`; al cambiarlos hay que ejecutar `flutter gen-l10n`.
 
 Las reglas para contribuir están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
