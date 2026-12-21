@@ -34,7 +34,7 @@ Ya se puede ver cuánto cuesta cada kilómetro y en qué se va, compararlo con o
 - Desde la interfaz: once tanqueadas ficticias, dos de ellas un 28 % más caras por km, dan una advertencia en Inicio con sus cifras (93,8 km/gal frente a 120,0). Se descarta por carga, se deshace y se confirma; un tanque normal después deja «ya no se cumple» la que nadie revisó.
 - Al probar se encontró que el gasto mensual se sumaba en caja y no en costo causado, como pide la regla. Se corrigió antes de confirmar el cambio.
 - En un emulador aparte con Android 15, las tres pruebas de `integration_test` pasan, ahora también por el costo por km.
-- La medición de `.bmoto` en un emulador con la CPU limitada **no cumple la meta de 5 s** con 18 MB de fotos: las cifras y lo que hay que decidir están en la [fase 1](09-fase-1.md#2-medir-el-cifrado-y-la-restauración).
+- La medición de `.bmoto` en un emulador con la CPU limitada **no cumple la meta de 5 s** con 18 MB de fotos. Las cifras y la decisión tomada están en la [fase 1](09-fase-1.md#2-medir-el-cifrado-y-la-restauración).
 
 ## Antes de publicar
 
@@ -44,7 +44,7 @@ Nada se ha subido: el repositorio sigue solo en local hasta confirmar el correo 
 
 Se suma a las listas de las fases [1](09-fase-1.md#validación-en-un-teléfono-real) y [2](10-fase-2.md#pendiente-en-un-teléfono-real).
 
-- [ ] Medir el respaldo y decidir qué hacer si tarda más de 5 s.
+- [ ] Medir el respaldo. Si tarda mucho más de lo medido en el emulador, retomar la biblioteca nativa o el cifrado por partes.
 - [ ] Recorrer *Análisis*, una alerta y *Consejos* con TalkBack.
 
 ## Lo que todavía no hace

@@ -78,7 +78,18 @@ Como referencia, el emulador con Android 15 y el procesador de un PC, que es muc
 | Crear con contraseña | 3,2 s | 15,5 s |
 | Comprobar y cargar con contraseña | 2,2 s | 14,5 s |
 
-En esa aproximación **la meta de 5 s no se cumple**, ni siquiera sin contraseña: armar y comprobar un archivo de 18 MB en Dart puro ya pasa de 4 s, y la contraseña suma entre 6 y 11 s más con el Argon2id mínimo. Bajar `limiteMs` no ayuda, porque ya está en el mínimo. Antes de publicar el formato hay que elegir entre cifrar y comprobar con una biblioteca nativa, mostrar el progreso y aceptar la espera, o sacar las fotos del archivo cifrado.
+En esa aproximación **la meta de 5 s no se cumple**, ni siquiera sin contraseña: armar y comprobar un archivo de 18 MB en Dart puro ya pasa de 4 s, y la contraseña suma entre 6 y 11 s más con el Argon2id mínimo. Bajar `limiteMs` no ayuda, porque ya está en el mínimo.
+
+**Decisión para la versión 1 (21 de diciembre de 2026): se acepta la espera y se muestra el progreso.** Al crear o restaurar un respaldo, la pantalla dice en qué paso va, cuántos faltan y que puede tardar cerca de un minuto en un teléfono lento. Lo anuncia también a TalkBack. El formato `.bmoto` v2 no cambia:
+
+| Al crear | Al restaurar |
+|---|---|
+| 1. Leyendo tus datos | 1. Abriendo el respaldo |
+| 2. Juntando las fotos | 2. Cargando los datos y las fotos |
+| 3. Cifrando con tu contraseña, o Armando el archivo | 3. Comprobando los datos |
+| 4. Comprobando que el respaldo se puede abrir | 4. Reemplazando tus datos |
+
+Quedan como mejora futura, solo si las mediciones en un teléfono real lo exigen: cifrar y comprobar con una biblioteca nativa, o cifrar por partes para no tener el archivo entero en memoria. Las dos se pueden añadir sin cambiar lo que ya está guardado. Mientras no haya esa medición, la meta de 5 s queda como objetivo, no como requisito.
 
 Para repetirla, con un emulador que no tenga datos tuyos, porque la medición reemplaza la app:
 
