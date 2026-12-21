@@ -57,6 +57,7 @@ En `vehicle_specs` va también lo que el usuario decide sobre su moto, porque es
 | `spec_key` | Contenido |
 |---|---|
 | `fuel.tank_capacity_ml`, `fuel.reserve_ml` | Capacidad y reserva del tanque |
+| `use.conditions` | Cómo se usa: `city`, `highway`, `unpaved`, `rain`, `coast`, `load`, `idle`, separados por comas. Elige los consejos |
 | `purchase.odometer_m` | Lo que marcaba el tablero al comprarla. La fecha y el precio están en `vehicles` |
 | `value.current_minor` | Lo que vale hoy según el usuario; `valid_from` es el día en que lo dijo |
 | `procedure.<id>` | `shown` u `hidden`: mostrar u ocultar ese mantenimiento. Sin fila, decide la ficha según `procedures.applies_when` |

@@ -95,6 +95,20 @@ void main() {
     },
   );
 
+  test('el uso se guarda en la ficha y se deshace', () async {
+    final id = await crear();
+    Future<Set<Uso>> usos() async => (await motos.observarActiva().first)!.usos;
+    expect(await usos(), isEmpty);
+    await motos.guardarUsos(id, {Uso.lluvia, Uso.ciudad});
+    expect(await usos(), {Uso.ciudad, Uso.lluvia});
+    final deshacer = await motos.guardarUsos(id, {Uso.costa});
+    expect(await usos(), {Uso.costa});
+    await deshacer();
+    expect(await usos(), {Uso.ciudad, Uso.lluvia});
+    await motos.guardarUsos(id, const {});
+    expect(await usos(), isEmpty);
+  });
+
   test('el valor guarda la compra, lo que vale y cuándo se dijo', () async {
     final id = await crear();
     Future<ValorDeMoto> valor() => motos.observarValor(id).first;

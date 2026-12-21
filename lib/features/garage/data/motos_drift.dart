@@ -13,6 +13,7 @@ import '../domain/moto.dart';
 const _capacidad = 'fuel.tank_capacity_ml';
 const _reserva = 'fuel.reserve_ml';
 
+const _usos = 'use.conditions';
 const _valorActual = 'value.current_minor';
 const _lecturaCompra = 'purchase.odometer_m';
 
@@ -42,13 +43,14 @@ final class MotosDrift implements RepositorioMotos {
   /// Con [ajuste], la moto elegida va primero. Así, si se borra o el ajuste
   /// falta, queda otra en su lugar.
   Selectable<QueryRow> _consultar(String? ajuste) {
-    String spec(String clave) =>
-        '(SELECT s.value_num FROM vehicle_specs s WHERE s.vehicle_id = v.id '
+    String spec(String clave, {String columna = 'value_num'}) =>
+        '(SELECT s.$columna FROM vehicle_specs s WHERE s.vehicle_id = v.id '
         "AND s.spec_key = '$clave' AND s.valid_to IS NULL "
         'AND s.deleted_at IS NULL)';
     return _base.customSelect(
       'SELECT v.*, ${spec(_capacidad)} AS capacidad, '
-      '${spec(_reserva)} AS reserva FROM vehicles v '
+      '${spec(_reserva)} AS reserva, '
+      '${spec(_usos, columna: 'value_text')} AS usos FROM vehicles v '
       "WHERE v.deleted_at IS NULL AND v.status = 'active' ORDER BY "
       "v.id = (SELECT json_extract(value_json, '\$') FROM app_settings "
       'WHERE "key" = ?) DESC, v.created_at, v.id',
@@ -72,7 +74,32 @@ final class MotosDrift implements RepositorioMotos {
     alimentacion: Alimentacion.values
         .where((x) => x.codigo == f.read<String?>('fuel_system'))
         .firstOrNull,
+    usos: {
+      for (final codigo in (f.read<String?>('usos') ?? '').split(','))
+        ...Uso.values.where((u) => u.codigo == codigo),
+    },
   );
+
+  @override
+  Future<Deshacer> guardarUsos(String motoId, Set<Uso> usos) async {
+    final (_, deshacer) = await _escritor.reversible(
+      (e) => guardarDato(
+        e,
+        _base,
+        motoId: motoId,
+        clave: _usos,
+        // En el orden de la lista, para que el mismo uso dé el mismo texto.
+        valor: usos.isEmpty
+            ? null
+            : [
+                for (final u in Uso.values)
+                  if (usos.contains(u)) u.codigo,
+              ].join(','),
+        desde: Fecha.deInstante(DateTime.now()),
+      ),
+    );
+    return deshacer;
+  }
 
   @override
   Future<void> activar(String motoId) =>

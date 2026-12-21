@@ -31,6 +31,22 @@ enum Alimentacion {
   final String codigo;
 }
 
+/// Cómo se usa la moto. Sirve para elegir los consejos.
+enum Uso {
+  ciudad('city'),
+  carretera('highway'),
+  destapado('unpaved'),
+  lluvia('rain'),
+  costa('coast'),
+  carga('load'),
+  pocoUso('idle');
+
+  const Uso(this.codigo);
+
+  /// Separados por comas en `vehicle_specs`, clave `use.conditions`.
+  final String codigo;
+}
+
 final class Moto {
   const Moto({
     required this.id,
@@ -43,6 +59,7 @@ final class Moto {
     this.reservaMl,
     this.transmision,
     this.alimentacion,
+    this.usos = const {},
   });
 
   final String id;
@@ -59,6 +76,7 @@ final class Moto {
   /// `null` si no se ha dicho.
   final Transmision? transmision;
   final Alimentacion? alimentacion;
+  final Set<Uso> usos;
 }
 
 /// Lo que se puede corregir de una moto sin tocar su historial.
@@ -138,6 +156,8 @@ abstract interface class RepositorioMotos {
     required int lecturaM,
     required Fecha fecha,
   });
+
+  Future<Deshacer> guardarUsos(String motoId, Set<Uso> usos);
 
   Stream<ValorDeMoto> observarValor(String motoId);
 
