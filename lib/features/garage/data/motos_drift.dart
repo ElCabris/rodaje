@@ -3,6 +3,7 @@ import 'package:motor/motor.dart';
 
 import '../../../data/db/ajustes.dart';
 import '../../../data/db/base.dart';
+import '../../../data/db/datos_de_moto.dart';
 import '../../../data/db/escritura.dart';
 import '../../../data/db/registros.dart';
 import '../../timeline/domain/registro.dart';
@@ -81,8 +82,7 @@ final class MotosDrift implements RepositorioMotos {
         _base.vehicles,
         _columnas(ficha).copyWith(id: Value(id)),
       );
-      await _guardarSpec(e, id, _capacidad, ficha.capacidadMl, fecha);
-      await _guardarSpec(e, id, _reserva, ficha.reservaMl, fecha);
+      await _guardarVolumenes(e, id, ficha, fecha);
       await e.insertar(
         _base.odometerSegments,
         OdometerSegmentsCompanion(
@@ -120,8 +120,7 @@ final class MotosDrift implements RepositorioMotos {
         _columnas(ficha),
         motivo: 'corrección de la ficha',
       );
-      await _guardarSpec(e, motoId, _capacidad, ficha.capacidadMl, hoy);
-      await _guardarSpec(e, motoId, _reserva, ficha.reservaMl, hoy);
+      await _guardarVolumenes(e, motoId, ficha, hoy);
     });
   }
 
@@ -137,46 +136,24 @@ final class MotosDrift implements RepositorioMotos {
     displacementCc: Value(f.cilindrajeCc),
   );
 
-  /// Corrige el dato vigente en su sitio, lo crea si falta o lo retira.
-  Future<void> _guardarSpec(
+  Future<void> _guardarVolumenes(
     Escritura e,
     String motoId,
-    String clave,
-    int? valor,
+    FichaMoto ficha,
     Fecha desde,
   ) async {
-    final specs = _base.vehicleSpecs;
-    final vigente =
-        await (_base.select(specs)..where(
-              (s) =>
-                  s.vehicleId.equals(motoId) &
-                  s.specKey.equals(clave) &
-                  s.validTo.isNull() &
-                  s.deletedAt.isNull(),
-            ))
-            .getSingleOrNull();
-    if (vigente?.valueNum?.round() == valor) return;
-    if (valor == null) {
-      await e.borrar(specs, vigente!.id);
-    } else if (vigente != null) {
-      await e.actualizar(
-        specs,
-        vigente.id,
-        VehicleSpecsCompanion(valueNum: Value(valor.toDouble())),
-        motivo: 'corrección de la ficha',
-      );
-    } else {
-      await e.insertar(
-        specs,
-        VehicleSpecsCompanion(
-          id: Value(nuevoId()),
-          vehicleId: Value(motoId),
-          specKey: Value(clave),
-          valueNum: Value(valor.toDouble()),
-          unit: const Value('ml'),
-          sourceKind: const Value('user'),
-          validFrom: Value('$desde'),
-        ),
+    for (final (clave, ml) in [
+      (_capacidad, ficha.capacidadMl),
+      (_reserva, ficha.reservaMl),
+    ]) {
+      await guardarDato(
+        e,
+        _base,
+        motoId: motoId,
+        clave: clave,
+        valor: ml,
+        desde: desde,
+        unidad: 'ml',
       );
     }
   }
