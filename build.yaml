@@ -1,0 +1,16 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.53"
+              modules: [json1, math]
+          # El esquema compara fechas y calcula ventanas: se comprueba al generar.
+          store_date_time_values_as_text: false
+          named_parameters: true
+        generate_for:
+          - lib/data/db/base.dart
+          - lib/data/db/esquema/*.drift

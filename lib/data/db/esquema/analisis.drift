@@ -1,0 +1,48 @@
+-- Análisis. Especificado en docs/schema.sql.
+import 'moto.drift';
+import 'bitacora.drift';
+
+-- Sin fuente no hay referencia: source_ref es obligatorio.
+CREATE TABLE reference_values (
+  id TEXT PRIMARY KEY,
+  make TEXT, model TEXT, year_from INTEGER, year_to INTEGER,
+  metric TEXT NOT NULL,                               -- 'fuel.l_per_100km'
+  low REAL NOT NULL, high REAL NOT NULL,
+  source_ref TEXT NOT NULL CHECK (length(trim(source_ref)) > 0),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK (high >= low)
+) STRICT;
+
+CREATE TABLE anomalies (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  rule_code TEXT NOT NULL,
+  rule_version INTEGER NOT NULL,
+  fingerprint TEXT NOT NULL,                          -- regla + registros: evita repetir la misma alerta
+  level TEXT NOT NULL CHECK (level IN ('info','warning','priority')),
+  computed_json TEXT NOT NULL CHECK (json_valid(computed_json)),  -- valores, umbrales y n usados
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','confirmed','dismissed','resolved','obsolete')),
+  dismiss_reason TEXT,                                -- 'traffic','terrain','weather','load','wrong_record'...
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;
+CREATE UNIQUE INDEX ux_anomaly_fp ON anomalies(vehicle_id, fingerprint) WHERE deleted_at IS NULL;
+
+CREATE TABLE anomaly_evidence (
+  anomaly_id TEXT NOT NULL REFERENCES anomalies(id) ON DELETE CASCADE,
+  entry_id TEXT NOT NULL REFERENCES entries(id),
+  role TEXT NOT NULL CHECK (role IN ('observed','baseline')),
+  PRIMARY KEY (anomaly_id, entry_id)
+) STRICT, WITHOUT ROWID;
+
+CREATE TABLE market_comparables (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  seen_on TEXT NOT NULL CHECK (seen_on IS date(seen_on)),
+  price_minor INTEGER NOT NULL CHECK (price_minor > 0),
+  model_year INTEGER, odometer_m INTEGER,
+  source_ref TEXT NOT NULL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;

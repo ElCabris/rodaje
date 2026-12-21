@@ -6,6 +6,7 @@ analyzer:
     - build/**
     - packages/**
     - '**/*.g.dart'
+    - test/data/db/generado/**
   language:
     strict-casts: true
     strict-inference: true

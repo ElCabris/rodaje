@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.g.dart linguist-generated=true
 drift_schemas/** linguist-generated=true
+test/data/db/generado/** linguist-generated=true
 *.png binary
 *.jar binary

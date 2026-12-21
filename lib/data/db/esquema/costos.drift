@@ -1,0 +1,48 @@
+-- Dinero: única fuente de verdad. Especificado en docs/schema.sql.
+import 'bitacora.drift';
+
+CREATE TABLE expense_categories (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  cost_group TEXT NOT NULL CHECK (cost_group IN ('fuel','maintenance','operation','ownership')),
+  is_builtin INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0,1))
+) STRICT;
+
+CREATE TABLE cost_lines (
+  id TEXT PRIMARY KEY,
+  entry_id TEXT NOT NULL REFERENCES entries(id),
+  category_code TEXT NOT NULL REFERENCES expense_categories(code),
+  description TEXT,
+  amount_minor INTEGER NOT NULL,
+  is_refund INTEGER NOT NULL DEFAULT 0 CHECK (is_refund IN (0,1)),
+  recurrence TEXT NOT NULL DEFAULT 'recurring' CHECK (recurrence IN ('recurring','extraordinary')),
+  accrual_from TEXT CHECK (accrual_from IS date(accrual_from)),   -- prorrateo por tiempo: [from, to)
+  accrual_to TEXT CHECK (accrual_to IS date(accrual_to)),
+  accrual_distance_m INTEGER CHECK (accrual_distance_m > 0),      -- prorrateo por distancia
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK ((is_refund = 0 AND amount_minor >= 0) OR (is_refund = 1 AND amount_minor < 0)),
+  CHECK ((accrual_from IS NULL) = (accrual_to IS NULL)),
+  CHECK (accrual_from IS NULL OR accrual_to > accrual_from),
+  CHECK (accrual_from IS NULL OR accrual_distance_m IS NULL)
+) STRICT;
+CREATE INDEX ix_cost_entry ON cost_lines(entry_id) WHERE deleted_at IS NULL;
+
+-- Categorías incluidas. El usuario puede añadir las suyas.
+@create: INSERT INTO expense_categories(code, name, cost_group, is_builtin) VALUES
+ ('fuel','Combustible','fuel',1),
+ ('lubricant','Aceite y lubricantes','maintenance',1),
+ ('part','Repuestos','maintenance',1),
+ ('labor','Mano de obra','maintenance',1),
+ ('tire','Llantas','maintenance',1),
+ ('additive','Aditivos','operation',1),
+ ('wash','Lavadas','operation',1),
+ ('parking','Parqueadero','operation',1),
+ ('toll','Peajes','operation',1),
+ ('accessory','Accesorios','ownership',1),
+ ('insurance','SOAT y seguros','ownership',1),
+ ('inspection','Revisión técnico-mecánica','ownership',1),
+ ('tax','Impuestos','ownership',1),
+ ('paperwork','Trámites y matrícula','ownership',1),
+ ('fine','Multas','ownership',1),
+ ('other','Otros','operation',1);

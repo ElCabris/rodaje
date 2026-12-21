@@ -1,0 +1,66 @@
+-- Moto, ficha técnica y odómetro. Especificado en docs/schema.sql.
+
+CREATE TABLE vehicles (
+  id TEXT PRIMARY KEY,
+  nickname TEXT NOT NULL CHECK (length(trim(nickname)) > 0),
+  make TEXT NOT NULL,
+  model TEXT NOT NULL,
+  model_year INTEGER CHECK (model_year BETWEEN 1900 AND 2100),
+  displacement_cc INTEGER CHECK (displacement_cc > 0),
+  engine_type TEXT,                                   -- '4T monocilíndrico', '2T'...
+  fuel_system TEXT CHECK (fuel_system IN ('carburetor','injection','electric','other')),
+  final_drive TEXT CHECK (final_drive IN ('chain','belt','shaft','cvt','other')),
+  license_plate TEXT,                                 -- SENSIBLE
+  vin TEXT,                                           -- SENSIBLE
+  acquired_on TEXT CHECK (acquired_on IS date(acquired_on)),
+  purchase_price_minor INTEGER CHECK (purchase_price_minor >= 0),
+  currency TEXT NOT NULL DEFAULT 'COP' CHECK (length(currency) = 3),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived','sold')),
+  sold_on TEXT CHECK (sold_on IS date(sold_on)),
+  sold_price_minor INTEGER CHECK (sold_price_minor >= 0),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;
+
+-- Cada dato técnico se versiona por separado: cambiar la llanta no crea otra "moto".
+CREATE TABLE vehicle_specs (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  spec_key TEXT NOT NULL,                             -- 'fuel.tank_capacity_ml', 'tire.rear.size', 'custom.xxx'
+  value_num REAL,
+  value_text TEXT,
+  unit TEXT,
+  source_kind TEXT NOT NULL CHECK (source_kind IN ('manual','plate','measured','user','imported')),
+  source_ref TEXT,                                    -- página del manual, enlace...
+  valid_from TEXT NOT NULL CHECK (valid_from IS date(valid_from)),
+  valid_to TEXT CHECK (valid_to IS date(valid_to)),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK (value_num IS NOT NULL OR value_text IS NOT NULL),
+  CHECK (valid_to IS NULL OR valid_to >= valid_from)
+) STRICT;
+CREATE UNIQUE INDEX ux_specs_current ON vehicle_specs(vehicle_id, spec_key)
+  WHERE valid_to IS NULL AND deleted_at IS NULL;
+
+-- Un tramo por tablero físico (o por vuelta del contador).
+CREATE TABLE odometer_segments (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  seq INTEGER NOT NULL CHECK (seq >= 1),
+  reason TEXT NOT NULL CHECK (reason IN ('initial','cluster_replaced','rollover','reset','correction')),
+  started_on TEXT NOT NULL CHECK (started_on IS date(started_on)),
+  start_reading_m INTEGER NOT NULL CHECK (start_reading_m >= 0),
+  end_reading_m INTEGER,                              -- última lectura del tablero retirado
+  opening_total_m INTEGER,                            -- solo seq = 1: distancia real al empezar
+  gap_m INTEGER NOT NULL DEFAULT 0 CHECK (gap_m >= 0),-- distancia rodada sin tablero ANTES de este tramo
+  gap_status TEXT NOT NULL DEFAULT 'none' CHECK (gap_status IN ('none','estimated','unknown')),
+  note TEXT,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK (end_reading_m IS NULL OR end_reading_m >= start_reading_m),
+  CHECK ((seq = 1) = (opening_total_m IS NOT NULL)),
+  CHECK (gap_status <> 'unknown' OR gap_m = 0)
+) STRICT;
+CREATE UNIQUE INDEX ux_segment_seq ON odometer_segments(vehicle_id, seq) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX ux_segment_open ON odometer_segments(vehicle_id)
+  WHERE end_reading_m IS NULL AND deleted_at IS NULL;

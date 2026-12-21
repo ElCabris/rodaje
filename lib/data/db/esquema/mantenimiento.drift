@@ -1,0 +1,66 @@
+-- Mantenimiento. Especificado en docs/schema.sql.
+import 'moto.drift';
+import 'bitacora.drift';
+import 'costos.drift';
+
+CREATE TABLE procedures (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL,                                 -- 'engine_oil', 'air_filter'...
+  name TEXT NOT NULL,
+  "action" TEXT NOT NULL CHECK ("action" IN ('inspect','clean','adjust','lubricate','replace')),
+  applies_when TEXT,                                  -- p. ej. final_drive=chain
+  is_safety INTEGER NOT NULL DEFAULT 0 CHECK (is_safety IN (0,1)), -- frenos, llantas, dirección, cadena
+  is_builtin INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0,1)),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;
+CREATE UNIQUE INDEX ux_procedure ON procedures(code, "action") WHERE deleted_at IS NULL;
+
+CREATE TABLE maintenance_tasks (
+  id TEXT PRIMARY KEY,
+  entry_id TEXT NOT NULL REFERENCES entries(id),
+  procedure_id TEXT NOT NULL REFERENCES procedures(id),
+  finding TEXT,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;
+CREATE INDEX ix_tasks_procedure ON maintenance_tasks(procedure_id, entry_id) WHERE deleted_at IS NULL;
+
+CREATE TABLE part_usages (
+  id TEXT PRIMARY KEY,
+  entry_id TEXT NOT NULL REFERENCES entries(id),
+  part_key TEXT NOT NULL,                             -- clave normalizada para detectar reincidencia
+  position TEXT,                                      -- 'front', 'rear', 'left'...
+  name TEXT NOT NULL,
+  brand TEXT,
+  reference TEXT,
+  quantity REAL NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  unit TEXT NOT NULL DEFAULT 'unit',                  -- 'unit', 'ml', 'g'
+  cost_line_id TEXT REFERENCES cost_lines(id),        -- el dinero vive en cost_lines, no aquí
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+) STRICT;
+CREATE INDEX ix_parts_key ON part_usages(part_key, position) WHERE deleted_at IS NULL;
+
+CREATE TABLE maintenance_plans (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  procedure_id TEXT NOT NULL REFERENCES procedures(id),
+  interval_m INTEGER CHECK (interval_m > 0),
+  interval_time_n INTEGER CHECK (interval_time_n > 0),
+  interval_time_unit TEXT CHECK (interval_time_unit IN ('day','week','month','year')),
+  combine TEXT NOT NULL DEFAULT 'first' CHECK (combine IN ('first','last')),
+  lead_m INTEGER NOT NULL DEFAULT 200000 CHECK (lead_m >= 0),
+  lead_days INTEGER NOT NULL DEFAULT 15 CHECK (lead_days >= 0),
+  baseline_on TEXT CHECK (baseline_on IS date(baseline_on)),      -- si se hizo antes de usar la app
+  baseline_total_m INTEGER CHECK (baseline_total_m >= 0),
+  source_kind TEXT NOT NULL CHECK (source_kind IN ('manual','user','generic')),
+  source_ref TEXT,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK (interval_m IS NOT NULL OR interval_time_n IS NOT NULL),
+  CHECK ((interval_time_n IS NULL) = (interval_time_unit IS NULL)),
+  CHECK (source_kind = 'user' OR source_ref IS NOT NULL)
+) STRICT;
+CREATE UNIQUE INDEX ux_plan ON maintenance_plans(vehicle_id, procedure_id) WHERE deleted_at IS NULL AND is_active = 1;

@@ -1,0 +1,17 @@
+-- Vistas: distancia real acumulada. Especificado en docs/schema.sql.
+import 'moto.drift';
+import 'bitacora.drift';
+
+CREATE VIEW v_segment_base AS
+SELECT id AS segment_id, vehicle_id, seq, start_reading_m,
+       SUM(COALESCE(opening_total_m, 0) + gap_m)
+         OVER (PARTITION BY vehicle_id ORDER BY seq)
+     + COALESCE(SUM(end_reading_m - start_reading_m)
+         OVER (PARTITION BY vehicle_id ORDER BY seq ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)
+       AS base_total_m
+FROM odometer_segments WHERE deleted_at IS NULL;
+
+CREATE VIEW v_timeline AS
+SELECT e.*, b.seq AS segment_seq, b.base_total_m + (e.odometer_m - b.start_reading_m) AS total_m
+FROM entries AS e LEFT JOIN v_segment_base AS b ON b.segment_id = e.segment_id
+WHERE e.deleted_at IS NULL;
