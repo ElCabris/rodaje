@@ -1534,6 +1534,191 @@ class TextosEs extends Textos {
   String get hacerGastos => 'Revisa los gastos del mes.';
 
   @override
+  String get consejos => 'Consejos';
+
+  @override
+  String get consejosResumen => 'Según la ficha de la moto y cómo la usas';
+
+  @override
+  String get comoLaUsas => '¿Cómo usas la moto?';
+
+  @override
+  String get faltaFichaConsejos =>
+      'Completa la transmisión y la alimentación en la ficha para ver los consejos que le aplican.';
+
+  @override
+  String get mandaElManual =>
+      'Son consejos generales. Si el manual de tu moto dice otra cosa, manda el manual.';
+
+  @override
+  String get verConsejo => 'Ver el consejo';
+
+  @override
+  String get usoCiudad => 'Ciudad';
+
+  @override
+  String get usoCarretera => 'Carretera';
+
+  @override
+  String get usoDestapado => 'Destapado';
+
+  @override
+  String get usoLluvia => 'Lluvia';
+
+  @override
+  String get usoCosta => 'Costa';
+
+  @override
+  String get usoCarga => 'Con carga o parrillero';
+
+  @override
+  String get usoPocoUso => 'Pasa días quieta';
+
+  @override
+  String get porQueGeneral => 'Para todas las motos';
+
+  @override
+  String porQueTransmision(String transmision) {
+    return 'Porque tu moto tiene $transmision';
+  }
+
+  @override
+  String porQueAlimentacion(String alimentacion) {
+    return 'Porque tu moto tiene $alimentacion';
+  }
+
+  @override
+  String porQueUso(String usos) {
+    return 'Porque la usas: $usos';
+  }
+
+  @override
+  String get consejoPresion => 'Presión de las llantas';
+
+  @override
+  String get consejoPresionTexto =>
+      'Mídela en frío, antes de rodar, y compárala con la del manual o la etiqueta de la moto. Con poca presión la moto gasta más, frena peor y la llanta se gasta por los bordes.';
+
+  @override
+  String get consejoRuedaLibre => 'Una rueda que no gira libre';
+
+  @override
+  String get consejoRuedaLibreTexto =>
+      'Con la moto en el soporte, levanta cada rueda y gírala con la mano. Si se frena sola, puede ser un freno que roza o un rodamiento: hace gastar más y calienta el freno.';
+
+  @override
+  String get consejoFiltroAire => 'Filtro de aire';
+
+  @override
+  String get consejoFiltroAireTexto =>
+      'Un filtro sucio ahoga el motor y sube el consumo. Revísalo cuando lo indique el manual, y más seguido si ruedas con polvo.';
+
+  @override
+  String get consejoLlenado => 'Llenar siempre igual';
+
+  @override
+  String get consejoLlenadoTexto =>
+      'Llena el tanque hasta el mismo punto cada vez y anota el odómetro: así el consumo que calcula Rodaje se acerca más al real.';
+
+  @override
+  String get consejoCadenaLubricar => 'Lubricar la cadena';
+
+  @override
+  String get consejoCadenaLubricarTexto =>
+      'Lubrícala limpia y tibia, después de rodar o de lavarla, y quita el exceso para que no recoja tierra. Una cadena seca se estira y gasta los piñones.';
+
+  @override
+  String get consejoCadenaHolgura => 'Holgura de la cadena';
+
+  @override
+  String get consejoCadenaHolguraTexto =>
+      'Mide la holgura como indica el manual. Muy tensa castiga los rodamientos y los piñones; muy floja puede saltarse. Al ajustarla, revisa que la rueda quede alineada.';
+
+  @override
+  String get consejoCadenaBarro => 'Cadena con barro o lluvia';
+
+  @override
+  String get consejoCadenaBarroTexto =>
+      'El agua y el barro le quitan el lubricante. Después de rodar así, límpiala y vuelve a lubricarla.';
+
+  @override
+  String get consejoCorrea => 'Correa de transmisión';
+
+  @override
+  String get consejoCorreaTexto =>
+      'Revisa su tensión y que no tenga grietas ni dientes dañados cuando lo indique el manual. Una piedra atrapada puede cortarla.';
+
+  @override
+  String get consejoCardan => 'Cardán';
+
+  @override
+  String get consejoCardanTexto =>
+      'No lleva cadena que lubricar, pero su aceite tiene su propio cambio en el manual. Una fuga o un ruido nuevo al acelerar merecen revisión.';
+
+  @override
+  String get consejoVariador => 'Variador';
+
+  @override
+  String get consejoVariadorTexto =>
+      'La correa y los rodillos del variador se gastan con el uso. Revísalos cuando lo indique el manual, o antes si la moto patina, vibra al arrancar o acelera menos.';
+
+  @override
+  String get consejoCarburadorQuieta => 'Carburador y moto quieta';
+
+  @override
+  String get consejoCarburadorQuietaTexto =>
+      'El combustible que se queda en el carburador se daña con el tiempo y tapa sus conductos. Usa la moto con regularidad, o sigue lo que dice el manual para guardarla.';
+
+  @override
+  String get consejoBateriaQuieta => 'Batería y moto quieta';
+
+  @override
+  String get consejoBateriaQuietaTexto =>
+      'Quieta, la batería se descarga sola. Enciende y rueda la moto con regularidad, o usa un cargador de mantenimiento.';
+
+  @override
+  String get consejoCarga => 'Con carga o parrillero';
+
+  @override
+  String get consejoCargaTexto =>
+      'El manual suele dar otra presión de llantas para ir cargado; úsala. Si la suspensión trasera se puede ajustar, ajústala también.';
+
+  @override
+  String get consejoLluvia => 'Con lluvia';
+
+  @override
+  String get consejoLluviaTexto =>
+      'Frena antes y con más suavidad, y cuidado con las líneas pintadas y las tapas. Después, limpia el barro de frenos y cadena.';
+
+  @override
+  String get consejoCosta => 'Cerca del mar';
+
+  @override
+  String get consejoCostaTexto =>
+      'El aire salino oxida. Lava la moto con agua dulce con frecuencia y protege las partes metálicas expuestas.';
+
+  @override
+  String get consejoCiudadEmbrague => 'Embrague en la ciudad';
+
+  @override
+  String get consejoCiudadEmbragueTexto =>
+      'En el tráfico el embrague trabaja mucho. Revisa el juego de la palanca como indica el manual; si patina, no lo dejes pasar.';
+
+  @override
+  String get consejoViaje => 'Antes de un viaje';
+
+  @override
+  String get consejoViajeTexto =>
+      'Revisa llantas, frenos, luces, aceite y la cadena o la correa. Lleva lo básico para una llanta pinchada.';
+
+  @override
+  String get consejoDestapado => 'En destapado';
+
+  @override
+  String get consejoDestapadoTexto =>
+      'Las vibraciones aflojan tornillos y rayos. Revisa la tornillería con más frecuencia, y el filtro de aire si hay polvo.';
+
+  @override
   String get tipoIntervencion => 'Tipo';
 
   @override

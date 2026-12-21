@@ -55,10 +55,10 @@ void main() {
       findsOneWidget,
     );
     await app.bajarHasta('Es una diferencia estadística, no un diagnóstico.');
-    expect(
-      find.text('Mide la presión de las llantas en frío.'),
-      findsOneWidget,
-    );
+    await app.tocar('Mide la presión de las llantas en frío.');
+    expect(find.text('Presión de las llantas'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await app.tocar('Hay una razón');
     await app.tocar('Carga o parrillero');

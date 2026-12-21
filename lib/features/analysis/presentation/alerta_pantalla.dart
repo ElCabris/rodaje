@@ -12,6 +12,7 @@ import '../../../l10n/textos_registro.dart';
 import '../../../rutas.dart';
 import '../../maintenance/domain/intervencion.dart';
 import '../../timeline/domain/registro.dart';
+import '../../tips/domain/consejos.dart';
 import '../domain/alertas.dart';
 import 'alertas_pantalla.dart';
 
@@ -89,6 +90,9 @@ class AlertaPantalla extends ConsumerWidget {
             for (final x in alerta.acciones)
               ListTile(
                 title: Text(textoQueHacer(t, x)),
+                subtitle: consejoDeAccion.containsKey(x)
+                    ? Text(t.verConsejo)
+                    : null,
                 trailing: _ruta(x, alerta.componentes) == null
                     ? null
                     : const Icon(Icons.chevron_right),
@@ -111,6 +115,9 @@ class AlertaPantalla extends ConsumerWidget {
 
   static String? _ruta(String accion, List<String> componentes) =>
       switch (accion) {
+        _ when consejoDeAccion.containsKey(accion) => Rutas.consejo(
+          consejoDeAccion[accion]!,
+        ),
         'programar_mantenimiento' || 'revisar_planes' => Rutas.planes,
         'registrar_si_ya_se_hizo' when componentes.isNotEmpty =>
           Rutas.tallerCon(componentes.first),

@@ -28,6 +28,7 @@ import 'features/planner/presentation/planes_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
+import 'features/tips/presentation/consejos_pantalla.dart';
 import 'features/timeline/presentation/historial.dart';
 import 'features/timeline/presentation/lectura_pantalla.dart';
 
@@ -42,6 +43,8 @@ abstract final class Rutas {
   static const propiedad = '/propiedad';
   static const valor = '/valor';
   static const alertas = '/alertas';
+  static const consejos = '/consejos';
+  static const _consejo = '/consejo';
   static const _alerta = '/alerta';
   static const cargando = '/cargando';
   static const error = '/error';
@@ -68,6 +71,7 @@ abstract final class Rutas {
 
   /// El formulario del taller con un trabajo ya puesto.
   static String alerta(String id) => '$_alerta?id=$id';
+  static String consejo(String id) => '$_consejo?id=$id';
 
   static String tallerCon(String procedimientoId) =>
       '$taller?trabajo=$procedimientoId';
@@ -176,6 +180,15 @@ final rutasProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: Rutas.alertas, builder: (_, _) => const AlertasPantalla()),
+      GoRoute(
+        path: Rutas.consejos,
+        builder: (_, _) => const ConsejosPantalla(),
+      ),
+      GoRoute(
+        path: Rutas._consejo,
+        builder: (_, estado) =>
+            ConsejoPantalla(estado.uri.queryParameters['id'] ?? ''),
+      ),
       GoRoute(
         path: Rutas._alerta,
         builder: (_, estado) =>

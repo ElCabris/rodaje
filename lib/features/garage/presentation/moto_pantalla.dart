@@ -57,6 +57,13 @@ class MotoPantalla extends ConsumerWidget {
           onTap: () => context.push(Rutas.cambioTablero),
         ),
         ListTile(
+          leading: const Icon(Icons.tips_and_updates_outlined),
+          title: Text(t.consejos),
+          subtitle: Text(t.consejosResumen),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Rutas.consejos),
+        ),
+        ListTile(
           leading: const Icon(Icons.sell_outlined),
           title: Text(t.compraYValor),
           subtitle: Text(t.compraYValorResumen),

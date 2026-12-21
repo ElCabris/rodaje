@@ -2599,6 +2599,324 @@ abstract class Textos {
   /// **'Revisa los gastos del mes.'**
   String get hacerGastos;
 
+  /// No description provided for @consejos.
+  ///
+  /// In es, this message translates to:
+  /// **'Consejos'**
+  String get consejos;
+
+  /// No description provided for @consejosResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Según la ficha de la moto y cómo la usas'**
+  String get consejosResumen;
+
+  /// No description provided for @comoLaUsas.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo usas la moto?'**
+  String get comoLaUsas;
+
+  /// No description provided for @faltaFichaConsejos.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa la transmisión y la alimentación en la ficha para ver los consejos que le aplican.'**
+  String get faltaFichaConsejos;
+
+  /// No description provided for @mandaElManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Son consejos generales. Si el manual de tu moto dice otra cosa, manda el manual.'**
+  String get mandaElManual;
+
+  /// No description provided for @verConsejo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el consejo'**
+  String get verConsejo;
+
+  /// No description provided for @usoCiudad.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get usoCiudad;
+
+  /// No description provided for @usoCarretera.
+  ///
+  /// In es, this message translates to:
+  /// **'Carretera'**
+  String get usoCarretera;
+
+  /// No description provided for @usoDestapado.
+  ///
+  /// In es, this message translates to:
+  /// **'Destapado'**
+  String get usoDestapado;
+
+  /// No description provided for @usoLluvia.
+  ///
+  /// In es, this message translates to:
+  /// **'Lluvia'**
+  String get usoLluvia;
+
+  /// No description provided for @usoCosta.
+  ///
+  /// In es, this message translates to:
+  /// **'Costa'**
+  String get usoCosta;
+
+  /// No description provided for @usoCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'Con carga o parrillero'**
+  String get usoCarga;
+
+  /// No description provided for @usoPocoUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasa días quieta'**
+  String get usoPocoUso;
+
+  /// No description provided for @porQueGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Para todas las motos'**
+  String get porQueGeneral;
+
+  /// No description provided for @porQueTransmision.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque tu moto tiene {transmision}'**
+  String porQueTransmision(String transmision);
+
+  /// No description provided for @porQueAlimentacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque tu moto tiene {alimentacion}'**
+  String porQueAlimentacion(String alimentacion);
+
+  /// No description provided for @porQueUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque la usas: {usos}'**
+  String porQueUso(String usos);
+
+  /// No description provided for @consejoPresion.
+  ///
+  /// In es, this message translates to:
+  /// **'Presión de las llantas'**
+  String get consejoPresion;
+
+  /// No description provided for @consejoPresionTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Mídela en frío, antes de rodar, y compárala con la del manual o la etiqueta de la moto. Con poca presión la moto gasta más, frena peor y la llanta se gasta por los bordes.'**
+  String get consejoPresionTexto;
+
+  /// No description provided for @consejoRuedaLibre.
+  ///
+  /// In es, this message translates to:
+  /// **'Una rueda que no gira libre'**
+  String get consejoRuedaLibre;
+
+  /// No description provided for @consejoRuedaLibreTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la moto en el soporte, levanta cada rueda y gírala con la mano. Si se frena sola, puede ser un freno que roza o un rodamiento: hace gastar más y calienta el freno.'**
+  String get consejoRuedaLibreTexto;
+
+  /// No description provided for @consejoFiltroAire.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtro de aire'**
+  String get consejoFiltroAire;
+
+  /// No description provided for @consejoFiltroAireTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Un filtro sucio ahoga el motor y sube el consumo. Revísalo cuando lo indique el manual, y más seguido si ruedas con polvo.'**
+  String get consejoFiltroAireTexto;
+
+  /// No description provided for @consejoLlenado.
+  ///
+  /// In es, this message translates to:
+  /// **'Llenar siempre igual'**
+  String get consejoLlenado;
+
+  /// No description provided for @consejoLlenadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Llena el tanque hasta el mismo punto cada vez y anota el odómetro: así el consumo que calcula Rodaje se acerca más al real.'**
+  String get consejoLlenadoTexto;
+
+  /// No description provided for @consejoCadenaLubricar.
+  ///
+  /// In es, this message translates to:
+  /// **'Lubricar la cadena'**
+  String get consejoCadenaLubricar;
+
+  /// No description provided for @consejoCadenaLubricarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Lubrícala limpia y tibia, después de rodar o de lavarla, y quita el exceso para que no recoja tierra. Una cadena seca se estira y gasta los piñones.'**
+  String get consejoCadenaLubricarTexto;
+
+  /// No description provided for @consejoCadenaHolgura.
+  ///
+  /// In es, this message translates to:
+  /// **'Holgura de la cadena'**
+  String get consejoCadenaHolgura;
+
+  /// No description provided for @consejoCadenaHolguraTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Mide la holgura como indica el manual. Muy tensa castiga los rodamientos y los piñones; muy floja puede saltarse. Al ajustarla, revisa que la rueda quede alineada.'**
+  String get consejoCadenaHolguraTexto;
+
+  /// No description provided for @consejoCadenaBarro.
+  ///
+  /// In es, this message translates to:
+  /// **'Cadena con barro o lluvia'**
+  String get consejoCadenaBarro;
+
+  /// No description provided for @consejoCadenaBarroTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El agua y el barro le quitan el lubricante. Después de rodar así, límpiala y vuelve a lubricarla.'**
+  String get consejoCadenaBarroTexto;
+
+  /// No description provided for @consejoCorrea.
+  ///
+  /// In es, this message translates to:
+  /// **'Correa de transmisión'**
+  String get consejoCorrea;
+
+  /// No description provided for @consejoCorreaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa su tensión y que no tenga grietas ni dientes dañados cuando lo indique el manual. Una piedra atrapada puede cortarla.'**
+  String get consejoCorreaTexto;
+
+  /// No description provided for @consejoCardan.
+  ///
+  /// In es, this message translates to:
+  /// **'Cardán'**
+  String get consejoCardan;
+
+  /// No description provided for @consejoCardanTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'No lleva cadena que lubricar, pero su aceite tiene su propio cambio en el manual. Una fuga o un ruido nuevo al acelerar merecen revisión.'**
+  String get consejoCardanTexto;
+
+  /// No description provided for @consejoVariador.
+  ///
+  /// In es, this message translates to:
+  /// **'Variador'**
+  String get consejoVariador;
+
+  /// No description provided for @consejoVariadorTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'La correa y los rodillos del variador se gastan con el uso. Revísalos cuando lo indique el manual, o antes si la moto patina, vibra al arrancar o acelera menos.'**
+  String get consejoVariadorTexto;
+
+  /// No description provided for @consejoCarburadorQuieta.
+  ///
+  /// In es, this message translates to:
+  /// **'Carburador y moto quieta'**
+  String get consejoCarburadorQuieta;
+
+  /// No description provided for @consejoCarburadorQuietaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El combustible que se queda en el carburador se daña con el tiempo y tapa sus conductos. Usa la moto con regularidad, o sigue lo que dice el manual para guardarla.'**
+  String get consejoCarburadorQuietaTexto;
+
+  /// No description provided for @consejoBateriaQuieta.
+  ///
+  /// In es, this message translates to:
+  /// **'Batería y moto quieta'**
+  String get consejoBateriaQuieta;
+
+  /// No description provided for @consejoBateriaQuietaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quieta, la batería se descarga sola. Enciende y rueda la moto con regularidad, o usa un cargador de mantenimiento.'**
+  String get consejoBateriaQuietaTexto;
+
+  /// No description provided for @consejoCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'Con carga o parrillero'**
+  String get consejoCarga;
+
+  /// No description provided for @consejoCargaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El manual suele dar otra presión de llantas para ir cargado; úsala. Si la suspensión trasera se puede ajustar, ajústala también.'**
+  String get consejoCargaTexto;
+
+  /// No description provided for @consejoLluvia.
+  ///
+  /// In es, this message translates to:
+  /// **'Con lluvia'**
+  String get consejoLluvia;
+
+  /// No description provided for @consejoLluviaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Frena antes y con más suavidad, y cuidado con las líneas pintadas y las tapas. Después, limpia el barro de frenos y cadena.'**
+  String get consejoLluviaTexto;
+
+  /// No description provided for @consejoCosta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerca del mar'**
+  String get consejoCosta;
+
+  /// No description provided for @consejoCostaTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'El aire salino oxida. Lava la moto con agua dulce con frecuencia y protege las partes metálicas expuestas.'**
+  String get consejoCostaTexto;
+
+  /// No description provided for @consejoCiudadEmbrague.
+  ///
+  /// In es, this message translates to:
+  /// **'Embrague en la ciudad'**
+  String get consejoCiudadEmbrague;
+
+  /// No description provided for @consejoCiudadEmbragueTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'En el tráfico el embrague trabaja mucho. Revisa el juego de la palanca como indica el manual; si patina, no lo dejes pasar.'**
+  String get consejoCiudadEmbragueTexto;
+
+  /// No description provided for @consejoViaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de un viaje'**
+  String get consejoViaje;
+
+  /// No description provided for @consejoViajeTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa llantas, frenos, luces, aceite y la cadena o la correa. Lleva lo básico para una llanta pinchada.'**
+  String get consejoViajeTexto;
+
+  /// No description provided for @consejoDestapado.
+  ///
+  /// In es, this message translates to:
+  /// **'En destapado'**
+  String get consejoDestapado;
+
+  /// No description provided for @consejoDestapadoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Las vibraciones aflojan tornillos y rayos. Revisa la tornillería con más frecuencia, y el filtro de aire si hay polvo.'**
+  String get consejoDestapadoTexto;
+
   /// No description provided for @tipoIntervencion.
   ///
   /// In es, this message translates to:
