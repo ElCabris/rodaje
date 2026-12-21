@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
@@ -86,10 +87,22 @@ final class Entorno {
   final RepositorioAvisos avisos;
 }
 
-final hoyProvider = Provider<Fecha Function()>(
-  (_) =>
-      () => Fecha.deInstante(DateTime.now()),
-);
+final relojProvider = Provider<DateTime Function()>((_) => DateTime.now);
+
+/// La app puede quedar días en segundo plano. Al volver en otra fecha se
+/// recalcula todo lo que depende de ella: un plan pudo vencer mientras tanto.
+final hoyProvider = Provider<Fecha Function()>((ref) {
+  final reloj = ref.watch(relojProvider);
+  Fecha hoy() => Fecha.deInstante(reloj());
+  final dia = hoy();
+  final ciclo = AppLifecycleListener(
+    onResume: () {
+      if (hoy() != dia) ref.invalidateSelf();
+    },
+  );
+  ref.onDispose(ciclo.dispose);
+  return hoy;
+});
 
 final motosProvider = StreamProvider<List<Moto>>((ref) async* {
   yield* (await ref.watch(entornoProvider.future)).motos.observar();
