@@ -43,7 +43,11 @@ void main() {
     expect(await base.select(base.changeLog).get(), hasLength(1));
     await base.close();
 
-    final copia = prepararArchivo(archivo, clave: clave, versionApp: 2)!;
+    final copia = prepararArchivo(
+      archivo,
+      clave: clave,
+      versionApp: versionEsquema + 1,
+    )!;
     for (final f in [archivo, copia]) {
       final texto = String.fromCharCodes(f.readAsBytesSync());
       expect(texto, isNot(contains(secreto)), reason: f.path);
