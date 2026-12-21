@@ -1,0 +1,25 @@
+name: rodaje
+description: Historial técnico, operativo y financiero de tus motocicletas, sin conexión.
+license: GPL-3.0-or-later
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+  flutter: ^3.44.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  motor:
+    path: packages/motor
+  # La serie 6.x exige Dart 3.13. Se fija ya para que nadie la suba sin querer.
+  printing: ^5.16.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
