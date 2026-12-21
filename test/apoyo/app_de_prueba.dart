@@ -9,9 +9,6 @@ import 'package:rodaje/app.dart';
 import 'package:rodaje/composicion.dart';
 import 'package:rodaje/data/db/base.dart';
 
-/// El «hoy» de las pruebas de pantalla.
-final hoyDePrueba = Fecha(2026, 4, 20);
-
 /// La app completa sobre una base en memoria.
 final class AppDePrueba {
   AppDePrueba._(this.tester, this.base);
@@ -22,6 +19,8 @@ final class AppDePrueba {
     Exception? fallo,
     double escala = 1,
   }) async {
+    // Tocar algo tapado es un fallo de la pantalla, no un aviso.
+    WidgetController.hitTestWarningShouldBeFatal = true;
     // Un teléfono corriente, para que los cortes de texto salgan aquí.
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
@@ -35,6 +34,7 @@ final class AppDePrueba {
         closeStreamsSynchronously: true,
       ),
     );
+    final app = AppDePrueba._(tester, base);
     // Abrir la base usa trabajo asíncrono real, que el reloj falso no avanza.
     final entorno = await tester.runAsync(() => Entorno.abrir(base));
     await tester.pumpWidget(
@@ -46,7 +46,7 @@ final class AppDePrueba {
             if (fallo != null) throw fallo;
             return entorno!;
           }),
-          hoyProvider.overrideWithValue(() => hoyDePrueba),
+          hoyProvider.overrideWithValue(() => app.hoy),
           ...cambios,
         ],
         child: const RodajeApp(),
@@ -55,11 +55,14 @@ final class AppDePrueba {
     // La base cierra con el árbol, antes de que se busquen relojes pendientes.
     addTearDown(() => tester.pumpWidget(const SizedBox()));
     await tester.pumpAndSettle();
-    return AppDePrueba._(tester, base);
+    return app;
   }
 
   final WidgetTester tester;
   final BaseRodaje base;
+
+  /// El «hoy» de la app. Se puede adelantar durante la prueba.
+  Fecha hoy = Fecha(2026, 4, 20);
 
   Future<void> escribir(String etiqueta, String texto) async {
     final campo = find.widgetWithText(TextField, etiqueta);

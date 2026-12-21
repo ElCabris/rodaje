@@ -117,6 +117,18 @@ abstract class Textos {
   /// **'Inicio'**
   String get navInicio;
 
+  /// No description provided for @navHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get navHistorial;
+
+  /// No description provided for @navRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar'**
+  String get navRegistrar;
+
   /// No description provided for @navMoto.
   ///
   /// In es, this message translates to:
@@ -548,6 +560,192 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Distancia real'**
   String get distanciaReal;
+
+  /// No description provided for @soloOdometro.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo odómetro'**
+  String get soloOdometro;
+
+  /// No description provided for @soloOdometroDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota los kilómetros de hoy'**
+  String get soloOdometroDetalle;
+
+  /// No description provided for @desdeLaUltima.
+  ///
+  /// In es, this message translates to:
+  /// **'+{distancia} desde el registro anterior'**
+  String desdeLaUltima(String distancia);
+
+  /// No description provided for @tipoTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanqueada'**
+  String get tipoTanqueada;
+
+  /// No description provided for @tipoMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento'**
+  String get tipoMantenimiento;
+
+  /// No description provided for @tipoAditivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aditivo'**
+  String get tipoAditivo;
+
+  /// No description provided for @tipoLavada.
+  ///
+  /// In es, this message translates to:
+  /// **'Lavada'**
+  String get tipoLavada;
+
+  /// No description provided for @tipoGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get tipoGasto;
+
+  /// No description provided for @tipoFalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Falla'**
+  String get tipoFalla;
+
+  /// No description provided for @tipoLectura.
+  ///
+  /// In es, this message translates to:
+  /// **'Odómetro'**
+  String get tipoLectura;
+
+  /// No description provided for @historialVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí aparecerá todo lo que registres.'**
+  String get historialVacio;
+
+  /// No description provided for @loQueMarcaba.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcaba el tablero'**
+  String get loQueMarcaba;
+
+  /// No description provided for @importe.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get importe;
+
+  /// No description provided for @nota.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get nota;
+
+  /// No description provided for @borrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get borrar;
+
+  /// No description provided for @registroBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro borrado'**
+  String get registroBorrado;
+
+  /// No description provided for @registroGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro guardado'**
+  String get registroGuardado;
+
+  /// No description provided for @deshacer.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get deshacer;
+
+  /// No description provided for @guardarDeTodosModos.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar de todos modos'**
+  String get guardarDeTodosModos;
+
+  /// No description provided for @revisaAntesDeGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa antes de guardar'**
+  String get revisaAntesDeGuardar;
+
+  /// No description provided for @hallazgoFechaFutura.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha todavía no ha llegado.'**
+  String get hallazgoFechaFutura;
+
+  /// No description provided for @hallazgoNegativo.
+  ///
+  /// In es, this message translates to:
+  /// **'Un importe negativo solo se admite como reembolso.'**
+  String get hallazgoNegativo;
+
+  /// No description provided for @hallazgoVolumen.
+  ///
+  /// In es, this message translates to:
+  /// **'La cantidad debe ser mayor que cero.'**
+  String get hallazgoVolumen;
+
+  /// No description provided for @hallazgoTanque.
+  ///
+  /// In es, this message translates to:
+  /// **'Es más de lo que cabe en el tanque. ¿La capacidad de la ficha está mal o llenaste también un bidón?'**
+  String get hallazgoTanque;
+
+  /// No description provided for @hallazgoTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'El total no coincide con cantidad por precio. Se guardará lo que pagaste.'**
+  String get hallazgoTotal;
+
+  /// No description provided for @hallazgoPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio se aleja mucho de los que has pagado. ¿Es por litro y no por galón?'**
+  String get hallazgoPrecio;
+
+  /// No description provided for @hallazgoRetrocede.
+  ///
+  /// In es, this message translates to:
+  /// **'El odómetro no cuadra con los registros anteriores o posteriores a esa fecha.'**
+  String get hallazgoRetrocede;
+
+  /// No description provided for @hallazgoSinAvance.
+  ///
+  /// In es, this message translates to:
+  /// **'El odómetro es igual al del registro anterior.'**
+  String get hallazgoSinAvance;
+
+  /// No description provided for @hallazgoSalto.
+  ///
+  /// In es, this message translates to:
+  /// **'Son más de 1.000 km por día respecto a los registros cercanos. ¿Falta o sobra un dígito?'**
+  String get hallazgoSalto;
+
+  /// No description provided for @hallazgoRepetido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un registro igual en esa fecha.'**
+  String get hallazgoRepetido;
+
+  /// No description provided for @hallazgoVuelta.
+  ///
+  /// In es, this message translates to:
+  /// **'El contador pudo haber dado la vuelta.'**
+  String get hallazgoVuelta;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

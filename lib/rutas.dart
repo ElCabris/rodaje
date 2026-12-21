@@ -8,9 +8,12 @@ import 'features/dashboard/presentation/inicio.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/timeline/presentation/historial.dart';
+import 'features/timeline/presentation/lectura_pantalla.dart';
 
 abstract final class Rutas {
   static const inicio = '/';
+  static const historial = '/historial';
   static const moto = '/moto';
   static const cargando = '/cargando';
   static const error = '/error';
@@ -18,6 +21,7 @@ abstract final class Rutas {
   static const nuevaMoto = '/nueva-moto';
   static const editarMoto = '/editar-moto';
   static const cambioTablero = '/cambio-tablero';
+  static const lectura = '/lectura';
 }
 
 /// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
@@ -61,6 +65,14 @@ final rutasProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: Rutas.historial,
+                builder: (_, _) => const Historial(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: Rutas.moto,
                 builder: (_, _) => const MotoPantalla(),
               ),
@@ -83,6 +95,7 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: Rutas.cambioTablero,
         builder: (_, _) => const CambioTableroPantalla(),
       ),
+      GoRoute(path: Rutas.lectura, builder: (_, _) => const LecturaPantalla()),
     ],
   );
   ref.onDispose(() {

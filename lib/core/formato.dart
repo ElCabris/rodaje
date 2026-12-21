@@ -6,6 +6,10 @@ abstract final class Formato {
     'ene', 'feb', 'mar', 'abr', 'may', 'jun', //
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
   ];
+  static const _mesesLargos = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', //
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
 
   static String numero(num valor, {int decimales = 0}) {
     final partes = valor.abs().toStringAsFixed(decimales).split('.');
@@ -29,6 +33,9 @@ abstract final class Formato {
 
   static String galones(int ml) =>
       '${numero(mlAGalones(ml), decimales: 3)} gal';
+
+  /// `marzo 2026`
+  static String mes(Fecha f) => '${_mesesLargos[f.mes - 1]} ${f.anio}';
 
   static String fecha(Fecha f) => '${f.dia} ${_meses[f.mes - 1]} ${f.anio}';
 }

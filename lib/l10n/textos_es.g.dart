@@ -23,6 +23,12 @@ class TextosEs extends Textos {
   String get navInicio => 'Inicio';
 
   @override
+  String get navHistorial => 'Historial';
+
+  @override
+  String get navRegistrar => 'Registrar';
+
+  @override
   String get navMoto => 'Moto';
 
   @override
@@ -280,4 +286,106 @@ class TextosEs extends Textos {
 
   @override
   String get distanciaReal => 'Distancia real';
+
+  @override
+  String get soloOdometro => 'Solo odómetro';
+
+  @override
+  String get soloOdometroDetalle => 'Anota los kilómetros de hoy';
+
+  @override
+  String desdeLaUltima(String distancia) {
+    return '+$distancia desde el registro anterior';
+  }
+
+  @override
+  String get tipoTanqueada => 'Tanqueada';
+
+  @override
+  String get tipoMantenimiento => 'Mantenimiento';
+
+  @override
+  String get tipoAditivo => 'Aditivo';
+
+  @override
+  String get tipoLavada => 'Lavada';
+
+  @override
+  String get tipoGasto => 'Gasto';
+
+  @override
+  String get tipoFalla => 'Falla';
+
+  @override
+  String get tipoLectura => 'Odómetro';
+
+  @override
+  String get historialVacio => 'Aquí aparecerá todo lo que registres.';
+
+  @override
+  String get loQueMarcaba => 'Marcaba el tablero';
+
+  @override
+  String get importe => 'Importe';
+
+  @override
+  String get nota => 'Nota';
+
+  @override
+  String get borrar => 'Borrar';
+
+  @override
+  String get registroBorrado => 'Registro borrado';
+
+  @override
+  String get registroGuardado => 'Registro guardado';
+
+  @override
+  String get deshacer => 'Deshacer';
+
+  @override
+  String get guardarDeTodosModos => 'Guardar de todos modos';
+
+  @override
+  String get revisaAntesDeGuardar => 'Revisa antes de guardar';
+
+  @override
+  String get hallazgoFechaFutura => 'La fecha todavía no ha llegado.';
+
+  @override
+  String get hallazgoNegativo =>
+      'Un importe negativo solo se admite como reembolso.';
+
+  @override
+  String get hallazgoVolumen => 'La cantidad debe ser mayor que cero.';
+
+  @override
+  String get hallazgoTanque =>
+      'Es más de lo que cabe en el tanque. ¿La capacidad de la ficha está mal o llenaste también un bidón?';
+
+  @override
+  String get hallazgoTotal =>
+      'El total no coincide con cantidad por precio. Se guardará lo que pagaste.';
+
+  @override
+  String get hallazgoPrecio =>
+      'El precio se aleja mucho de los que has pagado. ¿Es por litro y no por galón?';
+
+  @override
+  String get hallazgoRetrocede =>
+      'El odómetro no cuadra con los registros anteriores o posteriores a esa fecha.';
+
+  @override
+  String get hallazgoSinAvance =>
+      'El odómetro es igual al del registro anterior.';
+
+  @override
+  String get hallazgoSalto =>
+      'Son más de 1.000 km por día respecto a los registros cercanos. ¿Falta o sobra un dígito?';
+
+  @override
+  String get hallazgoRepetido => 'Ya hay un registro igual en esa fecha.';
+
+  @override
+  String get hallazgoVuelta => 'El contador pudo haber dado la vuelta.';
 }

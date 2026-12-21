@@ -166,43 +166,45 @@ class PantallaFormulario extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(titulo), actions: acciones),
-    body: SafeArea(
+    // Con una lista, los campos fuera de vista se desmontan y «siguiente» no
+    // llega a ellos.
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
       child: Column(
-        children: [
-          Expanded(
-            // Con una lista, los campos fuera de vista se desmontan y «siguiente»
-            // no llega a ellos.
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                spacing: 16,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: campos,
-              ),
-            ),
-          ),
-          if (porRevisar)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                Textos.of(context).revisaLosDatos,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: alConfirmar,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(boton),
+        spacing: 16,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: campos,
+      ),
+    ),
+    // Aquí los avisos salen por encima del botón en lugar de taparlo. El margen
+    // lo mantiene visible sobre el teclado.
+    bottomNavigationBar: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            if (porRevisar)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  Textos.of(context).revisaLosDatos,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
+            FilledButton(
+              onPressed: alConfirmar,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(boton),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

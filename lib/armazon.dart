@@ -32,14 +32,31 @@ class Armazon extends ConsumerWidget {
       ),
       body: rama,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: rama.currentIndex,
-        onDestinationSelected: (i) =>
-            rama.goBranch(i, initialLocation: i == rama.currentIndex),
+        selectedIndex: rama.currentIndex < _registrar
+            ? rama.currentIndex
+            : rama.currentIndex + 1,
+        onDestinationSelected: (i) {
+          if (i == _registrar) {
+            _elegirRegistro(context);
+            return;
+          }
+          final destino = i < _registrar ? i : i - 1;
+          rama.goBranch(destino, initialLocation: destino == rama.currentIndex);
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home),
             label: t.navInicio,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.list_alt_outlined),
+            selectedIcon: const Icon(Icons.list_alt),
+            label: t.navHistorial,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.add_circle, size: 32),
+            label: t.navRegistrar,
           ),
           NavigationDestination(
             icon: const Icon(Icons.two_wheeler_outlined),
@@ -49,6 +66,40 @@ class Armazon extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Posición de «Registrar», que abre un menú en lugar de una sección.
+  static const _registrar = 2;
+
+  Future<void> _elegirRegistro(BuildContext context) async {
+    final t = Textos.of(context);
+    final ruta = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final (icono, titulo, detalle, ruta) in [
+              (
+                Icons.speed,
+                t.soloOdometro,
+                t.soloOdometroDetalle,
+                Rutas.lectura,
+              ),
+            ])
+              ListTile(
+                leading: Icon(icono),
+                title: Text(titulo),
+                subtitle: Text(detalle),
+                onTap: () => Navigator.pop(context, ruta),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (ruta != null && context.mounted) await context.push(ruta);
   }
 
   Future<void> _elegirMoto(BuildContext context) => showModalBottomSheet<void>(
