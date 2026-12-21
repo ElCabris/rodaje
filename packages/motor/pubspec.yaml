@@ -2,7 +2,7 @@ name: motor
 description: Motor de cálculo de Rodaje. Dart puro, sin Flutter ni SQLite.
 version: 0.1.0
 publish_to: none
-# Licencia: GPL-3.0-or-later (ver LICENSE en la raíz del repositorio)
+license: GPL-3.0-or-later
 
 environment:
   sdk: ^3.12.0
