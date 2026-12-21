@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Para repetirlo a mano desde la pestaña Actions.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -63,6 +65,12 @@ jobs:
           flutter-version: "3.44.7"
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Comprobar que el código generado está al día
+        run: |
+          flutter gen-l10n
+          dart run build_runner build
+          dart format lib/l10n
+          git diff --exit-code -- lib
       - run: dart format --output=none --set-exit-if-changed lib test tool integration_test
       - run: flutter analyze
       - run: flutter test
@@ -77,6 +85,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -84,11 +93,15 @@ jobs:
           cache: true
       # El archivo de bloqueo mantiene printing en 5.x y sqlite3 en 3.5.x.
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --debug
+      # El de publicación: es el que se instala, y el único sin los permisos que
+      # Flutter añade para depurar.
+      - run: flutter build apk --release
+      - name: Comprobar los permisos
+        run: tool/verificar_permisos.sh build/app/outputs/flutter-apk/app-release.apk
       - name: Comprobar que el APK lleva sqlite3mc en cada arquitectura
         run: |
           mkdir apk
-          unzip -q build/app/outputs/flutter-apk/app-debug.apk 'lib/*' -d apk
+          unzip -q build/app/outputs/flutter-apk/app-release.apk 'lib/*' -d apk
           for abi in arm64-v8a armeabi-v7a x86_64; do
             grep -q "SQLite3 Multiple Ciphers" apk/lib/$abi/libsqlite3*.so ||
               { echo "Falta el cifrado en $abi"; exit 1; }
