@@ -8,9 +8,12 @@ import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_consumo.dart';
+import '../../../l10n/textos_planes.dart';
+import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
 import '../../expenses/domain/resumen_gastos.dart';
 import '../../fuel/domain/consumo_de_moto.dart';
+import '../../planner/domain/agenda.dart';
 
 /// Resumen de la moto. Solo compone lo que calculan las demás partes.
 class Inicio extends ConsumerWidget {
@@ -78,6 +81,7 @@ class Inicio extends ConsumerWidget {
               onTap: () => context.go(Rutas.historial),
             ),
           ),
+        _mantenimiento(context, ref, t),
         if (sinTanqueadas)
           Card(
             child: ListTile(
@@ -107,6 +111,44 @@ class Inicio extends ConsumerWidget {
             ruta: Rutas.historial,
           ),
       ],
+    );
+  }
+
+  Widget _mantenimiento(BuildContext context, WidgetRef ref, Textos t) {
+    final planes =
+        ref.watch(agendaActivaProvider)?.planes ?? const <PlanEnAgenda>[];
+    final primero = planes.firstOrNull;
+    final urgentes = planes
+        .where(
+          (p) =>
+              p.situacion.estado == EstadoPlan.vencido ||
+              p.situacion.estado == EstadoPlan.proximo,
+        )
+        .length;
+    return Card(
+      child: ListTile(
+        leading: Icon(switch (primero?.situacion.estado) {
+          EstadoPlan.vencido => Icons.error_outline,
+          EstadoPlan.proximo => Icons.schedule,
+          _ => Icons.build_outlined,
+        }),
+        title: Text(t.proximoMantenimiento),
+        subtitle: primero == null
+            ? Text(t.sinPlanes)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    textoProcedimiento(t, primero.plan.procedimiento),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(textoSituacion(t, primero.situacion)),
+                  if (urgentes > 1) Text(t.yOtros(urgentes - 1)),
+                ],
+              ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(Rutas.planes),
+      ),
     );
   }
 

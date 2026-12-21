@@ -952,6 +952,256 @@ class TextosEs extends Textos {
       'Dato personal: no sale en los informes salvo que lo pidas.';
 
   @override
+  String get planes => 'Planes de mantenimiento';
+
+  @override
+  String get planesDetalle => 'Qué toca, cuándo y cada cuánto';
+
+  @override
+  String get planesVacio =>
+      'Aquí verás qué le toca a tu moto. Agrega cada cuánto se hace algo: el manual lo dice. Rodaje no inventa intervalos.';
+
+  @override
+  String get nuevoPlan => 'Nuevo plan';
+
+  @override
+  String get corregirPlan => 'Corregir plan';
+
+  @override
+  String get planGuardado => 'Plan guardado';
+
+  @override
+  String get planQuitado => 'Plan quitado';
+
+  @override
+  String get quitarPlan => 'Quitar plan';
+
+  @override
+  String get estadoVencido => 'Vencido';
+
+  @override
+  String get estadoProximo => 'Próximo';
+
+  @override
+  String get estadoPendiente => 'Pendiente';
+
+  @override
+  String get estadoSinBase => 'Sin base';
+
+  @override
+  String get sinBaseDetalle => 'Falta saber cuándo se hizo por última vez';
+
+  @override
+  String get cuandoFueLaUltima => '¿Cuándo fue la última?';
+
+  @override
+  String get yaLoHice => 'Ya lo hice';
+
+  @override
+  String vencidoHace(String cuanto) {
+    return 'Vencido hace $cuanto';
+  }
+
+  @override
+  String get yTambien => ' y ';
+
+  @override
+  String faltan(String cuanto) {
+    return 'Faltan $cuanto';
+  }
+
+  @override
+  String venceEl(String fecha) {
+    return 'Vence el $fecha';
+  }
+
+  @override
+  String haciaEl(String fecha) {
+    return 'Hacia el $fecha, a tu ritmo';
+  }
+
+  @override
+  String cada(String intervalo) {
+    return 'Cada $intervalo';
+  }
+
+  @override
+  String cadaLoPrimero(String km, String tiempo) {
+    return 'Cada $km o $tiempo, lo primero que ocurra';
+  }
+
+  @override
+  String cadaAmbos(String km, String tiempo) {
+    return 'Cada $km y $tiempo, cuando se cumplan los dos';
+  }
+
+  @override
+  String nDias(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nSemanas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n semanas',
+      one: '1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nMeses(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nAnios(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queToca => 'Qué se hace';
+
+  @override
+  String get planRepetido => 'Ya hay un plan para esto';
+
+  @override
+  String get cadaCuanto => 'Cada cuánto';
+
+  @override
+  String get cadaCuantoDetalle => 'Por kilómetros, por tiempo o ambos.';
+
+  @override
+  String get porKilometros => 'Por kilómetros';
+
+  @override
+  String get porTiempo => 'Por tiempo';
+
+  @override
+  String get unidadDeTiempo => 'Unidad de tiempo';
+
+  @override
+  String get unidadDias => 'Días';
+
+  @override
+  String get unidadSemanas => 'Semanas';
+
+  @override
+  String get unidadMeses => 'Meses';
+
+  @override
+  String get unidadAnios => 'Años';
+
+  @override
+  String get numeroEntero => 'Escribe un número entero';
+
+  @override
+  String get faltaIntervalo => 'Escribe los kilómetros, el tiempo o ambos';
+
+  @override
+  String get cuandoVence => 'Cuándo vence';
+
+  @override
+  String get conLoPrimero => 'Con lo primero que se cumpla';
+
+  @override
+  String get conAmbos => 'Cuando se cumplan los dos';
+
+  @override
+  String get loDiceElManual => 'Lo dice el manual';
+
+  @override
+  String get loDiceElManualDetalle => 'Si no, queda como un intervalo tuyo';
+
+  @override
+  String get paginaDelManual => 'Página o sección del manual';
+
+  @override
+  String get ultimaDetalle =>
+      'Si no lo sabes, déjalo vacío: contará desde la próxima vez que lo registres.';
+
+  @override
+  String ultimaRegistrada(String cuando) {
+    return 'La última registrada es del $cuando. Cuenta la más reciente.';
+  }
+
+  @override
+  String get fechaOpcional => 'Fecha (opcional)';
+
+  @override
+  String get quitarFecha => 'Quitar la fecha';
+
+  @override
+  String get baseNoCuadra => 'No cuadra con las demás lecturas de esa fecha';
+
+  @override
+  String get proximoMantenimiento => 'Próximo mantenimiento';
+
+  @override
+  String get sinPlanes =>
+      'Agrega cada cuánto se cambia el aceite, se lubrica la cadena…';
+
+  @override
+  String yOtros(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Y $n más por atender',
+      one: 'Y 1 más por atender',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avisoMantenimiento(String moto) {
+    return '$moto: mantenimiento';
+  }
+
+  @override
+  String avisoSeAcerca(String que) {
+    return 'Se acerca: $que';
+  }
+
+  @override
+  String avisoToca(String que) {
+    return 'Ya toca: $que';
+  }
+
+  @override
+  String avisoVencido(String que) {
+    return 'Vencido: $que';
+  }
+
+  @override
+  String avisoLectura(String moto) {
+    return '¿Cuánto marca $moto?';
+  }
+
+  @override
+  String get avisoLecturaDetalle =>
+      'Hace días que no anotas el odómetro. Sin él no se sabe si algún mantenimiento ya venció.';
+
+  @override
   String get avisos => 'Avisos';
 
   @override

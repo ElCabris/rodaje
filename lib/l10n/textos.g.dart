@@ -1713,6 +1713,366 @@ abstract class Textos {
   /// **'Dato personal: no sale en los informes salvo que lo pidas.'**
   String get mecanicoAyuda;
 
+  /// No description provided for @planes.
+  ///
+  /// In es, this message translates to:
+  /// **'Planes de mantenimiento'**
+  String get planes;
+
+  /// No description provided for @planesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué toca, cuándo y cada cuánto'**
+  String get planesDetalle;
+
+  /// No description provided for @planesVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás qué le toca a tu moto. Agrega cada cuánto se hace algo: el manual lo dice. Rodaje no inventa intervalos.'**
+  String get planesVacio;
+
+  /// No description provided for @nuevoPlan.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo plan'**
+  String get nuevoPlan;
+
+  /// No description provided for @corregirPlan.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir plan'**
+  String get corregirPlan;
+
+  /// No description provided for @planGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan guardado'**
+  String get planGuardado;
+
+  /// No description provided for @planQuitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan quitado'**
+  String get planQuitado;
+
+  /// No description provided for @quitarPlan.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar plan'**
+  String get quitarPlan;
+
+  /// No description provided for @estadoVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido'**
+  String get estadoVencido;
+
+  /// No description provided for @estadoProximo.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo'**
+  String get estadoProximo;
+
+  /// No description provided for @estadoPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get estadoPendiente;
+
+  /// No description provided for @estadoSinBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin base'**
+  String get estadoSinBase;
+
+  /// No description provided for @sinBaseDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta saber cuándo se hizo por última vez'**
+  String get sinBaseDetalle;
+
+  /// No description provided for @cuandoFueLaUltima.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuándo fue la última?'**
+  String get cuandoFueLaUltima;
+
+  /// No description provided for @yaLoHice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo hice'**
+  String get yaLoHice;
+
+  /// No description provided for @vencidoHace.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido hace {cuanto}'**
+  String vencidoHace(String cuanto);
+
+  /// No description provided for @yTambien.
+  ///
+  /// In es, this message translates to:
+  /// **' y '**
+  String get yTambien;
+
+  /// No description provided for @faltan.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan {cuanto}'**
+  String faltan(String cuanto);
+
+  /// No description provided for @venceEl.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {fecha}'**
+  String venceEl(String fecha);
+
+  /// No description provided for @haciaEl.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacia el {fecha}, a tu ritmo'**
+  String haciaEl(String fecha);
+
+  /// No description provided for @cada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada {intervalo}'**
+  String cada(String intervalo);
+
+  /// No description provided for @cadaLoPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada {km} o {tiempo}, lo primero que ocurra'**
+  String cadaLoPrimero(String km, String tiempo);
+
+  /// No description provided for @cadaAmbos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada {km} y {tiempo}, cuando se cumplan los dos'**
+  String cadaAmbos(String km, String tiempo);
+
+  /// No description provided for @nDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 día} other{{n} días}}'**
+  String nDias(int n);
+
+  /// No description provided for @nSemanas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 semana} other{{n} semanas}}'**
+  String nSemanas(int n);
+
+  /// No description provided for @nMeses.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 mes} other{{n} meses}}'**
+  String nMeses(int n);
+
+  /// No description provided for @nAnios.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 año} other{{n} años}}'**
+  String nAnios(int n);
+
+  /// No description provided for @queToca.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se hace'**
+  String get queToca;
+
+  /// No description provided for @planRepetido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un plan para esto'**
+  String get planRepetido;
+
+  /// No description provided for @cadaCuanto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada cuánto'**
+  String get cadaCuanto;
+
+  /// No description provided for @cadaCuantoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por kilómetros, por tiempo o ambos.'**
+  String get cadaCuantoDetalle;
+
+  /// No description provided for @porKilometros.
+  ///
+  /// In es, this message translates to:
+  /// **'Por kilómetros'**
+  String get porKilometros;
+
+  /// No description provided for @porTiempo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por tiempo'**
+  String get porTiempo;
+
+  /// No description provided for @unidadDeTiempo.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad de tiempo'**
+  String get unidadDeTiempo;
+
+  /// No description provided for @unidadDias.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get unidadDias;
+
+  /// No description provided for @unidadSemanas.
+  ///
+  /// In es, this message translates to:
+  /// **'Semanas'**
+  String get unidadSemanas;
+
+  /// No description provided for @unidadMeses.
+  ///
+  /// In es, this message translates to:
+  /// **'Meses'**
+  String get unidadMeses;
+
+  /// No description provided for @unidadAnios.
+  ///
+  /// In es, this message translates to:
+  /// **'Años'**
+  String get unidadAnios;
+
+  /// No description provided for @numeroEntero.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número entero'**
+  String get numeroEntero;
+
+  /// No description provided for @faltaIntervalo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los kilómetros, el tiempo o ambos'**
+  String get faltaIntervalo;
+
+  /// No description provided for @cuandoVence.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo vence'**
+  String get cuandoVence;
+
+  /// No description provided for @conLoPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Con lo primero que se cumpla'**
+  String get conLoPrimero;
+
+  /// No description provided for @conAmbos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando se cumplan los dos'**
+  String get conAmbos;
+
+  /// No description provided for @loDiceElManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo dice el manual'**
+  String get loDiceElManual;
+
+  /// No description provided for @loDiceElManualDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no, queda como un intervalo tuyo'**
+  String get loDiceElManualDetalle;
+
+  /// No description provided for @paginaDelManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Página o sección del manual'**
+  String get paginaDelManual;
+
+  /// No description provided for @ultimaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no lo sabes, déjalo vacío: contará desde la próxima vez que lo registres.'**
+  String get ultimaDetalle;
+
+  /// No description provided for @ultimaRegistrada.
+  ///
+  /// In es, this message translates to:
+  /// **'La última registrada es del {cuando}. Cuenta la más reciente.'**
+  String ultimaRegistrada(String cuando);
+
+  /// No description provided for @fechaOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha (opcional)'**
+  String get fechaOpcional;
+
+  /// No description provided for @quitarFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la fecha'**
+  String get quitarFecha;
+
+  /// No description provided for @baseNoCuadra.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuadra con las demás lecturas de esa fecha'**
+  String get baseNoCuadra;
+
+  /// No description provided for @proximoMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo mantenimiento'**
+  String get proximoMantenimiento;
+
+  /// No description provided for @sinPlanes.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega cada cuánto se cambia el aceite, se lubrica la cadena…'**
+  String get sinPlanes;
+
+  /// No description provided for @yOtros.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Y 1 más por atender} other{Y {n} más por atender}}'**
+  String yOtros(int n);
+
+  /// No description provided for @avisoMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'{moto}: mantenimiento'**
+  String avisoMantenimiento(String moto);
+
+  /// No description provided for @avisoSeAcerca.
+  ///
+  /// In es, this message translates to:
+  /// **'Se acerca: {que}'**
+  String avisoSeAcerca(String que);
+
+  /// No description provided for @avisoToca.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya toca: {que}'**
+  String avisoToca(String que);
+
+  /// No description provided for @avisoVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido: {que}'**
+  String avisoVencido(String que);
+
+  /// No description provided for @avisoLectura.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuánto marca {moto}?'**
+  String avisoLectura(String moto);
+
+  /// No description provided for @avisoLecturaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace días que no anotas el odómetro. Sin él no se sabe si algún mantenimiento ya venció.'**
+  String get avisoLecturaDetalle;
+
   /// No description provided for @avisos.
   ///
   /// In es, this message translates to:

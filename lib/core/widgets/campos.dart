@@ -107,16 +107,22 @@ class CampoFecha extends StatelessWidget {
     required this.alCambiar,
     this.hasta,
     this.error,
+    this.alQuitar,
     super.key,
   });
 
   final String etiqueta;
-  final Fecha fecha;
+
+  /// `null` si no se ha elegido ninguna.
+  final Fecha? fecha;
   final ValueChanged<Fecha> alCambiar;
 
   /// Última fecha que se puede elegir.
   final Fecha? hasta;
   final String? error;
+
+  /// Si la fecha es opcional, la deja vacía.
+  final VoidCallback? alQuitar;
 
   static DateTime _local(Fecha f) => DateTime(f.anio, f.mes, f.dia);
 
@@ -126,19 +132,29 @@ class CampoFecha extends StatelessWidget {
     onTap: () async {
       final elegida = await showDatePicker(
         context: context,
-        initialDate: _local(fecha),
+        initialDate: switch (fecha ?? hasta) {
+          null => null,
+          final f => _local(f),
+        },
         firstDate: DateTime(1950),
         lastDate: hasta == null ? DateTime(2100) : _local(hasta!),
       );
       if (elegida != null) alCambiar(Fecha.deInstante(elegida));
     },
     child: InputDecorator(
+      isEmpty: fecha == null,
       decoration: InputDecoration(
         labelText: etiqueta,
         errorText: error,
-        suffixIcon: const Icon(Icons.calendar_today),
+        suffixIcon: fecha == null || alQuitar == null
+            ? const Icon(Icons.calendar_today)
+            : IconButton(
+                tooltip: Textos.of(context).quitarFecha,
+                onPressed: alQuitar,
+                icon: const Icon(Icons.close),
+              ),
       ),
-      child: Text(Formato.fecha(fecha)),
+      child: fecha == null ? null : Text(Formato.fecha(fecha!)),
     ),
   );
 }

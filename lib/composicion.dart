@@ -24,6 +24,9 @@ import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
 import 'features/maintenance/data/taller_drift.dart';
 import 'features/maintenance/domain/intervencion.dart';
+import 'features/planner/data/planes_drift.dart';
+import 'features/planner/domain/agenda.dart';
+import 'features/planner/domain/plan_de_moto.dart';
 import 'features/settings/data/avisos_drift.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
 import 'features/settings/domain/recordatorio.dart';
@@ -57,6 +60,7 @@ final class Entorno {
       combustible = CombustibleDrift(base, escritor),
       gastos = GastosDrift(base, escritor),
       taller = TallerDrift(base, escritor),
+      planes = PlanesDrift(base, escritor),
       avisos = AvisosDrift(base);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
@@ -78,6 +82,7 @@ final class Entorno {
   final RepositorioCombustible combustible;
   final RepositorioGastos gastos;
   final RepositorioTaller taller;
+  final RepositorioPlanes planes;
   final RepositorioAvisos avisos;
 }
 
@@ -170,6 +175,45 @@ final intervencionProvider = FutureProvider.autoDispose
       (ref, id) async =>
           (await ref.watch(entornoProvider.future)).taller.leer(id),
     );
+
+StreamProvider<T> _dePlanes<T>(
+  Stream<T> Function(RepositorioPlanes) consulta,
+) => StreamProvider<T>((ref) async* {
+  yield* consulta((await ref.watch(entornoProvider.future)).planes);
+});
+
+final _planesProvider = _dePlanes((p) => p.observar());
+final _realizacionesProvider = _dePlanes((p) => p.observarRealizaciones());
+final _lecturasProvider = _dePlanes((p) => p.observarLecturas());
+
+/// Lo que le toca a cada moto, por su identificador. `null` mientras se cargan
+/// los datos.
+final agendasProvider = Provider<Map<String, Agenda>?>((ref) {
+  final motos = ref.watch(motosProvider).value;
+  final planes = ref.watch(_planesProvider).value;
+  final realizaciones = ref.watch(_realizacionesProvider).value;
+  final lecturas = ref.watch(_lecturasProvider).value;
+  if (motos == null ||
+      planes == null ||
+      realizaciones == null ||
+      lecturas == null) {
+    return null;
+  }
+  final hoy = ref.watch(hoyProvider)();
+  return {
+    for (final m in motos)
+      m.id: armarAgenda(
+        planes: planes.where((p) => p.motoId == m.id),
+        realizaciones: realizaciones[m.id] ?? const [],
+        lecturas: lecturas[m.id] ?? const [],
+        hoy: hoy,
+      ),
+  };
+});
+
+final agendaActivaProvider = Provider<Agenda?>(
+  (ref) => ref.watch(agendasProvider)?[ref.watch(_idActivaProvider)],
+);
 
 final fotosProvider = Provider<Fotos>(
   (ref) => FotosDelTelefono(

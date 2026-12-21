@@ -11,7 +11,10 @@ import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/maintenance/presentation/elegir_trabajos.dart';
 import 'features/maintenance/presentation/intervencion_pantalla.dart';
+import 'features/planner/presentation/plan_pantalla.dart';
+import 'features/planner/presentation/planes_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
@@ -35,8 +38,22 @@ abstract final class Rutas {
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
   static const taller = '/taller';
+  static const planes = '/planes';
+  static const plan = '/plan';
+
+  /// Devuelve lo elegido a quien la abre.
+  static const elegirTrabajo = '/elegir-trabajo';
   static const respaldo = '/respaldo';
   static const avisos = '/avisos';
+
+  /// El formulario del taller con un trabajo ya puesto.
+  static String tallerCon(String procedimientoId) =>
+      '$taller?trabajo=$procedimientoId';
+
+  /// [ruta] para una moto concreta, desde una notificación.
+  static String deMoto(String ruta, String motoId) => '$ruta?moto=$motoId';
+
+  static String corregirPlan(String id) => '$plan?id=$id';
 
   /// Formulario para corregir [r]. `null` si su tipo todavía no se corrige.
   static String? corregir(Registro r) {
@@ -150,6 +167,15 @@ final rutasProvider = Provider<GoRouter>((ref) {
           id: _id(estado),
           trabajoId: estado.uri.queryParameters['trabajo'],
         ),
+      ),
+      GoRoute(path: Rutas.planes, builder: (_, _) => const PlanesPantalla()),
+      GoRoute(
+        path: Rutas.plan,
+        builder: (_, estado) => PlanPantalla(id: _id(estado)),
+      ),
+      GoRoute(
+        path: Rutas.elegirTrabajo,
+        builder: (_, _) => const ElegirTrabajos(soloUno: true),
       ),
       GoRoute(
         path: Rutas.respaldo,
