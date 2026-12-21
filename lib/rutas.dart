@@ -28,6 +28,9 @@ import 'features/planner/presentation/planes_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
+import 'features/report/presentation/anuncio_pantalla.dart';
+import 'features/report/presentation/valoracion_pantalla.dart';
+import 'features/report/presentation/vender_pantalla.dart';
 import 'features/tips/presentation/consejos_pantalla.dart';
 import 'features/timeline/presentation/historial.dart';
 import 'features/timeline/presentation/lectura_pantalla.dart';
@@ -44,6 +47,9 @@ abstract final class Rutas {
   static const valor = '/valor';
   static const alertas = '/alertas';
   static const consejos = '/consejos';
+  static const vender = '/vender';
+  static const valoracion = '/valoracion';
+  static const _anuncio = '/anuncio';
   static const _consejo = '/consejo';
   static const _alerta = '/alerta';
   static const cargando = '/cargando';
@@ -72,6 +78,10 @@ abstract final class Rutas {
   /// El formulario del taller con un trabajo ya puesto.
   static String alerta(String id) => '$_alerta?id=$id';
   static String consejo(String id) => '$_consejo?id=$id';
+
+  /// Sin [id], uno nuevo.
+  static String anuncio([String? id]) =>
+      id == null ? _anuncio : '$_anuncio?id=$id';
 
   static String tallerCon(String procedimientoId) =>
       '$taller?trabajo=$procedimientoId';
@@ -193,6 +203,16 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: Rutas._alerta,
         builder: (_, estado) =>
             AlertaPantalla(estado.uri.queryParameters['id'] ?? ''),
+      ),
+      GoRoute(path: Rutas.vender, builder: (_, _) => const VenderPantalla()),
+      GoRoute(
+        path: Rutas.valoracion,
+        builder: (_, _) => const ValoracionPantalla(),
+      ),
+      GoRoute(
+        path: Rutas._anuncio,
+        builder: (_, estado) =>
+            AnuncioPantalla(id: estado.uri.queryParameters['id']),
       ),
       GoRoute(
         path: Rutas.propiedad,

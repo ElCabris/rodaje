@@ -38,6 +38,9 @@ import 'features/planner/domain/plan_de_moto.dart';
 import 'features/settings/data/avisos_drift.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
 import 'features/settings/domain/recordatorio.dart';
+import 'features/report/data/anuncios_drift.dart';
+import 'features/report/domain/anuncios.dart';
+import 'features/report/domain/valoracion.dart';
 import 'features/settings/domain/respaldo.dart';
 import 'features/timeline/data/bitacora_drift.dart';
 import 'features/timeline/domain/registro.dart';
@@ -71,6 +74,7 @@ final class Entorno {
       fallas = FallasDrift(base, escritor),
       planes = PlanesDrift(base, escritor),
       alertas = AlertasDrift(base, escritor),
+      anuncios = AnunciosDrift(base, escritor),
       avisos = AvisosDrift(base);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
@@ -95,6 +99,7 @@ final class Entorno {
   final RepositorioFallas fallas;
   final RepositorioPlanes planes;
   final RepositorioAlertas alertas;
+  final RepositorioAnuncios anuncios;
   final RepositorioAvisos avisos;
 }
 
@@ -182,6 +187,32 @@ final propiedadProvider = Provider<AnalisisPropiedad?>((ref) {
     lineas: lineas,
     linea: linea,
     tableros: tableros,
+  );
+});
+
+final anunciosProvider = _deLaActiva((e, id) => e.anuncios.observar(id));
+final ajustesVentaProvider = _deLaActiva(
+  (e, id) => e.anuncios.observarAjustes(id),
+);
+
+/// Rango de venta de la moto activa con sus anuncios. `null` mientras se
+/// cargan: al cambiar de moto no se mezclan los anuncios de una con el año de
+/// la otra.
+final valoracionProvider = Provider<Valoracion?>((ref) {
+  T? listo<T>(AsyncValue<T> v) => v.isLoading ? null : v.value;
+  final moto = listo(ref.watch(motoActivaProvider));
+  final anuncios = listo(ref.watch(anunciosProvider));
+  final ajustes = listo(ref.watch(ajustesVentaProvider));
+  final linea = listo(ref.watch(lineaProvider));
+  if (moto == null || anuncios == null || ajustes == null || linea == null) {
+    return null;
+  }
+  return valorar(
+    anuncios: anuncios,
+    ajustes: ajustes,
+    hoy: ref.watch(hoyProvider)(),
+    anio: moto.anio,
+    odometroM: [for (final r in linea) ?r.totalM].lastOrNull,
   );
 });
 

@@ -3859,6 +3859,276 @@ abstract class Textos {
   /// **'Respaldo comprobado y guardado'**
   String get respaldoGuardado;
 
+  /// No description provided for @venderOCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'Vender o compartir'**
+  String get venderOCompartir;
+
+  /// No description provided for @venderOCompartirResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Valoración, informe de venta y exportar tus datos'**
+  String get venderOCompartirResumen;
+
+  /// No description provided for @valoracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Valoración para la venta'**
+  String get valoracion;
+
+  /// No description provided for @valoracionResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Un rango de precio a partir de anuncios de motos como la tuya'**
+  String get valoracionResumen;
+
+  /// No description provided for @valorComercial.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor comercial estimado'**
+  String get valorComercial;
+
+  /// No description provided for @datosInsuficientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos insuficientes'**
+  String get datosInsuficientes;
+
+  /// No description provided for @anunciosVigentes.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Ningún anuncio vigente.} =1{1 anuncio vigente.} other{{n} anuncios vigentes.}}'**
+  String anunciosVigentes(int n);
+
+  /// No description provided for @faltanAnuncios.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Falta 1 para estimar un rango.} other{Faltan {n} para estimar un rango.}}'**
+  String faltanAnuncios(int n);
+
+  /// No description provided for @rangoMinMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo y máximo de {n} anuncios. Baja confianza: con 5 o más se usan los percentiles 25 y 75.'**
+  String rangoMinMax(int n);
+
+  /// No description provided for @rangoPercentiles.
+  ///
+  /// In es, this message translates to:
+  /// **'Percentiles 25 y 75 de {n} anuncios.'**
+  String rangoPercentiles(int n);
+
+  /// No description provided for @ajustadoPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada precio se llevó a los {km} de tu moto.'**
+  String ajustadoPorKm(String km);
+
+  /// No description provided for @deMercado.
+  ///
+  /// In es, this message translates to:
+  /// **'Según los anuncios'**
+  String get deMercado;
+
+  /// No description provided for @conTusAjustes.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tus ajustes'**
+  String get conTusAjustes;
+
+  /// No description provided for @preciosPedidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Son precios pedidos en anuncios, no lo que se pagó.'**
+  String get preciosPedidos;
+
+  /// No description provided for @ajustesDeclarados.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes que declaras'**
+  String get ajustesDeclarados;
+
+  /// No description provided for @ajustesDeclaradosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado, accesorios o reparaciones pendientes, en porcentaje. Se muestran aparte del rango.'**
+  String get ajustesDeclaradosDetalle;
+
+  /// No description provided for @agregarAjuste.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ajuste'**
+  String get agregarAjuste;
+
+  /// No description provided for @ajusteQue.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué es'**
+  String get ajusteQue;
+
+  /// No description provided for @ajustePorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje'**
+  String get ajustePorcentaje;
+
+  /// No description provided for @ajustePorcentajeAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Negativo si baja el valor, como −5 por una llanta por cambiar. Entre −50 y 50.'**
+  String get ajustePorcentajeAyuda;
+
+  /// No description provided for @ajusteInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe qué es y un porcentaje entre −50 y 50, distinto de cero'**
+  String get ajusteInvalido;
+
+  /// No description provided for @quitarAjuste.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {que}'**
+  String quitarAjuste(String que);
+
+  /// No description provided for @ajusteDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{que}, {pct}'**
+  String ajusteDe(String que, String pct);
+
+  /// No description provided for @dineroInvertido.
+  ///
+  /// In es, this message translates to:
+  /// **'Dinero invertido'**
+  String get dineroInvertido;
+
+  /// No description provided for @dineroInvertidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que has pagado por la moto y en ella no sube su valor por sí solo.'**
+  String get dineroInvertidoDetalle;
+
+  /// No description provided for @compra.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra'**
+  String get compra;
+
+  /// No description provided for @sinGastosAnotados.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay gastos anotados.'**
+  String get sinGastosAnotados;
+
+  /// No description provided for @anunciosN.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncios ({n})'**
+  String anunciosN(int n);
+
+  /// No description provided for @agregarAnuncio.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar anuncio'**
+  String get agregarAnuncio;
+
+  /// No description provided for @anuncio.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncio'**
+  String get anuncio;
+
+  /// No description provided for @precioPedido.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio pedido'**
+  String get precioPedido;
+
+  /// No description provided for @vistoEl.
+  ///
+  /// In es, this message translates to:
+  /// **'Visto el'**
+  String get vistoEl;
+
+  /// No description provided for @anioDelModelo.
+  ///
+  /// In es, this message translates to:
+  /// **'Año del modelo'**
+  String get anioDelModelo;
+
+  /// No description provided for @kilometrajeDelAnuncio.
+  ///
+  /// In es, this message translates to:
+  /// **'Kilometraje'**
+  String get kilometrajeDelAnuncio;
+
+  /// No description provided for @dondeLoViste.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde lo viste'**
+  String get dondeLoViste;
+
+  /// No description provided for @dondeLoVisteAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para ti: no sale en el informe.'**
+  String get dondeLoVisteAyuda;
+
+  /// No description provided for @escribePrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el precio'**
+  String get escribePrecio;
+
+  /// No description provided for @escribeDonde.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe dónde lo viste'**
+  String get escribeDonde;
+
+  /// No description provided for @fechaNoFutura.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha no puede ser futura'**
+  String get fechaNoFutura;
+
+  /// No description provided for @anioFueraDeRango.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un año entre 1900 y 2100'**
+  String get anioFueraDeRango;
+
+  /// No description provided for @noCuentaFuturo.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta: la fecha es futura'**
+  String get noCuentaFuturo;
+
+  /// No description provided for @noCuentaVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta: tiene más de 180 días'**
+  String get noCuentaVencido;
+
+  /// No description provided for @noCuentaOtroAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta: más de 2 años de diferencia con tu moto'**
+  String get noCuentaOtroAnio;
+
+  /// No description provided for @anuncioBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncio borrado'**
+  String get anuncioBorrado;
+
+  /// No description provided for @borrarAnuncio.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar anuncio'**
+  String get borrarAnuncio;
+
   /// No description provided for @pasoDe.
   ///
   /// In es, this message translates to:

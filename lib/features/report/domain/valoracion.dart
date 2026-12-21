@@ -9,11 +9,14 @@ import 'anuncios.dart';
 enum FueraDeRango { futuro, vencido, otroAnio }
 
 final class Valoracion {
-  const Valoracion({required this.rango, required this.fuera});
+  const Valoracion({required this.rango, required this.fuera, this.odometroM});
 
   /// Sin cifra con menos de [minimoComparables] anuncios vigentes.
   final Resultado<RangoVenta> rango;
   final Map<String, FueraDeRango> fuera;
+
+  /// Los km de la moto con que se compararon los anuncios.
+  final int? odometroM;
 
   int get vigentes => rango.n;
   int get faltan => math.max(0, minimoComparables - vigentes);
@@ -35,6 +38,7 @@ Valoracion valorar({
     odometroM: odometroM,
     ajustes: [for (final a in ajustes) a.declarado],
   ),
+  odometroM: odometroM,
   fuera: {for (final a in anuncios) a.id: ?_porQueNo(a, hoy, anio)},
 );
 

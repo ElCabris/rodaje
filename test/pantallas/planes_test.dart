@@ -121,6 +121,7 @@ void main() {
     expect(app.avisador.programados, isEmpty, reason: 'están apagadas');
     await app.tocar('Moto');
     await app.esperarAviso();
+    await app.bajarHasta('Avisos');
     await app.tocar('Avisos');
     await app.tocar('Avisar con notificaciones');
     await app.tocar('Cada mes');

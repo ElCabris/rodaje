@@ -2302,6 +2302,178 @@ class TextosEs extends Textos {
   String get respaldoGuardado => 'Respaldo comprobado y guardado';
 
   @override
+  String get venderOCompartir => 'Vender o compartir';
+
+  @override
+  String get venderOCompartirResumen =>
+      'Valoración, informe de venta y exportar tus datos';
+
+  @override
+  String get valoracion => 'Valoración para la venta';
+
+  @override
+  String get valoracionResumen =>
+      'Un rango de precio a partir de anuncios de motos como la tuya';
+
+  @override
+  String get valorComercial => 'Valor comercial estimado';
+
+  @override
+  String get datosInsuficientes => 'Datos insuficientes';
+
+  @override
+  String anunciosVigentes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n anuncios vigentes.',
+      one: '1 anuncio vigente.',
+      zero: 'Ningún anuncio vigente.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String faltanAnuncios(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Faltan $n para estimar un rango.',
+      one: 'Falta 1 para estimar un rango.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoMinMax(int n) {
+    return 'Mínimo y máximo de $n anuncios. Baja confianza: con 5 o más se usan los percentiles 25 y 75.';
+  }
+
+  @override
+  String rangoPercentiles(int n) {
+    return 'Percentiles 25 y 75 de $n anuncios.';
+  }
+
+  @override
+  String ajustadoPorKm(String km) {
+    return 'Cada precio se llevó a los $km de tu moto.';
+  }
+
+  @override
+  String get deMercado => 'Según los anuncios';
+
+  @override
+  String get conTusAjustes => 'Con tus ajustes';
+
+  @override
+  String get preciosPedidos =>
+      'Son precios pedidos en anuncios, no lo que se pagó.';
+
+  @override
+  String get ajustesDeclarados => 'Ajustes que declaras';
+
+  @override
+  String get ajustesDeclaradosDetalle =>
+      'Estado, accesorios o reparaciones pendientes, en porcentaje. Se muestran aparte del rango.';
+
+  @override
+  String get agregarAjuste => 'Agregar ajuste';
+
+  @override
+  String get ajusteQue => 'Qué es';
+
+  @override
+  String get ajustePorcentaje => 'Porcentaje';
+
+  @override
+  String get ajustePorcentajeAyuda =>
+      'Negativo si baja el valor, como −5 por una llanta por cambiar. Entre −50 y 50.';
+
+  @override
+  String get ajusteInvalido =>
+      'Escribe qué es y un porcentaje entre −50 y 50, distinto de cero';
+
+  @override
+  String quitarAjuste(String que) {
+    return 'Quitar $que';
+  }
+
+  @override
+  String ajusteDe(String que, String pct) {
+    return '$que, $pct';
+  }
+
+  @override
+  String get dineroInvertido => 'Dinero invertido';
+
+  @override
+  String get dineroInvertidoDetalle =>
+      'Lo que has pagado por la moto y en ella no sube su valor por sí solo.';
+
+  @override
+  String get compra => 'Compra';
+
+  @override
+  String get sinGastosAnotados => 'Todavía no hay gastos anotados.';
+
+  @override
+  String anunciosN(int n) {
+    return 'Anuncios ($n)';
+  }
+
+  @override
+  String get agregarAnuncio => 'Agregar anuncio';
+
+  @override
+  String get anuncio => 'Anuncio';
+
+  @override
+  String get precioPedido => 'Precio pedido';
+
+  @override
+  String get vistoEl => 'Visto el';
+
+  @override
+  String get anioDelModelo => 'Año del modelo';
+
+  @override
+  String get kilometrajeDelAnuncio => 'Kilometraje';
+
+  @override
+  String get dondeLoViste => 'Dónde lo viste';
+
+  @override
+  String get dondeLoVisteAyuda => 'Solo para ti: no sale en el informe.';
+
+  @override
+  String get escribePrecio => 'Escribe el precio';
+
+  @override
+  String get escribeDonde => 'Escribe dónde lo viste';
+
+  @override
+  String get fechaNoFutura => 'La fecha no puede ser futura';
+
+  @override
+  String get anioFueraDeRango => 'Escribe un año entre 1900 y 2100';
+
+  @override
+  String get noCuentaFuturo => 'No cuenta: la fecha es futura';
+
+  @override
+  String get noCuentaVencido => 'No cuenta: tiene más de 180 días';
+
+  @override
+  String get noCuentaOtroAnio =>
+      'No cuenta: más de 2 años de diferencia con tu moto';
+
+  @override
+  String get anuncioBorrado => 'Anuncio borrado';
+
+  @override
+  String get borrarAnuncio => 'Borrar anuncio';
+
+  @override
   String pasoDe(int n, int total) {
     return 'Paso $n de $total';
   }
