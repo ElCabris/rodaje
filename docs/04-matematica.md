@@ -51,7 +51,7 @@ Un llenado **sin odómetro** no puede cerrar la ventana, pero su volumen se acum
 
 Rara vez hay una lectura justo a medianoche del día 1. Se interpola linealmente entre las lecturas vecinas y se marca como estimado. Con 10.500 km el 24 de marzo y 10.705 km el 2 de abril, el 1 de abril empieza en 10.682,2 km.
 
-No se extrapola: si el periodo empieza antes de la primera lectura o termina después de la última, se recorta y se indica «periodo parcial».
+No se extrapola: si el periodo empieza antes de la primera lectura o termina después de la última, se recorta y se indica «periodo parcial». Los costos se recortan igual, para no dividir gastos de un mes entre km de una semana.
 
 `km/día` = distancia de los últimos 60 días / días cubiertos, con al menos 14 días y 2 lecturas.
 
@@ -125,7 +125,15 @@ El piso del 4 % evita que una base muy uniforme convierta una diferencia trivial
 | **Mantenimiento omitido** | Vencido | > 10 % del intervalo | > 25 %, si es de seguridad |
 | **Gasto mensual alto** (≥ 6 meses de base, sin extraordinarios) | z ≥ 2,5 y Δ ≥ 25 % | — | — |
 
-De seguridad: frenos, llantas, dirección, rodamientos y transmisión final. Ejemplo de correctivos: 2 en 10.000 km y luego 4 en 3.000 km dan p = 0,028, nivel informativo.
+De seguridad: frenos, llantas, dirección, rodamientos y transmisión final.
+
+**Detalles que fijan el resultado:**
+- Una racha de consumo se cierra con la primera ventana normal; sus ventanas vuelven a la base salvo que se hayan confirmado.
+- La alerta se identifica por la regla y la primera ventana de la racha: al agravarse sube de nivel, no se duplica.
+- Correctivos: se comparan los últimos 3.000 km con los 10.000 km anteriores. Con menos de 3.000 km previos no se evalúa.
+- Pieza reincidente: sin intervalo en el plan se usa la mediana de sus duraciones previas, con al menos dos.
+
+Ejemplo de correctivos: 2 en 10.000 km y luego 4 en 3.000 km dan p = 0,028, nivel informativo.
 
 ### Cuánto se equivoca la regla de consumo
 
@@ -161,7 +169,7 @@ El usuario puede **confirmar**, **descartar** (tráfico, montaña, clima, carga,
 | 0 a 2 | «Datos insuficientes»; no se da precio |
 | 3 o 4 | Mínimo–máximo, baja confianza |
 | 5 o más | Percentiles 25–75 |
-| 8 o más, con kilometraje | Se añade el ajuste por km (pendiente Theil-Sen) |
+| 8 o más, con kilometraje | Se añade el ajuste por km (pendiente Theil-Sen), solo si el precio baja con los km y la moto está dentro del rango de km observado |
 
 El usuario registra cada comparable con precio, fecha y fuente. Los ajustes por estado, accesorios o reparaciones pendientes son porcentajes que él declara, y aparecen como renglones separados. Los anuncios son precios **pedidos**, no pagados, y el informe lo advierte.
 
