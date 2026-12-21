@@ -87,7 +87,7 @@ Versiones consultadas en pub.dev el 2026-12-21.
 | Respaldo | archive + cryptography | ZIP con Argon2id y cifrado autenticado |
 | Avisos | flutter_local_notifications | Sin servicios de Google |
 
-**SQLCipher ya no es la opción vigente.** `sqlcipher_flutter_libs` está publicado como `0.7.0+eol` (fin de vida). La [documentación de drift](https://drift.simonbinder.eu/platforms/encryption/) recomienda SQLite3MultipleCiphers, que se activa con `hooks.user_defines.sqlite3.source: sqlite3mc`. Se incluye desde la primera versión aunque el cifrado quede apagado, para no cambiar de motor con datos reales dentro.
+**Por qué no SQLCipher.** El paquete `sqlcipher_flutter_libs` llegó a su fin de vida (`0.7.0+eol`). SQLCipher sigue disponible con `source: sqlcipher` en `package:sqlite3`, pero enlaza OpenSSL en Android y [puede traer un SQLite más antiguo](https://github.com/simolus3/sqlite3.dart/blob/main/sqlite3/doc/hook.md). La [documentación de drift](https://drift.simonbinder.eu/platforms/encryption/) recomienda SQLite3MultipleCiphers, que se activa con `hooks.user_defines.sqlite3.source: sqlite3mc`. Se incluye desde la primera versión aunque el cifrado quede apagado, para no cambiar de motor con datos reales dentro.
 
 **`printing` 6.0.0 exige Dart ≥ 3.13.** Con el Flutter instalado (Dart 3.12.2) hay que fijar la serie 5.x o actualizar Flutter.
 

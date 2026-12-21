@@ -25,7 +25,7 @@ python3 docs/verificacion/verificar_spec.py
 | Requisito | En el diseño | Motivo |
 |---|---|---|
 | TCO = compra + … + depreciación | (compra − valor actual) + gastos | Sumar ambas cuenta la moto dos veces |
-| Cifrado tipo SQLCipher | SQLite3MultipleCiphers | El paquete de SQLCipher para Flutter llegó a su fin de vida |
+| Cifrado tipo SQLCipher | SQLite3MultipleCiphers | Es lo que recomienda drift, no enlaza OpenSSL en Android y sigue versiones más recientes de SQLite |
 | Estados `pendiente`, `próximo`, `vencido` | Se añade `sin base` | Sin última fecha conocida, el vencimiento sería inventado |
 | Rangos de consumo por cilindraje | Solo historial propio o fuente citada | Los requisitos prohíben datos inventados |
 | Recordatorios por km | Aviso en la fecha prevista según km/día | El teléfono no conoce el odómetro |
