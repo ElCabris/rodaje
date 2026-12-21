@@ -19,7 +19,7 @@ dependencies:
   # La serie 6.x exige Dart 3.13. Se fija ya para que nadie la suba sin querer.
   printing: ^5.16.0
   # Desde 3.6 exige meta 1.19, y Flutter 3.44 fija meta 1.18.
-  sqlite3: ^3.5.2
+  sqlite3: '>=3.5.2 <3.6.0'
   uuid: ^4.7.0
 
 dev_dependencies:
