@@ -140,11 +140,6 @@ void main() {
       final b = gasto(3, 1, 1, detalle: const GastoGeneral('fuel'));
       expect((await revisar(b)).faltan, {FaltaEnGasto.categoria});
       await expectLater(guardar(b), throwsArgumentError);
-      final categorias = await gastos.observarCategorias().first;
-      expect(
-        categorias.map((c) => c.codigo),
-        isNot(anyElement(isIn(categoriasReservadas))),
-      );
     });
 
     test('dos gastos distintos en la misma parada no son duplicado', () async {

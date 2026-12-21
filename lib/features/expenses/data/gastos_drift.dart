@@ -21,16 +21,14 @@ final class GastosDrift implements RepositorioGastos {
 
   @override
   Stream<List<CategoriaGasto>> observarCategorias() =>
-      (_base.select(_base.expenseCategories)
-            ..where((c) => c.code.isNotIn(categoriasReservadas))
-            ..orderBy([(c) => OrderingTerm.asc(c.name)]))
-          .watch()
-          .map(
-            (filas) => [
-              for (final c in filas)
-                CategoriaGasto(c.code, c.name, _grupos[c.costGroup]!),
-            ],
-          );
+      (_base.select(
+        _base.expenseCategories,
+      )..orderBy([(c) => OrderingTerm.asc(c.name)])).watch().map(
+        (filas) => [
+          for (final c in filas)
+            CategoriaGasto(c.code, c.name, _grupos[c.costGroup]!),
+        ],
+      );
 
   @override
   Stream<List<LineaCosto>> observarLineas(String motoId) => _base

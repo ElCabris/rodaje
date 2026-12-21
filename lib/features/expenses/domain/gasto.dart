@@ -120,7 +120,7 @@ final class RevisionGasto {
 }
 
 abstract interface class RepositorioGastos {
-  /// Categorías que se pueden elegir en un gasto general.
+  /// Todas, también las [categoriasReservadas].
   Stream<List<CategoriaGasto>> observarCategorias();
 
   /// Todo el dinero de la moto, incluidas las tanqueadas.

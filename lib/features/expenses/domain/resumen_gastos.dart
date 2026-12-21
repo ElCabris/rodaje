@@ -32,10 +32,7 @@ ResumenGastos resumirGastos({
   required List<Registro> linea,
   required Periodo periodo,
 }) {
-  final puntos = [
-    for (final r in linea)
-      if (r.totalM != null) PuntoOdometro(r.fecha, r.totalM!),
-  ];
+  final puntos = linea.puntos;
   return ResumenGastos(
     periodo: periodo,
     caja: resumirCostos(lineas, periodo, puntos: puntos),

@@ -326,7 +326,8 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
               for (final c
                   in ref.watch(categoriasProvider).value ??
                       const <CategoriaGasto>[])
-                DropdownMenuItem(value: c.codigo, child: Text(c.nombre)),
+                if (!categoriasReservadas.contains(c.codigo))
+                  DropdownMenuItem(value: c.codigo, child: Text(c.nombre)),
             ],
             onChanged: (v) => setState(() => _categoria = v),
           ),

@@ -65,6 +65,14 @@ final class Registro {
   final List<Codigo> porRevisar;
 }
 
+extension Lecturas on Iterable<Registro> {
+  /// La distancia real en cada fecha con odómetro.
+  List<PuntoOdometro> get puntos => [
+    for (final r in this)
+      if (r.totalM case final total?) PuntoOdometro(r.fecha, total),
+  ];
+}
+
 /// Deshace un cambio recién hecho.
 typedef Deshacer = Future<void> Function();
 
