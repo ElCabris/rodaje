@@ -2,7 +2,7 @@
 
 Aplicación móvil open source y offline-first para llevar el historial técnico, operativo y financiero de una o varias motocicletas.
 
-**Estado:** diseño previo. Todavía no hay código de producto.
+**Estado:** fase 0. Están el motor de cálculo y la base de datos; todavía no hay pantallas de uso.
 
 ## Documentos
 
@@ -13,12 +13,31 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 5. [Navegación y wireframes](docs/05-navegacion-wireframes.md)
 6. [Validaciones y casos borde](docs/06-validaciones.md)
 7. [Puntos de extensión](docs/07-extensiones.md)
+8. [Resultados de la fase 0](docs/08-fase-0.md)
 
 El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 
 ```
 python3 docs/verificacion/verificar_spec.py
 ```
+
+## Desarrollo
+
+Requiere Flutter 3.44 (Dart 3.12). Android es la primera plataforma.
+
+```
+flutter pub get
+flutter analyze && flutter test
+cd packages/motor && dart pub get && dart analyze && dart test
+```
+
+Después de cambiar un archivo `.drift` hay que regenerar el código, que se incluye en el commit:
+
+```
+dart run build_runner build
+```
+
+Las reglas para contribuir están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Diferencias con los requisitos originales
 

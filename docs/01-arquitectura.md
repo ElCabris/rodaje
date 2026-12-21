@@ -78,18 +78,18 @@ Versiones consultadas en pub.dev el 2026-12-21.
 | Pieza | Elección | Por qué |
 |---|---|---|
 | App | Flutter 3.44 / Dart 3.12 | Ya instalado; una base de código para Android e iOS |
-| Base de datos | drift 2.36 sobre sqlite3 3.x | SQL tipado, migraciones con pruebas, consultas observables |
+| Base de datos | drift 2.36 sobre sqlite3 3.5 | SQL tipado, migraciones con pruebas, consultas observables |
 | Cifrado de BD | **SQLite3MultipleCiphers** | Ver nota |
 | Estado e inyección | Riverpod 3 | Cubre ambos con una sola dependencia |
 | Navegación | go_router | Enlaces profundos desde las notificaciones |
 | Gráficos | fl_chart 1.3 | Suficiente para líneas y barras; licencia MIT |
-| PDF | pdf 3.14 + printing | Vectorial y sin red |
+| PDF | pdf 3.14 + printing 5.16 | Vectorial y sin red |
 | Respaldo | archive + cryptography | ZIP con Argon2id y cifrado autenticado |
 | Avisos | flutter_local_notifications | Sin servicios de Google |
 
 **Por qué no SQLCipher.** El paquete `sqlcipher_flutter_libs` llegó a su fin de vida (`0.7.0+eol`). SQLCipher sigue disponible con `source: sqlcipher` en `package:sqlite3`, pero enlaza OpenSSL en Android y [puede traer un SQLite más antiguo](https://github.com/simolus3/sqlite3.dart/blob/main/sqlite3/doc/hook.md). La [documentación de drift](https://drift.simonbinder.eu/platforms/encryption/) recomienda SQLite3MultipleCiphers, que se activa con `hooks.user_defines.sqlite3.source: sqlite3mc`. Se incluye desde la primera versión aunque el cifrado quede apagado, para no cambiar de motor con datos reales dentro.
 
-**`printing` 6.0.0 exige Dart ≥ 3.13.** Con el Flutter instalado (Dart 3.12.2) hay que fijar la serie 5.x o actualizar Flutter.
+**Dos versiones quedan fijadas** por el Flutter instalado: `printing` 5.x y `sqlite3` 3.5.x. El detalle está en los [resultados de la fase 0](08-fase-0.md).
 
 ## Privacidad y cifrado
 
@@ -103,9 +103,11 @@ Versiones consultadas en pub.dev el 2026-12-21.
 
 La contraseña del respaldo no se puede recuperar. La app lo advierte al crearla y verifica cada respaldo abriéndolo después de escribirlo.
 
-## Riesgos técnicos que se prueban en la fase 0
+## Riesgos técnicos
 
-- **F-Droid compila desde el código fuente.** `sqlite3` obtiene su binario mediante *build hooks*; hay que comprobar que se puede compilar localmente.
-- **Argon2id en Dart puro puede ser lento** en gama baja. Se mide antes de fijar parámetros (mínimo: 19 MiB, 2 iteraciones).
-- **iOS conserva como máximo 64 notificaciones locales pendientes.** Se programan solo las más próximas y se renuevan al abrir la app.
-- **Compilar para iOS exige macOS.** Android es la primera plataforma; iOS se compila en CI.
+| Riesgo | Estado |
+|---|---|
+| F-Droid compila desde el código fuente, y `sqlite3` descarga un binario | [Compila localmente](08-fase-0.md#compilación-de-sqlite3mc-desde-las-fuentes); falta probar en su servidor |
+| Argon2id en Dart puro puede ser lento en gama baja | [Parámetros calibrados por teléfono](08-fase-0.md#argon2id-en-dart-puro); falta medir en uno real |
+| iOS conserva como máximo 64 notificaciones locales pendientes | Se programan las más próximas y se renuevan al abrir la app |
+| Compilar para iOS exige macOS | Android primero; iOS se compilará en CI |
