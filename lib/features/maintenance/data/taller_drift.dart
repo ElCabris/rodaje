@@ -22,16 +22,18 @@ final class TallerDrift implements RepositorioTaller {
   final BaseRodaje _base;
   final Escritor _escritor;
 
+  SimpleSelectStatement<Procedures, Procedure> get _procedimientos =>
+      _base.select(_base.procedures)
+        ..where((p) => p.deletedAt.isNull())
+        ..orderBy([
+          (p) => OrderingTerm.asc(p.name.collate(Collate.noCase)),
+          (p) => OrderingTerm.asc(p.id),
+        ]);
+
   @override
-  Stream<List<Procedimiento>> observarProcedimientos() =>
-      (_base.select(_base.procedures)
-            ..where((p) => p.deletedAt.isNull())
-            ..orderBy([
-              (p) => OrderingTerm.asc(p.name.collate(Collate.noCase)),
-              (p) => OrderingTerm.asc(p.id),
-            ]))
-          .watch()
-          .map((filas) => [for (final p in filas) procedimientoDe(p)]);
+  Stream<List<Procedimiento>> observarProcedimientos() => _procedimientos
+      .watch()
+      .map((filas) => [for (final p in filas) procedimientoDe(p)]);
 
   @override
   Future<Procedimiento> crearProcedimiento(String nombre, Accion accion) =>
@@ -39,7 +41,8 @@ final class TallerDrift implements RepositorioTaller {
         final limpio = nombre.trim();
         if (limpio.isEmpty) throw ArgumentError('Procedimiento sin nombre');
         final clave = Repuesto(limpio).clave;
-        for (final p in await observarProcedimientos().first) {
+        for (final fila in await _procedimientos.get()) {
+          final p = procedimientoDe(fila);
           if (p.accion == accion && Repuesto(p.nombre).clave == clave) return p;
         }
         final id = nuevoId();

@@ -11,6 +11,7 @@ import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/maintenance/presentation/intervencion_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
@@ -33,6 +34,7 @@ abstract final class Rutas {
   static const gasto = '/gasto';
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
+  static const taller = '/taller';
   static const respaldo = '/respaldo';
   static const avisos = '/avisos';
 
@@ -44,7 +46,8 @@ abstract final class Rutas {
       TipoRegistro.lavada => lavada,
       TipoRegistro.aditivo => aditivo,
       TipoRegistro.lectura => lectura,
-      TipoRegistro.mantenimiento || TipoRegistro.falla => null,
+      TipoRegistro.mantenimiento => taller,
+      TipoRegistro.falla => null,
     };
     return ruta == null ? null : '$ruta?id=${r.id}';
   }
@@ -140,6 +143,13 @@ final rutasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.tanqueada,
         builder: (_, estado) => TanqueadaPantalla(id: _id(estado)),
+      ),
+      GoRoute(
+        path: Rutas.taller,
+        builder: (_, estado) => IntervencionPantalla(
+          id: _id(estado),
+          trabajoId: estado.uri.queryParameters['trabajo'],
+        ),
       ),
       GoRoute(
         path: Rutas.respaldo,

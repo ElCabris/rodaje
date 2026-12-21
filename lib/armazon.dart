@@ -83,48 +83,55 @@ class Armazon extends ConsumerWidget {
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final (icono, titulo, detalle, ruta) in [
-              (
-                Icons.local_gas_station_outlined,
-                t.tipoTanqueada,
-                t.tanqueadaDetalle,
-                Rutas.tanqueada,
-              ),
-              (
-                Icons.receipt_long_outlined,
-                t.tipoGasto,
-                t.gastoDetalle,
-                Rutas.gasto,
-              ),
-              (
-                Icons.water_drop_outlined,
-                t.tipoLavada,
-                t.lavadaDetalle,
-                Rutas.lavada,
-              ),
-              (
-                Icons.science_outlined,
-                t.tipoAditivo,
-                t.aditivoDetalle,
-                Rutas.aditivo,
-              ),
-              (
-                Icons.speed,
-                t.soloOdometro,
-                t.soloOdometroDetalle,
-                Rutas.lectura,
-              ),
-            ])
-              ListTile(
-                leading: Icon(icono),
-                title: Text(titulo),
-                subtitle: Text(detalle),
-                onTap: () => Navigator.pop(context, ruta),
-              ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              for (final (icono, titulo, detalle, ruta) in [
+                (
+                  Icons.local_gas_station_outlined,
+                  t.tipoTanqueada,
+                  t.tanqueadaDetalle,
+                  Rutas.tanqueada,
+                ),
+                (
+                  Icons.build_outlined,
+                  t.tipoMantenimiento,
+                  t.mantenimientoDetalle,
+                  Rutas.taller,
+                ),
+                (
+                  Icons.receipt_long_outlined,
+                  t.tipoGasto,
+                  t.gastoDetalle,
+                  Rutas.gasto,
+                ),
+                (
+                  Icons.water_drop_outlined,
+                  t.tipoLavada,
+                  t.lavadaDetalle,
+                  Rutas.lavada,
+                ),
+                (
+                  Icons.science_outlined,
+                  t.tipoAditivo,
+                  t.aditivoDetalle,
+                  Rutas.aditivo,
+                ),
+                (
+                  Icons.speed,
+                  t.soloOdometro,
+                  t.soloOdometroDetalle,
+                  Rutas.lectura,
+                ),
+              ])
+                ListTile(
+                  leading: Icon(icono),
+                  title: Text(titulo),
+                  subtitle: Text(detalle),
+                  onTap: () => Navigator.pop(context, ruta),
+                ),
+            ],
+          ),
         ),
       ),
     );

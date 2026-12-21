@@ -761,6 +761,197 @@ class TextosEs extends Textos {
   String get periodoAlReves => 'Debe terminar después de empezar';
 
   @override
+  String get mantenimientoDetalle =>
+      'Servicio, reparación o revisión, con repuestos y facturas';
+
+  @override
+  String get tipoIntervencion => 'Tipo';
+
+  @override
+  String get tipoPreventivo => 'Preventivo: para que no falle';
+
+  @override
+  String get tipoCorrectivo => 'Correctivo: para arreglar algo';
+
+  @override
+  String get tipoRevisionGeneral => 'Revisión general';
+
+  @override
+  String get accionRevisar => 'Revisar';
+
+  @override
+  String get accionLimpiar => 'Limpiar';
+
+  @override
+  String get accionAjustar => 'Ajustar';
+
+  @override
+  String get accionLubricar => 'Lubricar';
+
+  @override
+  String get accionCambiar => 'Cambiar';
+
+  @override
+  String get odometroParaPlanes =>
+      'Sin él no se puede calcular cuándo toca la próxima por kilómetros.';
+
+  @override
+  String get queSeHizo => 'Qué se hizo';
+
+  @override
+  String get agregarTrabajo => 'Agregar trabajo';
+
+  @override
+  String get buscarTrabajo => 'Buscar';
+
+  @override
+  String crearTrabajo(String nombre) {
+    return 'Crear «$nombre»';
+  }
+
+  @override
+  String queSeLeHace(String nombre) {
+    return '$nombre: ¿qué se le hace?';
+  }
+
+  @override
+  String get faltaQueSeHizo =>
+      'Agrega un trabajo, un repuesto o una descripción';
+
+  @override
+  String get anotarHallazgo => 'Toca para anotar qué se encontró';
+
+  @override
+  String get queSeEncontro => 'Qué se encontró';
+
+  @override
+  String get queSeEncontroAyuda => 'Por ejemplo: pastillas al 30 %';
+
+  @override
+  String get listo => 'Listo';
+
+  @override
+  String quitar(String que) {
+    return 'Quitar $que';
+  }
+
+  @override
+  String get repuesto => 'Repuesto';
+
+  @override
+  String get repuestos => 'Repuestos';
+
+  @override
+  String get agregarRepuesto => 'Agregar repuesto';
+
+  @override
+  String get nombreRepuesto => 'Nombre del repuesto';
+
+  @override
+  String get costoOpcional => 'Costo (opcional)';
+
+  @override
+  String get costoRepuestoAyuda => 'El total de este repuesto, no por unidad.';
+
+  @override
+  String get cuentaComo => 'Cuenta como';
+
+  @override
+  String get claseRepuesto => 'Repuesto';
+
+  @override
+  String get claseLubricante => 'Aceite o lubricante';
+
+  @override
+  String get claseLlanta => 'Llanta';
+
+  @override
+  String get unidad => 'Unidad';
+
+  @override
+  String get unidadUnidades => 'unidades';
+
+  @override
+  String get marcaOpcional => 'Marca del repuesto (opcional)';
+
+  @override
+  String get referenciaOpcional => 'Referencia (opcional)';
+
+  @override
+  String get ladoOpcional => 'Lado (opcional)';
+
+  @override
+  String get ladoNoAplica => 'No aplica';
+
+  @override
+  String get ladoDelantero => 'Delantero';
+
+  @override
+  String get ladoTrasero => 'Trasero';
+
+  @override
+  String get ladoIzquierdo => 'Izquierdo';
+
+  @override
+  String get ladoDerecho => 'Derecho';
+
+  @override
+  String get manoDeObra => 'Mano de obra';
+
+  @override
+  String get manoDeObraAyuda =>
+      'Si no tienes el desglose, escribe aquí el total.';
+
+  @override
+  String totalTaller(String total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String get fotos => 'Fotos';
+
+  @override
+  String get fotosDetalle =>
+      'De la factura o del trabajo. Se guardan sin la ubicación ni los datos del teléfono.';
+
+  @override
+  String get tomarFoto => 'Tomar foto';
+
+  @override
+  String get elegirFotos => 'Elegir fotos';
+
+  @override
+  String get quitarFoto => 'Quitar foto';
+
+  @override
+  String fotoN(int n) {
+    return 'Foto $n';
+  }
+
+  @override
+  String get fotoPerdida => 'Esta foto no está en el teléfono';
+
+  @override
+  String get fotoNoAdmitida =>
+      'Ese formato no se puede limpiar de datos personales. Usa una foto JPEG o PNG.';
+
+  @override
+  String get fotoFallida => 'No se pudo agregar la foto.';
+
+  @override
+  String get masTaller => 'Taller y notas';
+
+  @override
+  String get taller => 'Taller';
+
+  @override
+  String get mecanico => 'Mecánico';
+
+  @override
+  String get mecanicoAyuda =>
+      'Dato personal: no sale en los informes salvo que lo pidas.';
+
+  @override
   String get avisos => 'Avisos';
 
   @override

@@ -11,6 +11,7 @@ import 'package:rodaje/composicion.dart';
 import 'package:rodaje/data/db/base.dart';
 
 import 'avisador_de_prueba.dart';
+import 'fotos_de_prueba.dart';
 
 /// Maneja la app como lo haría una persona: por lo que se lee en pantalla.
 class Manejo {
@@ -89,6 +90,7 @@ final class AppDePrueba extends Manejo {
           }),
           hoyProvider.overrideWithValue(() => app.hoy),
           avisadorProvider.overrideWithValue(app.avisador),
+          fotosProvider.overrideWithValue(app.fotos),
           ...cambios,
         ],
         child: const RodajeApp(),
@@ -102,6 +104,7 @@ final class AppDePrueba extends Manejo {
 
   final BaseRodaje base;
   final avisador = AvisadorDePrueba();
+  final fotos = FotosDePrueba();
 
   /// El «hoy» de la app. Se puede adelantar durante la prueba.
   Fecha hoy = Fecha(2026, 4, 20);

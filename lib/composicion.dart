@@ -5,6 +5,9 @@ import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'core/fotos.dart';
+import 'data/adjuntos/almacen.dart';
+import 'data/adjuntos/fotos_del_telefono.dart';
 import 'data/adjuntos/sin_uso.dart';
 import 'data/db/ajustes.dart';
 import 'data/db/apertura.dart';
@@ -19,6 +22,8 @@ import 'features/fuel/domain/consumo_de_moto.dart';
 import 'features/fuel/domain/tanqueada.dart';
 import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
+import 'features/maintenance/data/taller_drift.dart';
+import 'features/maintenance/domain/intervencion.dart';
 import 'features/settings/data/avisos_drift.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
 import 'features/settings/domain/recordatorio.dart';
@@ -51,6 +56,7 @@ final class Entorno {
       bitacora = BitacoraDrift(base, escritor),
       combustible = CombustibleDrift(base, escritor),
       gastos = GastosDrift(base, escritor),
+      taller = TallerDrift(base, escritor),
       avisos = AvisosDrift(base);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
@@ -71,6 +77,7 @@ final class Entorno {
   final RepositorioBitacora bitacora;
   final RepositorioCombustible combustible;
   final RepositorioGastos gastos;
+  final RepositorioTaller taller;
   final RepositorioAvisos avisos;
 }
 
@@ -137,6 +144,39 @@ final resumenDelMesProvider = Provider<ResumenGastos?>((ref) {
     periodo: Periodo.mes(hoy.anio, hoy.mes),
   );
 });
+
+final procedimientosProvider = StreamProvider<List<Procedimiento>>((
+  ref,
+) async* {
+  final entorno = await ref.watch(entornoProvider.future);
+  yield* entorno.taller.observarProcedimientos();
+});
+
+final procedimientosPorIdProvider = Provider<Map<String, Procedimiento>>(
+  (ref) => {
+    for (final p
+        in ref.watch(procedimientosProvider).value ?? const <Procedimiento>[])
+      p.id: p,
+  },
+);
+
+final talleresProvider = StreamProvider<List<String>>((ref) async* {
+  yield* (await ref.watch(entornoProvider.future)).taller.observarTalleres();
+});
+
+/// El detalle de una intervención. Se vuelve a leer cada vez que se abre.
+final intervencionProvider = FutureProvider.autoDispose
+    .family<BorradorIntervencion, String>(
+      (ref, id) async =>
+          (await ref.watch(entornoProvider.future)).taller.leer(id),
+    );
+
+final fotosProvider = Provider<Fotos>(
+  (ref) => FotosDelTelefono(
+    () async =>
+        AlmacenDeAdjuntos.junto(await ref.read(archivoBaseProvider.future)),
+  ),
+);
 
 final respaldosProvider = Provider<Respaldos>(
   (ref) => RespaldosEnArchivo(

@@ -7,7 +7,9 @@ import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../core/widgets/avisos.dart';
 import '../../../core/widgets/hallazgos.dart';
+import '../../../core/widgets/miniatura.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
 import '../domain/registro.dart';
 
@@ -257,6 +259,7 @@ class _Detalle extends ConsumerWidget {
                 ),
               if (carga.estacion != null) _Dato(t.estacion, carga.estacion!),
             ],
+            if (r.tipo == TipoRegistro.mantenimiento) _DetalleTaller(r.id),
             if (r.totalM != null) _Dato(t.distanciaReal, Formato.km(r.totalM!)),
             if (r.lecturaM != null && r.lecturaM != r.totalM)
               _Dato(t.loQueMarcaba, Formato.km(r.lecturaM!)),
@@ -310,6 +313,65 @@ class _Detalle extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DetalleTaller extends ConsumerWidget {
+  const _DetalleTaller(this.id);
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Textos.of(context);
+    final b = ref.watch(intervencionProvider(id)).value;
+    if (b == null) return const LinearProgressIndicator();
+    final procedimientos = ref.watch(procedimientosPorIdProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Dato(t.tipoIntervencion, textoTipo(t, b.tipo)),
+        if (b.trabajos.isNotEmpty)
+          _Dato(
+            t.queSeHizo,
+            [
+              for (final x in b.trabajos)
+                if (procedimientos[x.procedimientoId] case final p?)
+                  [textoProcedimiento(t, p), ?x.hallazgo].join(': '),
+            ].join('\n'),
+          ),
+        if (b.descripcion != null) _Dato(t.descripcion, b.descripcion!),
+        if (b.repuestos.isNotEmpty)
+          _Dato(
+            t.repuestos,
+            [
+              for (final x in b.repuestos)
+                [
+                  x.nombre,
+                  if (x.importe != null) Formato.dinero(x.importe!),
+                ].join(' · '),
+            ].join('\n'),
+          ),
+        if (b.manoDeObra != null)
+          _Dato(t.manoDeObra, Formato.dinero(b.manoDeObra!)),
+        if (b.taller != null) _Dato(t.taller, b.taller!),
+        if (b.mecanico != null) _Dato(t.mecanico, b.mecanico!),
+        if (b.fotos.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, f) in b.fotos.indexed)
+                  Miniatura(
+                    ruta: ref.read(fotosProvider).ruta(f.sha256),
+                    etiqueta: t.fotoN(i + 1),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

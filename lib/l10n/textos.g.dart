@@ -1365,6 +1365,354 @@ abstract class Textos {
   /// **'Debe terminar después de empezar'**
   String get periodoAlReves;
 
+  /// No description provided for @mantenimientoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio, reparación o revisión, con repuestos y facturas'**
+  String get mantenimientoDetalle;
+
+  /// No description provided for @tipoIntervencion.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get tipoIntervencion;
+
+  /// No description provided for @tipoPreventivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Preventivo: para que no falle'**
+  String get tipoPreventivo;
+
+  /// No description provided for @tipoCorrectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correctivo: para arreglar algo'**
+  String get tipoCorrectivo;
+
+  /// No description provided for @tipoRevisionGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisión general'**
+  String get tipoRevisionGeneral;
+
+  /// No description provided for @accionRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get accionRevisar;
+
+  /// No description provided for @accionLimpiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get accionLimpiar;
+
+  /// No description provided for @accionAjustar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar'**
+  String get accionAjustar;
+
+  /// No description provided for @accionLubricar.
+  ///
+  /// In es, this message translates to:
+  /// **'Lubricar'**
+  String get accionLubricar;
+
+  /// No description provided for @accionCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get accionCambiar;
+
+  /// No description provided for @odometroParaPlanes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin él no se puede calcular cuándo toca la próxima por kilómetros.'**
+  String get odometroParaPlanes;
+
+  /// No description provided for @queSeHizo.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se hizo'**
+  String get queSeHizo;
+
+  /// No description provided for @agregarTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar trabajo'**
+  String get agregarTrabajo;
+
+  /// No description provided for @buscarTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get buscarTrabajo;
+
+  /// No description provided for @crearTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear «{nombre}»'**
+  String crearTrabajo(String nombre);
+
+  /// No description provided for @queSeLeHace.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre}: ¿qué se le hace?'**
+  String queSeLeHace(String nombre);
+
+  /// No description provided for @faltaQueSeHizo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega un trabajo, un repuesto o una descripción'**
+  String get faltaQueSeHizo;
+
+  /// No description provided for @anotarHallazgo.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para anotar qué se encontró'**
+  String get anotarHallazgo;
+
+  /// No description provided for @queSeEncontro.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se encontró'**
+  String get queSeEncontro;
+
+  /// No description provided for @queSeEncontroAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: pastillas al 30 %'**
+  String get queSeEncontroAyuda;
+
+  /// No description provided for @listo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get listo;
+
+  /// No description provided for @quitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {que}'**
+  String quitar(String que);
+
+  /// No description provided for @repuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Repuesto'**
+  String get repuesto;
+
+  /// No description provided for @repuestos.
+  ///
+  /// In es, this message translates to:
+  /// **'Repuestos'**
+  String get repuestos;
+
+  /// No description provided for @agregarRepuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar repuesto'**
+  String get agregarRepuesto;
+
+  /// No description provided for @nombreRepuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del repuesto'**
+  String get nombreRepuesto;
+
+  /// No description provided for @costoOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo (opcional)'**
+  String get costoOpcional;
+
+  /// No description provided for @costoRepuestoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El total de este repuesto, no por unidad.'**
+  String get costoRepuestoAyuda;
+
+  /// No description provided for @cuentaComo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta como'**
+  String get cuentaComo;
+
+  /// No description provided for @claseRepuesto.
+  ///
+  /// In es, this message translates to:
+  /// **'Repuesto'**
+  String get claseRepuesto;
+
+  /// No description provided for @claseLubricante.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceite o lubricante'**
+  String get claseLubricante;
+
+  /// No description provided for @claseLlanta.
+  ///
+  /// In es, this message translates to:
+  /// **'Llanta'**
+  String get claseLlanta;
+
+  /// No description provided for @unidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad'**
+  String get unidad;
+
+  /// No description provided for @unidadUnidades.
+  ///
+  /// In es, this message translates to:
+  /// **'unidades'**
+  String get unidadUnidades;
+
+  /// No description provided for @marcaOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca del repuesto (opcional)'**
+  String get marcaOpcional;
+
+  /// No description provided for @referenciaOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia (opcional)'**
+  String get referenciaOpcional;
+
+  /// No description provided for @ladoOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'Lado (opcional)'**
+  String get ladoOpcional;
+
+  /// No description provided for @ladoNoAplica.
+  ///
+  /// In es, this message translates to:
+  /// **'No aplica'**
+  String get ladoNoAplica;
+
+  /// No description provided for @ladoDelantero.
+  ///
+  /// In es, this message translates to:
+  /// **'Delantero'**
+  String get ladoDelantero;
+
+  /// No description provided for @ladoTrasero.
+  ///
+  /// In es, this message translates to:
+  /// **'Trasero'**
+  String get ladoTrasero;
+
+  /// No description provided for @ladoIzquierdo.
+  ///
+  /// In es, this message translates to:
+  /// **'Izquierdo'**
+  String get ladoIzquierdo;
+
+  /// No description provided for @ladoDerecho.
+  ///
+  /// In es, this message translates to:
+  /// **'Derecho'**
+  String get ladoDerecho;
+
+  /// No description provided for @manoDeObra.
+  ///
+  /// In es, this message translates to:
+  /// **'Mano de obra'**
+  String get manoDeObra;
+
+  /// No description provided for @manoDeObraAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no tienes el desglose, escribe aquí el total.'**
+  String get manoDeObraAyuda;
+
+  /// No description provided for @totalTaller.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {total}'**
+  String totalTaller(String total);
+
+  /// No description provided for @fotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos'**
+  String get fotos;
+
+  /// No description provided for @fotosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'De la factura o del trabajo. Se guardan sin la ubicación ni los datos del teléfono.'**
+  String get fotosDetalle;
+
+  /// No description provided for @tomarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get tomarFoto;
+
+  /// No description provided for @elegirFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fotos'**
+  String get elegirFotos;
+
+  /// No description provided for @quitarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get quitarFoto;
+
+  /// No description provided for @fotoN.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {n}'**
+  String fotoN(int n);
+
+  /// No description provided for @fotoPerdida.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta foto no está en el teléfono'**
+  String get fotoPerdida;
+
+  /// No description provided for @fotoNoAdmitida.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese formato no se puede limpiar de datos personales. Usa una foto JPEG o PNG.'**
+  String get fotoNoAdmitida;
+
+  /// No description provided for @fotoFallida.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo agregar la foto.'**
+  String get fotoFallida;
+
+  /// No description provided for @masTaller.
+  ///
+  /// In es, this message translates to:
+  /// **'Taller y notas'**
+  String get masTaller;
+
+  /// No description provided for @taller.
+  ///
+  /// In es, this message translates to:
+  /// **'Taller'**
+  String get taller;
+
+  /// No description provided for @mecanico.
+  ///
+  /// In es, this message translates to:
+  /// **'Mecánico'**
+  String get mecanico;
+
+  /// No description provided for @mecanicoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Dato personal: no sale en los informes salvo que lo pidas.'**
+  String get mecanicoAyuda;
+
   /// No description provided for @avisos.
   ///
   /// In es, this message translates to:
