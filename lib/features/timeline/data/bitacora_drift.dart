@@ -18,10 +18,19 @@ final class BitacoraDrift implements RepositorioBitacora {
         't.odometer_m, t.total_m, t.title, t.note, t.review_json, '
         '(SELECT sum(c.amount_minor) FROM cost_lines c '
         ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe, '
-        'coalesce(w.wash_type, a.product, CASE WHEN t.kind = \'expense\' THEN '
+        "coalesce(w.wash_type, a.product, CASE t.kind WHEN 'expense' THEN "
         '(SELECT k.name FROM cost_lines c JOIN expense_categories k '
         ' ON k.code = c.category_code WHERE c.entry_id = t.id '
-        ' AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) END) AS detalle '
+        ' AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) '
+        // Lo que se hizo o, si no se anotó, lo que se cambió.
+        "WHEN 'maintenance' THEN coalesce("
+        "(SELECT group_concat(nombre, ', ') FROM (SELECT DISTINCT p.name AS "
+        ' nombre FROM maintenance_tasks m JOIN procedures p '
+        ' ON p.id = m.procedure_id WHERE m.entry_id = t.id '
+        ' AND m.deleted_at IS NULL ORDER BY m.id)), '
+        "(SELECT group_concat(nombre, ', ') FROM (SELECT u.name AS nombre "
+        ' FROM part_usages u WHERE u.entry_id = t.id '
+        ' AND u.deleted_at IS NULL ORDER BY u.id))) END) AS detalle '
         'FROM v_timeline t LEFT JOIN wash_details w ON w.entry_id = t.id '
         'LEFT JOIN additive_details a ON a.entry_id = t.id '
         'WHERE t.vehicle_id = ? '
@@ -34,6 +43,9 @@ final class BitacoraDrift implements RepositorioBitacora {
           _base.expenseCategories,
           _base.washDetails,
           _base.additiveDetails,
+          _base.maintenanceTasks,
+          _base.procedures,
+          _base.partUsages,
         },
       )
       .watch()

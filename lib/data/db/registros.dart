@@ -1,15 +1,25 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:motor/motor.dart';
+import 'package:uuid/data.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../features/timeline/domain/registro.dart';
 import 'base.dart';
 import 'escritura.dart';
 
+var _ultimoMs = 0;
+
 /// UUIDv7: único entre dispositivos y ordenado por momento de creación.
-String nuevoId() => const Uuid().v7();
+///
+/// Dentro de un mismo milisegundo el orden sería al azar y, por ejemplo, los
+/// repuestos de una factura saldrían revueltos: cada uno toma el siguiente.
+String nuevoId() {
+  _ultimoMs = max(DateTime.now().millisecondsSinceEpoch, _ultimoMs + 1);
+  return const Uuid().v7(config: V7Options(_ultimoMs, null));
+}
 
 /// Queda en `change_log` cuando el usuario corrige un registro.
 const motivoCorreccion = 'corrección';
@@ -54,8 +64,8 @@ Future<String> insertarRegistro(
       daySeq: Value(ubicacion.orden),
       segmentId: Value(ubicacion.tableroId),
       odometerM: Value(ubicacion.lecturaM),
-      title: Value(_oNulo(titulo)),
-      note: Value(_oNulo(nota)),
+      title: Value(oNulo(titulo)),
+      note: Value(oNulo(nota)),
       placeId: Value(lugarId),
       reviewJson: Value(codigosAJson(hallazgos)),
     ),
@@ -77,7 +87,7 @@ Future<void> actualizarRegistro(
   Value<String?> lugarId = const Value.absent(),
 }) async {
   Value<String?> limpio(Value<String?> v) =>
-      v.present ? Value(_oNulo(v.value)) : v;
+      v.present ? Value(oNulo(v.value)) : v;
   await _hacerSitio(e, base, ubicacion);
   await e.actualizar(
     base.entries,
@@ -106,6 +116,29 @@ Future<String> lineaDeCosto(BaseRodaje base, String registroId) async =>
             .getSingle())
         .id;
 
+/// El lugar con ese nombre, sin distinguir mayúsculas. Si no existe, lo crea.
+Future<String?> lugarLlamado(
+  Escritura e,
+  BaseRodaje base,
+  String tipo,
+  String? nombre,
+) async {
+  final limpio = oNulo(nombre);
+  if (limpio == null) return null;
+  final lugares = await (base.select(
+    base.places,
+  )..where((p) => p.kind.equals(tipo) & p.deletedAt.isNull())).get();
+  for (final p in lugares) {
+    if (p.name.toLowerCase() == limpio.toLowerCase()) return p.id;
+  }
+  final id = nuevoId();
+  await e.insertar(
+    base.places,
+    PlacesCompanion(id: Value(id), kind: Value(tipo), name: Value(limpio)),
+  );
+  return id;
+}
+
 Future<void> _hacerSitio(
   Escritura e,
   BaseRodaje base,
@@ -120,4 +153,4 @@ Future<void> _hacerSitio(
   }
 }
 
-String? _oNulo(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+String? oNulo(String? s) => s == null || s.trim().isEmpty ? null : s.trim();

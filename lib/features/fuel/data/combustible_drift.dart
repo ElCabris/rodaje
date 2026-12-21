@@ -82,7 +82,7 @@ final class CombustibleDrift implements RepositorioCombustible {
         ubicacion: revision.ubicacion,
         hallazgos: revision.hallazgos,
         nota: b.nota,
-        lugarId: await _estacion(e, b.estacion),
+        lugarId: await lugarLlamado(e, _base, 'fuel_station', b.estacion),
       );
       await e.insertar(
         _base.fuelFills,
@@ -135,7 +135,9 @@ final class CombustibleDrift implements RepositorioCombustible {
         ubicacion: revision.ubicacion,
         hallazgos: revision.conservaMarca ? null : revision.hallazgos,
         nota: Value(b.nota),
-        lugarId: Value(await _estacion(e, b.estacion)),
+        lugarId: Value(
+          await lugarLlamado(e, _base, 'fuel_station', b.estacion),
+        ),
       );
       await e.actualizar(
         _base.fuelFills,
@@ -151,30 +153,6 @@ final class CombustibleDrift implements RepositorioCombustible {
       );
     });
     return deshacer;
-  }
-
-  /// Reutiliza la estación si ya existe, sin distinguir mayúsculas.
-  Future<String?> _estacion(Escritura e, String? nombre) async {
-    final limpio = nombre?.trim() ?? '';
-    if (limpio.isEmpty) return null;
-    final estaciones =
-        await (_base.select(_base.places)..where(
-              (p) => p.kind.equals('fuel_station') & p.deletedAt.isNull(),
-            ))
-            .get();
-    for (final p in estaciones) {
-      if (p.name.toLowerCase() == limpio.toLowerCase()) return p.id;
-    }
-    final id = nuevoId();
-    await e.insertar(
-      _base.places,
-      PlacesCompanion(
-        id: Value(id),
-        kind: const Value('fuel_station'),
-        name: Value(limpio),
-      ),
-    );
-    return id;
   }
 
   @override
