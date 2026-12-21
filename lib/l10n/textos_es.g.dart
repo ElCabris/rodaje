@@ -855,6 +855,36 @@ class TextosEs extends Textos {
   }
 
   @override
+  String get trabajosDeLaMoto => 'Mantenimientos que aplican';
+
+  @override
+  String get trabajosDeLaMotoDetalle => 'Oculta los que tu moto no lleva';
+
+  @override
+  String get trabajosDeLaMotoAyuda =>
+      'Apaga los que tu moto no lleva para que no aparezcan al registrar un mantenimiento o un plan. Lo que ya anotaste se conserva.';
+
+  @override
+  String get trabajosOcultos => 'No aplican a esta moto';
+
+  @override
+  String trabajosOcultosN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ocultos porque no aplican',
+      one: '1 oculto porque no aplica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ocultoPorFicha => 'Tu moto no lo lleva, según su ficha';
+
+  @override
+  String get ocultoPorTi => 'Lo ocultaste';
+
+  @override
   String get faltaQueSeHizo =>
       'Agrega un trabajo, un repuesto o una descripción';
 

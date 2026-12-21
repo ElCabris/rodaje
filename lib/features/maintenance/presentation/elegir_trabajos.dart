@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../composicion.dart';
+import '../../../core/widgets/titulo_de_lista.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_taller.dart';
+import '../../../rutas.dart';
 import '../domain/intervencion.dart';
 
 /// Lista de procedimientos con buscador. Devuelve los elegidos. Con [soloUno]
@@ -65,11 +68,25 @@ class _ElegirTrabajosState extends ConsumerState<ElegirTrabajos> {
     _marcar(nuevo.id, true);
   }
 
+  Widget _opcion(Textos t, Procedimiento p) {
+    final titulo = Text(textoProcedimiento(t, p));
+    return widget.soloUno
+        ? ListTile(title: titulo, onTap: () => _marcar(p.id, true))
+        : CheckboxListTile(
+            value: _elegidos.contains(p.id),
+            onChanged: (si) => _marcar(p.id, si!),
+            title: titulo,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Textos.of(context);
-    final todos =
-        ref.watch(procedimientosProvider).value ?? const <Procedimiento>[];
+    final trabajos = ref.watch(trabajosProvider);
+    final todos = trabajos?.todos ?? const <Procedimiento>[];
+    // Lo ya elegido se ve siempre: si no, no se podría quitar.
+    bool seOfrece(Procedimiento p) =>
+        trabajos?.motivo(p.id) == null || widget.elegidos.contains(p.id);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.soloUno ? t.queToca : t.queSeHizo),
@@ -92,6 +109,10 @@ class _ElegirTrabajosState extends ConsumerState<ElegirTrabajos> {
                   Repuesto(textoProcedimiento(t, p)).clave.contains(clave))
                 p,
           ];
+          final ocultos = [
+            for (final p in hallados)
+              if (!seOfrece(p)) p,
+          ];
           return Column(
             children: [
               Padding(
@@ -108,23 +129,29 @@ class _ElegirTrabajosState extends ConsumerState<ElegirTrabajos> {
               Expanded(
                 child: ListView(
                   children: [
-                    for (final p in hallados)
-                      if (widget.soloUno)
-                        ListTile(
-                          title: Text(textoProcedimiento(t, p)),
-                          onTap: () => _marcar(p.id, true),
-                        )
-                      else
-                        CheckboxListTile(
-                          value: _elegidos.contains(p.id),
-                          onChanged: (si) => _marcar(p.id, si!),
-                          title: Text(textoProcedimiento(t, p)),
-                        ),
+                    for (final p in hallados.where(seOfrece)) _opcion(t, p),
+                    // Al buscarlo por su nombre aparece aunque esté oculto.
+                    if (clave.isNotEmpty && ocultos.isNotEmpty) ...[
+                      TituloDeLista(t.trabajosOcultos),
+                      for (final p in ocultos) _opcion(t, p),
+                    ],
                     if (clave.isNotEmpty)
                       ListTile(
                         leading: const Icon(Icons.add),
                         title: Text(t.crearTrabajo(texto)),
                         onTap: () => _crear(texto),
+                      ),
+                    if (clave.isEmpty && todos.isNotEmpty)
+                      ListTile(
+                        leading: const Icon(Icons.tune),
+                        title: Text(t.trabajosDeLaMoto),
+                        subtitle: Text(
+                          ocultos.isEmpty
+                              ? t.trabajosDeLaMotoDetalle
+                              : t.trabajosOcultosN(ocultos.length),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Rutas.trabajos),
                       ),
                   ],
                 ),

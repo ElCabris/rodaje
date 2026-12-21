@@ -25,6 +25,7 @@ import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
 import 'features/maintenance/data/taller_drift.dart';
 import 'features/maintenance/domain/intervencion.dart';
+import 'features/maintenance/domain/trabajos_de_moto.dart';
 import 'features/planner/data/planes_drift.dart';
 import 'features/planner/domain/agenda.dart';
 import 'features/planner/domain/plan_de_moto.dart';
@@ -177,6 +178,40 @@ final procedimientosPorIdProvider = Provider<Map<String, Procedimiento>>(
       p.id: p,
   },
 );
+
+final _decisionesProvider = StreamProvider<Map<String, bool>>((ref) async* {
+  final id = ref.watch(_idActivaProvider);
+  final entorno = await ref.watch(entornoProvider.future);
+  if (id != null) yield* entorno.taller.observarDecisiones(id);
+});
+
+/// Lo que se ofrece al anotar un mantenimiento o un plan de la moto activa.
+/// `null` mientras se cargan los datos.
+final trabajosProvider = Provider<TrabajosDeMoto?>((ref) {
+  final moto = ref.watch(motoActivaProvider).value;
+  final todos = ref.watch(procedimientosProvider).value;
+  final decisiones = ref.watch(_decisionesProvider).value;
+  final realizaciones = ref.watch(_realizacionesProvider).value;
+  final planes = ref.watch(_planesProvider).value;
+  if (moto == null ||
+      todos == null ||
+      decisiones == null ||
+      realizaciones == null ||
+      planes == null) {
+    return null;
+  }
+  return trabajosDe(
+    moto,
+    todos,
+    decisiones: decisiones,
+    usados: {
+      for (final r in realizaciones[moto.id] ?? const <Realizacion>[])
+        r.procedimientoId,
+      for (final p in planes)
+        if (p.motoId == moto.id) p.procedimiento.id,
+    },
+  );
+});
 
 final talleresProvider = StreamProvider<List<String>>((ref) async* {
   yield* (await ref.watch(entornoProvider.future)).taller.observarTalleres();

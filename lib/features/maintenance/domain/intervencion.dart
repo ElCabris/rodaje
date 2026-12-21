@@ -33,6 +33,8 @@ final class Procedimiento {
     required this.nombre,
     required this.accion,
     this.esDeSeguridad = false,
+    this.codigo,
+    this.aplicaSi,
   });
 
   final String id;
@@ -41,6 +43,12 @@ final class Procedimiento {
 
   /// Frenos, llantas, dirección, cadena.
   final bool esDeSeguridad;
+
+  /// La pieza, igual en todas sus acciones: `chain`, `clutch`…
+  final String? codigo;
+
+  /// Dato de la ficha que debe cumplirse, como `final_drive=chain`.
+  final String? aplicaSi;
 }
 
 /// Un procedimiento hecho en una intervención.
@@ -194,6 +202,16 @@ abstract interface class RepositorioTaller {
 
   /// Añade uno propio. Si ya existe igual, devuelve ese.
   Future<Procedimiento> crearProcedimiento(String nombre, Accion accion);
+
+  /// Trabajos que el usuario pidió mostrar u ocultar en una moto.
+  Stream<Map<String, bool>> observarDecisiones(String motoId);
+
+  /// Con [mostrar] nulo vuelve a decidir la ficha.
+  Future<void> decidir(
+    String motoId,
+    String procedimientoId, {
+    required bool? mostrar,
+  });
 
   /// Talleres ya usados, para no volver a escribirlos.
   Stream<List<String>> observarTalleres();

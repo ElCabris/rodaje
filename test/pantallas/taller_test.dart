@@ -97,6 +97,44 @@ void main() {
     expect(find.text('Ajustar defensas'), findsOneWidget);
   });
 
+  testWidgets('lo que la moto no lleva se oculta y se puede recuperar', (
+    tester,
+  ) async {
+    final app = await enTaller(tester);
+    await app.tocar('Agregar trabajo');
+    await app.escribir('Buscar', 'cadena');
+    expect(find.text('Lubricar cadena'), findsOneWidget);
+    await app.escribir('Buscar', '');
+    await app.bajarHasta('Mantenimientos que aplican');
+    await app.tocar('Mantenimientos que aplican');
+    await app.bajarHasta('Lubricar cadena');
+    await app.tocar('Lubricar cadena');
+    expect(find.text('Lo ocultaste'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('1 oculto porque no aplica'), findsOneWidget);
+    expect(find.text('Lubricar cadena'), findsNothing);
+
+    // Buscarlo por su nombre lo encuentra igual.
+    await app.escribir('Buscar', 'cadena');
+    expect(find.text('No aplican a esta moto'), findsOneWidget);
+    await app.tocar('Lubricar cadena');
+    await app.tocar('Listo');
+    expect(find.text('Lubricar cadena'), findsOneWidget);
+
+    // Ya elegido, se sigue viendo para poder quitarlo.
+    await app.tocar('Agregar trabajo');
+    await app.bajarHasta('Lubricar cadena');
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.widgetWithText(CheckboxListTile, 'Lubricar cadena'),
+          )
+          .value,
+      isTrue,
+    );
+  });
+
   testWidgets('una foto que no se puede limpiar no entra', (tester) async {
     final app = await enTaller(tester);
     app.fotos.fallo = const FotoNoAdmitida();

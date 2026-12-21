@@ -13,6 +13,7 @@ import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
 import 'features/maintenance/presentation/elegir_trabajos.dart';
 import 'features/maintenance/presentation/intervencion_pantalla.dart';
+import 'features/maintenance/presentation/trabajos_pantalla.dart';
 import 'features/planner/presentation/plan_pantalla.dart';
 import 'features/planner/presentation/planes_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
@@ -43,6 +44,7 @@ abstract final class Rutas {
 
   /// Devuelve lo elegido a quien la abre.
   static const elegirTrabajo = '/elegir-trabajo';
+  static const trabajos = '/trabajos';
   static const respaldo = '/respaldo';
   static const avisos = '/avisos';
 
@@ -176,6 +178,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.elegirTrabajo,
         builder: (_, _) => const ElegirTrabajos(soloUno: true),
+      ),
+      GoRoute(
+        path: Rutas.trabajos,
+        builder: (_, _) => const TrabajosPantalla(),
       ),
       GoRoute(
         path: Rutas.respaldo,

@@ -34,6 +34,16 @@ class Manejo {
     await tester.pumpAndSettle();
   }
 
+  /// Baja por la lista de la pantalla que se ve hasta [texto].
+  Future<void> bajarHasta(String texto) async {
+    await tester.scrollUntilVisible(
+      find.text(texto),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+  }
+
   /// Elige una opción de una lista desplegable.
   Future<void> elegir(String etiqueta, String opcion) async {
     await tocar(

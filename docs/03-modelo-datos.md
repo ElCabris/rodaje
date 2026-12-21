@@ -52,6 +52,13 @@ Corregir la lectura final de un tablero viejo desplaza todo lo posterior, sin ed
 - *Corregir*: el valor estaba mal; se edita la fila y queda en auditoría.
 - *Cambiar*: la moto cambió (otra medida de llanta); se cierra la fila con `valid_to` y se abre otra.
 
+En `vehicle_specs` va también lo que el usuario decide sobre su moto, porque es de la moto y no del teléfono: así se audita y entra en el respaldo.
+
+| `spec_key` | Contenido |
+|---|---|
+| `fuel.tank_capacity_ml`, `fuel.reserve_ml` | Capacidad y reserva del tanque |
+| `procedure.<id>` | `shown` u `hidden`: mostrar u ocultar ese mantenimiento. Sin fila, decide la ficha según `procedures.applies_when` |
+
 **Orden total y explícito.** La línea de tiempo se ordena por `(occurred_on, day_seq, id)`. La hora es opcional y sirve para proponer `day_seq`, que el usuario puede cambiar.
 
 **Unidades enteras.** Metros, mililitros y centésimas de moneda. Un mililitro basta para que cualquier valor en galones con tres decimales se recupere idéntico (comprobado de 0,001 a 10,000 gal). El galón es el estadounidense: 3,785411784 L.

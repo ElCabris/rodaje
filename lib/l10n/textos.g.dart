@@ -1539,6 +1539,48 @@ abstract class Textos {
   /// **'{nombre}: ¿qué se le hace?'**
   String queSeLeHace(String nombre);
 
+  /// No description provided for @trabajosDeLaMoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimientos que aplican'**
+  String get trabajosDeLaMoto;
+
+  /// No description provided for @trabajosDeLaMotoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculta los que tu moto no lleva'**
+  String get trabajosDeLaMotoDetalle;
+
+  /// No description provided for @trabajosDeLaMotoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Apaga los que tu moto no lleva para que no aparezcan al registrar un mantenimiento o un plan. Lo que ya anotaste se conserva.'**
+  String get trabajosDeLaMotoAyuda;
+
+  /// No description provided for @trabajosOcultos.
+  ///
+  /// In es, this message translates to:
+  /// **'No aplican a esta moto'**
+  String get trabajosOcultos;
+
+  /// No description provided for @trabajosOcultosN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 oculto porque no aplica} other{{n} ocultos porque no aplican}}'**
+  String trabajosOcultosN(int n);
+
+  /// No description provided for @ocultoPorFicha.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu moto no lo lleva, según su ficha'**
+  String get ocultoPorFicha;
+
+  /// No description provided for @ocultoPorTi.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo ocultaste'**
+  String get ocultoPorTi;
+
   /// No description provided for @faltaQueSeHizo.
   ///
   /// In es, this message translates to:

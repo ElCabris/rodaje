@@ -3,6 +3,7 @@ import 'package:motor/motor.dart';
 
 import '../../../core/fotos.dart';
 import '../../../data/db/base.dart';
+import '../../../data/db/datos_de_moto.dart';
 import '../../../data/db/escritura.dart';
 import '../../../data/db/registros.dart';
 import '../../timeline/domain/registro.dart';
@@ -15,7 +16,12 @@ Procedimiento procedimientoDe(Procedure p) => Procedimiento(
   nombre: p.name,
   accion: Accion.values.firstWhere((a) => a.codigo == p.action),
   esDeSeguridad: p.isSafety == 1,
+  codigo: p.code,
+  aplicaSi: p.appliesWhen,
 );
+
+/// Prefijo en `vehicle_specs` de lo que se muestra u oculta en una moto.
+const _decision = 'procedure.';
 
 final class TallerDrift implements RepositorioTaller {
   TallerDrift(this._base, this._escritor);
@@ -57,6 +63,43 @@ final class TallerDrift implements RepositorioTaller {
         );
         return Procedimiento(id: id, nombre: limpio, accion: accion);
       });
+
+  @override
+  Stream<Map<String, bool>> observarDecisiones(String motoId) =>
+      (_base.select(_base.vehicleSpecs)..where(
+            (s) =>
+                s.vehicleId.equals(motoId) &
+                s.specKey.like('$_decision%') &
+                s.validTo.isNull() &
+                s.deletedAt.isNull(),
+          ))
+          .watch()
+          .map(
+            (filas) => {
+              for (final s in filas)
+                s.specKey.substring(_decision.length): s.valueText == 'shown',
+            },
+          );
+
+  @override
+  Future<void> decidir(
+    String motoId,
+    String procedimientoId, {
+    required bool? mostrar,
+  }) => _escritor.transaccion(
+    (e) => guardarDato(
+      e,
+      _base,
+      motoId: motoId,
+      clave: '$_decision$procedimientoId',
+      valor: switch (mostrar) {
+        null => null,
+        true => 'shown',
+        false => 'hidden',
+      },
+      desde: Fecha.deInstante(DateTime.now()),
+    ),
+  );
 
   @override
   Stream<List<String>> observarTalleres() =>

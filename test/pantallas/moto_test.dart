@@ -104,6 +104,7 @@ void main() {
     await app.tocar('Confirmar el cambio');
     expect(find.text('Tablero cambiado'), findsOneWidget);
     expect(find.textContaining('Tablero 2'), findsOneWidget);
+    await app.bajarHasta('de 10.000 km a 10.560 km');
     expect(find.text('de 10.000 km a 10.560 km'), findsOneWidget);
   });
 
