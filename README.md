@@ -43,3 +43,7 @@ python3 docs/verificacion/verificar_spec.py
 | 5. Varios dispositivos | Sincronización opcional y resolución de conflictos |
 
 El respaldo va en la fase 1 porque nadie debería registrar datos reales sin poder recuperarlos.
+
+## Licencia
+
+Rodaje es software libre: puedes redistribuirlo y modificarlo según los términos de la GNU General Public License publicada por la Free Software Foundation, en su versión 3 o cualquier versión posterior (`GPL-3.0-or-later`). Se distribuye sin garantía alguna. El texto completo está en [`LICENSE`](LICENSE).
