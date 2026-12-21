@@ -3,6 +3,7 @@
 /// La especificación está en `docs/04-matematica.md`.
 library;
 
+export 'src/anomalias.dart';
 export 'src/consumo.dart';
 export 'src/costos.dart';
 export 'src/estadistica.dart';
