@@ -5,8 +5,10 @@ import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
+import '../../../core/fotos.dart';
 import '../../../core/widgets/avisos.dart';
 import '../../../core/widgets/campos.dart';
+import '../../../core/widgets/editor_fotos.dart';
 import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../rutas.dart';
@@ -42,6 +44,7 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
   var _completa = true;
   var _faltaAnterior = false;
   int? _nivel;
+  var _fotos = <Foto>[];
   var _intentado = false;
   var _guardando = false;
 
@@ -62,7 +65,14 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
     }
   }
 
-  void _cargar(String id) {
+  Future<void> _cargar(String id) async {
+    final entorno = await ref.read(entornoProvider.future);
+    final fotos = await entorno.bitacora.fotos(id);
+    if (!mounted) return;
+    setState(() => _llenar(id, fotos));
+  }
+
+  void _llenar(String id, List<Foto> fotos) {
     final r = ref
         .read(lineaProvider)
         .requireValue
@@ -71,7 +81,8 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
         .read(tanqueadasProvider)
         .requireValue
         .firstWhere((t) => t.id == id);
-    final b = borradorDe(t, nota: r.nota);
+    final b = borradorDe(t, nota: r.nota, fotos: fotos);
+    _fotos = b.fotos;
     _fecha = b.fecha;
     _unidad = b.unidad;
     _completa = b.completa;
@@ -185,6 +196,7 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
     nivelDespuesPct: _nivel,
     estacion: _estacion.text,
     nota: _nota.text,
+    fotos: _fotos,
   );
 
   /// Un odómetro ilegible no es lo mismo que uno vacío.
@@ -276,6 +288,9 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
 
   Widget _formulario(BuildContext context) {
     final t = Textos.of(context);
+    if (widget.id != null && _actual == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final revision = _revisar();
     final faltan = _intentado && revision?.valores == null;
     final porUnidad = _unidad == UnidadVolumen.galon ? t.porGalon : t.porLitro;
@@ -407,7 +422,8 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
         ExpansionTile(
           title: Text(t.masTanqueada),
           maintainState: true,
-          initiallyExpanded: '${_estacion.text}${_nota.text}'.isNotEmpty,
+          initiallyExpanded:
+              '${_estacion.text}${_nota.text}'.isNotEmpty || _fotos.isNotEmpty,
           tilePadding: EdgeInsets.zero,
           shape: const Border(),
           childrenPadding: const EdgeInsets.only(top: 8),
@@ -415,6 +431,12 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
             CampoTexto(control: _estacion, etiqueta: t.estacion),
             const SizedBox(height: 16),
             CampoTexto(control: _nota, etiqueta: t.nota, lineas: 3),
+            const SizedBox(height: 16),
+            EditorFotos(
+              origen: ref.read(fotosProvider),
+              fotos: _fotos,
+              alCambiar: (f) => setState(() => _fotos = f),
+            ),
           ],
         ),
       ],

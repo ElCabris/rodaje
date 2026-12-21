@@ -264,6 +264,18 @@ class _Detalle extends ConsumerWidget {
             if (r.lecturaM != null && r.lecturaM != r.totalM)
               _Dato(t.loQueMarcaba, Formato.km(r.lecturaM!)),
             if (r.nota != null) _Dato(t.nota, r.nota!),
+            if (ref.watch(fotosDeRegistroProvider(r.id)).value case final fotos?
+                when fotos.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: GaleriaFotos(
+                    origen: ref.read(fotosProvider),
+                    fotos: fotos,
+                  ),
+                ),
+              ),
             if (r.porRevisar.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -356,14 +368,6 @@ class _DetalleTaller extends ConsumerWidget {
           _Dato(t.manoDeObra, Formato.dinero(b.manoDeObra!)),
         if (b.taller != null) _Dato(t.taller, b.taller!),
         if (b.mecanico != null) _Dato(t.mecanico, b.mecanico!),
-        if (b.fotos.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: GaleriaFotos(
-              origen: ref.read(fotosProvider),
-              fotos: b.fotos,
-            ),
-          ),
       ],
     );
   }

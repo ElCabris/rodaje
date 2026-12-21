@@ -1,5 +1,6 @@
 import 'package:motor/motor.dart';
 
+import '../../../core/fotos.dart';
 import '../../timeline/domain/registro.dart';
 
 /// Una tanqueada guardada, en el orden de la línea de tiempo.
@@ -44,7 +45,11 @@ final class RegistroTanqueada {
 }
 
 /// Lo que se escribió para guardar [t], sin el valor que calculó la app.
-BorradorTanqueada borradorDe(RegistroTanqueada t, {String? nota}) {
+BorradorTanqueada borradorDe(
+  RegistroTanqueada t, {
+  String? nota,
+  List<Foto> fotos = const [],
+}) {
   final calculado = t.calculado ?? CampoTanqueada.precio;
   return BorradorTanqueada(
     fecha: t.fecha,
@@ -60,6 +65,7 @@ BorradorTanqueada borradorDe(RegistroTanqueada t, {String? nota}) {
     nivelDespuesPct: t.nivelDespuesPct,
     estacion: t.estacion,
     nota: nota,
+    fotos: fotos,
   );
 }
 
@@ -77,6 +83,7 @@ final class BorradorTanqueada {
     this.nivelDespuesPct,
     this.estacion,
     this.nota,
+    this.fotos = const [],
   });
 
   final Fecha fecha;
@@ -90,9 +97,10 @@ final class BorradorTanqueada {
   final int? nivelDespuesPct;
   final String? estacion;
   final String? nota;
+  final List<Foto> fotos;
 
-  /// Si los datos que se validan son los mismos. La nota o la estación no
-  /// cuentan.
+  /// Si los datos que se validan son los mismos. La nota, la estación o las
+  /// fotos no cuentan.
   bool mismosDatos(BorradorTanqueada o) =>
       fecha == o.fecha &&
       completa == o.completa &&

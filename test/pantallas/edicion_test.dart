@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
+import 'package:rodaje/core/widgets/miniatura.dart';
 
 import '../apoyo/app_de_prueba.dart';
 
@@ -43,6 +44,35 @@ void main() {
     expect(find.text('120,0 km/gal'), findsOneWidget);
     await app.tocar('Deshacer');
     expect(find.text('116,0 km/gal'), findsOneWidget);
+  });
+
+  testWidgets('una tanqueada guarda, muestra y quita fotos', (tester) async {
+    final app = await AppDePrueba.abrir(tester);
+    await app.crearMoto(litros: '12');
+    await app.tocar('Registrar');
+    await app.tocar('Tanqueada');
+    await app.escribir('Odómetro', '10.100');
+    await app.escribir('Pagaste', '32.000');
+    await app.escribir('Precio', '16.000');
+    await app.tocar('Más: estación, nota y fotos');
+    await app.tocar('Elegir fotos');
+    expect(find.byType(Miniatura), findsNWidgets(2));
+    await app.tocar('Guardar');
+
+    await app.tocar('Historial');
+    await app.tocar(find.text(r'$ 32.000'));
+    expect(find.byType(Miniatura), findsNWidgets(2));
+    await app.tocar('Corregir');
+    expect(find.byType(Miniatura), findsNWidgets(2));
+    await app.tocar(find.byTooltip('Quitar foto'));
+    await app.tocar('Guardar');
+    await app.tocar(find.text(r'$ 32.000'));
+    expect(find.byType(Miniatura), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await app.tocar('Deshacer');
+    await app.tocar(find.text(r'$ 32.000'));
+    expect(find.byType(Miniatura), findsNWidgets(2));
   });
 
   testWidgets('un dato raro queda por revisar hasta corregirlo', (

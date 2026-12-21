@@ -224,6 +224,13 @@ final intervencionProvider = FutureProvider.autoDispose
           (await ref.watch(entornoProvider.future)).taller.leer(id),
     );
 
+/// Las fotos de un registro. Se vuelven a leer cada vez que se abre.
+final fotosDeRegistroProvider = FutureProvider.autoDispose
+    .family<List<Foto>, String>(
+      (ref, id) async =>
+          (await ref.watch(entornoProvider.future)).bitacora.fotos(id),
+    );
+
 StreamProvider<T> _dePlanes<T>(
   Stream<T> Function(RepositorioPlanes) consulta,
 ) => StreamProvider<T>((ref) async* {

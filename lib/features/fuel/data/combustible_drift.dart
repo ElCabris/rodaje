@@ -97,6 +97,7 @@ final class CombustibleDrift implements RepositorioCombustible {
           amountMinor: Value(v.total),
         ),
       );
+      await guardarFotos(e, _base, id, b.fotos);
       return id;
     });
   }
@@ -151,6 +152,7 @@ final class CombustibleDrift implements RepositorioCombustible {
         CostLinesCompanion(amountMinor: Value(v.total)),
         motivo: motivoCorreccion,
       );
+      await guardarFotos(e, _base, id, b.fotos);
     });
     return deshacer;
   }

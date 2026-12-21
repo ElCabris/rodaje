@@ -109,6 +109,7 @@ final class GastosDrift implements RepositorioGastos {
         _base.costLines,
         _costo(b).copyWith(id: Value(nuevoId()), entryId: Value(id)),
       );
+      await guardarFotos(e, _base, id, b.fotos);
       return id;
     });
   }
@@ -155,6 +156,7 @@ final class GastosDrift implements RepositorioGastos {
         _costo(b),
         motivo: motivoCorreccion,
       );
+      await guardarFotos(e, _base, id, b.fotos);
     });
     return deshacer;
   }
@@ -201,6 +203,7 @@ final class GastosDrift implements RepositorioGastos {
             ),
       descripcion: r.title,
       nota: r.note,
+      fotos: await fotosDe(_base, id),
     );
   }
 

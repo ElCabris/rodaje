@@ -1,5 +1,6 @@
 import 'package:motor/motor.dart';
 
+import '../../../core/fotos.dart';
 import '../../timeline/domain/registro.dart';
 
 final class CategoriaGasto {
@@ -66,6 +67,7 @@ final class BorradorGasto {
     this.cubre,
     this.descripcion,
     this.nota,
+    this.fotos = const [],
   });
 
   final Fecha fecha;
@@ -81,11 +83,13 @@ final class BorradorGasto {
   final Periodo? cubre;
   final String? descripcion;
   final String? nota;
+  final List<Foto> fotos;
 
   int? get importeConSigno =>
       esReembolso && importe != null ? -importe! : importe;
 
-  /// Si los datos que se validan son los mismos. La nota no cuenta.
+  /// Si los datos que se validan son los mismos. La nota y las fotos no
+  /// cuentan.
   bool mismosDatos(BorradorGasto o) =>
       fecha == o.fecha &&
       lecturaM == o.lecturaM &&

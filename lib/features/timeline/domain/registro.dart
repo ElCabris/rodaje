@@ -1,5 +1,7 @@
 import 'package:motor/motor.dart';
 
+import '../../../core/fotos.dart';
+
 enum TipoRegistro {
   tanqueada('fuel'),
   mantenimiento('maintenance'),
@@ -76,6 +78,9 @@ final class Tablero {
 abstract interface class RepositorioBitacora {
   /// Registros vigentes en el orden de la línea de tiempo.
   Stream<List<Registro>> observar(String motoId);
+
+  /// Las de cualquier registro, sin importar su tipo.
+  Future<List<Foto>> fotos(String registroId);
 
   /// Borrado lógico: [restaurar] lo deshace.
   Future<void> borrar(String registroId, {String? motivo});

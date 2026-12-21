@@ -557,7 +557,7 @@ class TextosEs extends Textos {
       'Este tanque no dará consumo, para no mostrar uno falso';
 
   @override
-  String get masTanqueada => 'Más: estación y nota';
+  String get masTanqueada => 'Más: estación, nota y fotos';
 
   @override
   String get estacion => 'Estación';
@@ -770,7 +770,7 @@ class TextosEs extends Textos {
   String get descripcion => 'Descripción';
 
   @override
-  String get masGasto => 'Más: descripción, periodo y reembolso';
+  String get masGasto => 'Más: descripción, fotos, periodo y reembolso';
 
   @override
   String get esReembolso => 'Es un reembolso';
@@ -982,7 +982,7 @@ class TextosEs extends Textos {
 
   @override
   String get fotosDetalle =>
-      'De la factura o del trabajo. Se guardan sin la ubicación ni los datos del teléfono.';
+      'Del recibo, la factura o la moto. Se guardan sin la ubicación ni los datos del teléfono.';
 
   @override
   String get tomarFoto => 'Tomar foto';

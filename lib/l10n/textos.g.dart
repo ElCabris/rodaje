@@ -1032,7 +1032,7 @@ abstract class Textos {
   /// No description provided for @masTanqueada.
   ///
   /// In es, this message translates to:
-  /// **'Más: estación y nota'**
+  /// **'Más: estación, nota y fotos'**
   String get masTanqueada;
 
   /// No description provided for @estacion.
@@ -1386,7 +1386,7 @@ abstract class Textos {
   /// No description provided for @masGasto.
   ///
   /// In es, this message translates to:
-  /// **'Más: descripción, periodo y reembolso'**
+  /// **'Más: descripción, fotos, periodo y reembolso'**
   String get masGasto;
 
   /// No description provided for @esReembolso.
@@ -1764,7 +1764,7 @@ abstract class Textos {
   /// No description provided for @fotosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'De la factura o del trabajo. Se guardan sin la ubicación ni los datos del teléfono.'**
+  /// **'Del recibo, la factura o la moto. Se guardan sin la ubicación ni los datos del teléfono.'**
   String get fotosDetalle;
 
   /// No description provided for @tomarFoto.

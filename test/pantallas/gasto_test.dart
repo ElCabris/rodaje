@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
+import 'package:rodaje/core/widgets/miniatura.dart';
 
 import '../apoyo/app_de_prueba.dart';
 
@@ -31,6 +32,22 @@ void main() {
     expect(find.text(r'$ 5.000'), findsOneWidget);
   });
 
+  testWidgets('la foto de un recibo queda con su gasto', (tester) async {
+    final app = await AppDePrueba.abrir(tester);
+    await app.crearMoto();
+    await abrir(app, 'Lavada');
+    await app.escribir('¿Cuánto fue?', '15.000');
+    await app.escribir('Tipo de lavado', 'General');
+    await app.tocar('Más: descripción, fotos, periodo y reembolso');
+    await app.tocar('Tomar foto');
+    await app.tocar('Guardar');
+    await app.tocar('Historial');
+    await app.tocar('General');
+    expect(find.byType(Miniatura), findsOneWidget);
+    await app.tocar('Corregir');
+    expect(find.byType(Miniatura), findsOneWidget);
+  });
+
   testWidgets('una lavada gratis y un aditivo', (tester) async {
     final app = await AppDePrueba.abrir(tester);
     await app.crearMoto();
@@ -60,7 +77,7 @@ void main() {
     await app.escribir('¿Cuánto fue?', '365.000');
     await app.tocar('Categoría');
     await app.tocar(find.text('SOAT y seguros').last);
-    await app.tocar('Más: descripción, periodo y reembolso');
+    await app.tocar('Más: descripción, fotos, periodo y reembolso');
     await app.tocar('Cubre varios meses');
     await app.tocar('Es un reembolso');
     await app.tocar('Guardar');
@@ -87,7 +104,7 @@ void main() {
     final app = await AppDePrueba.abrir(tester, escala: 2);
     await app.crearMoto();
     await abrir(app, 'Aditivo');
-    await app.tocar('Más: descripción, periodo y reembolso');
+    await app.tocar('Más: descripción, fotos, periodo y reembolso');
     await app.tocar('Cubre varios meses');
     await tester.ensureVisible(find.text('Es un gasto extraordinario'));
     expect(tester.takeException(), isNull);

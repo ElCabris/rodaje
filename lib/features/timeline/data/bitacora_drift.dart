@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:motor/motor.dart';
 
+import '../../../core/fotos.dart';
 import '../../../data/db/base.dart';
 import '../../../data/db/escritura.dart';
 import '../../../data/db/registros.dart';
@@ -68,6 +69,9 @@ final class BitacoraDrift implements RepositorioBitacora {
             ),
         ],
       );
+
+  @override
+  Future<List<Foto>> fotos(String registroId) => fotosDe(_base, registroId);
 
   @override
   Future<void> borrar(String registroId, {String? motivo}) => _escritor

@@ -5,8 +5,10 @@ import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
+import '../../../core/fotos.dart';
 import '../../../core/widgets/avisos.dart';
 import '../../../core/widgets/campos.dart';
+import '../../../core/widgets/editor_fotos.dart';
 import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../rutas.dart';
@@ -51,6 +53,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
   var _esReembolso = false;
   var _extraordinario = false;
   var _cubre = false;
+  var _fotos = <Foto>[];
   var _intentado = false;
   var _guardando = false;
   ({Registro registro, BorradorGasto datos})? _actual;
@@ -86,6 +89,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
       }
       _descripcion.text = b.descripcion ?? '';
       _nota.text = b.nota ?? '';
+      _fotos = b.fotos;
       _esReembolso = b.esReembolso;
       _extraordinario = !b.recurrente;
       _cubre = b.cubre != null;
@@ -97,6 +101,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
 
   bool get _hayMas =>
       '${_descripcion.text}${_nota.text}'.isNotEmpty ||
+      _fotos.isNotEmpty ||
       _esReembolso ||
       _extraordinario ||
       _cubre;
@@ -141,6 +146,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
     cubre: _cubre && !_periodoAlReves ? Periodo(_desde, _hasta) : null,
     descripcion: _descripcion.text,
     nota: _nota.text,
+    fotos: _fotos,
   );
 
   RevisionGasto? _revisar() {
@@ -331,6 +337,13 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
     CampoTexto(control: _descripcion, etiqueta: t.descripcion),
     const SizedBox(height: 16),
     CampoTexto(control: _nota, etiqueta: t.nota, lineas: 3),
+    const SizedBox(height: 16),
+    EditorFotos(
+      origen: ref.read(fotosProvider),
+      fotos: _fotos,
+      alCambiar: (f) => setState(() => _fotos = f),
+    ),
+    const SizedBox(height: 8),
     SwitchListTile(
       value: _cubre,
       onChanged: (v) => setState(() => _cubre = v),
