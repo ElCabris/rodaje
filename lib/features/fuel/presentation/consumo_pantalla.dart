@@ -6,16 +6,10 @@ import 'package:motor/motor.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_consumo.dart';
 import '../../../rutas.dart';
 import '../domain/consumo_de_moto.dart';
 import '../domain/tanqueada.dart';
-
-String textoFalta(Textos t, FaltaParaConsumo falta) => switch (falta) {
-  FaltaParaConsumo.primerTanqueLleno => t.faltaPrimerLleno,
-  FaltaParaConsumo.otroTanqueLleno => t.faltaOtroLleno,
-  FaltaParaConsumo.capacidadDelTanque => t.faltaCapacidad,
-  FaltaParaConsumo.ventanaConfiable => t.faltaVentanaConfiable,
-};
 
 String _textoMarca(Textos t, Marca marca) => switch (marca) {
   Marca.faltaTanqueada => t.marcaFaltaTanqueada,

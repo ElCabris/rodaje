@@ -1,33 +1,151 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_consumo.dart';
+import '../../../rutas.dart';
+import '../../expenses/domain/resumen_gastos.dart';
+import '../../fuel/domain/consumo_de_moto.dart';
 
+/// Resumen de la moto. Solo compone lo que calculan las demás partes.
 class Inicio extends ConsumerWidget {
   const Inicio({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Textos.of(context);
-    final linea = ref.watch(lineaProvider).value ?? const [];
+    final linea = ref.watch(lineaProvider).value;
+    final consumo = ref.watch(consumoProvider);
+    final gastos = ref.watch(resumenDelMesProvider);
+    if (linea == null || consumo == null || gastos == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final hoy = ref.watch(hoyProvider)();
     final ultimo = linea.where((r) => r.totalM != null).lastOrNull;
+    final sinTanqueadas = ref.watch(tanqueadasProvider).value?.isEmpty ?? true;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (ultimo != null) ...[
-          Text(t.distanciaReal, style: Theme.of(context).textTheme.labelLarge),
-          Text(
-            Formato.km(ultimo.totalM!),
-            style: Theme.of(context).textTheme.headlineMedium,
+        if (ultimo != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.distanciaReal,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                Text(
+                  Formato.km(ultimo.totalM!),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                Text(switch (ultimo.fecha.diasHasta(hoy)) {
+                  <= 0 => t.actualizadoHoy,
+                  final dias => t.actualizadoHace(dias),
+                }),
+              ],
+            ),
           ),
-          Text(switch (ultimo.fecha.diasHasta(ref.watch(hoyProvider)())) {
-            <= 0 => t.actualizadoHoy,
-            final dias => t.actualizadoHace(dias),
-          }),
-        ],
+        if (sinTanqueadas)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.local_gas_station_outlined),
+              title: Text(t.primeraTanqueada),
+              subtitle: Text(t.primeraTanqueadaDetalle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Rutas.tanqueada),
+            ),
+          )
+        else
+          _consumo(context, t, consumo),
+        _Tarjeta(
+          icono: Icons.calendar_month_outlined,
+          titulo: t.esteMes,
+          valor: Formato.dinero(gastos.caja.total),
+          detalle: t.loPagado(Formato.mes(gastos.periodo.desde)),
+          ruta: Rutas.historial,
+        ),
+        _costoPorKm(t, gastos),
+        if (linea.firstOrNull case final primero?)
+          _Tarjeta(
+            icono: Icons.savings_outlined,
+            titulo: t.acumulado,
+            valor: Formato.dinero(gastos.acumulado),
+            detalle: t.desdeFecha(Formato.fecha(primero.fecha)),
+            ruta: Rutas.historial,
+          ),
       ],
     );
   }
+
+  Widget _consumo(BuildContext context, Textos t, ConsumoDeMoto c) {
+    final r = c.promedio.valor;
+    return _Tarjeta(
+      icono: Icons.insights_outlined,
+      titulo: t.navConsumo,
+      valor: r == null
+          ? null
+          : '${Formato.numero(r.kmPorGalon, decimales: 1)} ${t.kmPorGalon}',
+      detalle: r == null
+          ? textoFalta(t, c.falta!)
+          : t.tanquesValidos(c.promedio.n),
+      ruta: Rutas.consumo,
+    );
+  }
+
+  Widget _costoPorKm(Textos t, ResumenGastos g) {
+    final mes = Formato.mes(g.periodo.desde);
+    final costo = g.costoPorKm.valor;
+    return _Tarjeta(
+      icono: Icons.route_outlined,
+      titulo: t.costoPorKm,
+      valor: costo == null ? null : Formato.dinero(costo),
+      detalle: costo == null
+          ? t.faltanKmDelMes(mes)
+          : g.costoPorKm.calidad == Calidad.definitiva
+          ? t.costoPorKmDetalle(mes)
+          : t.costoPorKmBaja(mes),
+    );
+  }
+}
+
+class _Tarjeta extends StatelessWidget {
+  const _Tarjeta({
+    required this.icono,
+    required this.titulo,
+    required this.valor,
+    required this.detalle,
+    this.ruta,
+  });
+
+  final IconData icono;
+  final String titulo;
+
+  /// `null` si todavía no se puede calcular; [detalle] dice qué falta.
+  final String? valor;
+  final String detalle;
+  final String? ruta;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ListTile(
+      leading: Icon(icono),
+      title: Text(titulo),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (valor != null)
+            Text(valor!, style: Theme.of(context).textTheme.titleLarge),
+          Text(detalle),
+        ],
+      ),
+      trailing: ruta == null ? null : const Icon(Icons.chevron_right),
+      onTap: ruta == null ? null : () => context.go(ruta!),
+    ),
+  );
 }
