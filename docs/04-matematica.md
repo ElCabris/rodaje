@@ -76,9 +76,26 @@ La resta de acumulados garantiza que las partes sumen el importe exacto. Un segu
 
 - **El combustible por km usa ventanas, no el mes.** Tanquear el día 31 cargaría a ese mes gasolina que se rueda en el siguiente. La versión de caja también se muestra, rotulada.
 - **El TCO no suma compra y depreciación.** La depreciación *es* compra menos valor actual; sumar ambas cuenta la moto dos veces. Con compra de $8,0 M, valor de $6,2 M, gastos de $3,15 M y 9.000 km, el resultado es $550/km. El cálculo duplicado daría $1.439/km.
-- **El valor actual** lo declara el usuario o sale de la valoración (4.6). Sin él, el TCO se muestra «sin depreciación».
+- **El valor actual** lo declara el usuario o sale de la valoración (4.6). Sin él, el TCO se muestra «sin depreciación», y se cuenta desde el primer registro.
+- **Los km desde la compra** salen del odómetro que marcaba ese día o, si la compra cae dentro del historial, de sus lecturas. Sin ninguno de los dos se muestra el total pero no el TCO por km: dividir la depreciación de años entre los km de unos meses daría una cifra falsa.
 - **Un periodo con menos de 100 km** no muestra costo por km.
 - Los filtros por categoría y por `recurrente` / `extraordinario` se aplican antes de sumar. El indicador siempre nombra lo excluido.
+
+### Comparar periodos
+
+Se compara el **costo por km**, no el total: un periodo en el que se rodó el doble gasta más sin ser más caro.
+
+```
+periodo en curso:  [inicio, hoy + 1)  contra los mismos días desde el inicio del anterior
+periodo completo:  entero contra entero
+Δ = A / B − 1
+por grupo:         a_g / km_A − b_g / km_B
+```
+
+- El anterior es el trimestre (o mes, o año) que va justo antes, o el mismo del año pasado.
+- Las diferencias por grupo suman exactamente la diferencia total, así que dicen de dónde sale. Ejemplo: $240/km contra $180/km es +33 %, con mantenimiento +$70, operación −$10 y combustible igual.
+- Los dos lados usan los mismos filtros y la misma base. Si alguno no tiene cifra, no hay comparación y se dice por qué.
+- Es la diferencia entre dos periodos, no una tendencia: con dos valores no se puede afirmar que algo mejora o empeora.
 
 **Proyección mensual** = mediana de los últimos 6 meses de gasto recurrente + mantenimientos previstos en ese mes (a su último costo propio) + vencimientos anuales. Se muestra como rango P25–P75 y exige 3 meses completos; con menos de 6 se marca como de baja confianza.
 
@@ -125,7 +142,7 @@ El piso del 4 % evita que una base muy uniforme convierta una diferencia trivial
 | **Pieza reincidente** (misma pieza y posición) | Duró < 50 % de su intervalo o de su mediana | Dos veces seguidas | Igual, si es de seguridad |
 | **Correctivos frecuentes** (binomial condicional por km, ≥ 3 recientes) | p ≤ 0,05 | p ≤ 0,01 | — |
 | **Mantenimiento omitido** | Vencido | > 10 % del intervalo | > 25 %, si es de seguridad |
-| **Gasto mensual alto** (≥ 6 meses de base, sin extraordinarios) | z ≥ 2,5 y Δ ≥ 25 % | — | — |
+| **Gasto mensual alto** (≥ 6 meses de base, costo causado, sin extraordinarios) | z ≥ 2,5 y Δ ≥ 25 % | — | — |
 
 De seguridad: frenos, llantas, dirección, rodamientos y transmisión final.
 

@@ -5,6 +5,7 @@ library;
 
 export 'src/anomalias.dart';
 export 'src/captura.dart';
+export 'src/comparacion.dart';
 export 'src/consumo.dart';
 export 'src/costos.dart';
 export 'src/estadistica.dart';

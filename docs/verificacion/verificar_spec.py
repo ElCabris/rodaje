@@ -154,6 +154,22 @@ check("km al cambio de mes por interpolación", round(odo_at(R, date(2026, 4, 1)
 compra, valor_hoy, gastos, km = 8_000_000, 6_200_000, 3_150_000, 9_000
 check("TCO sin contar dos veces la compra", (compra - valor_hoy + gastos) / km == 550, "$550/km; sumando compra + depreciación daría $%.0f/km" % ((compra + compra - valor_hoy + gastos) / km))
 
+def comparable(a, b, meses, hoy):
+    """El periodo [a,b) recortado a hoy y con qué compararlo, `meses` atrás. En curso: los mismos días."""
+    a0, b0 = add_months(a, -meses), add_months(b, -meses)
+    if not a <= hoy < b - timedelta(1): return (a, b), (a0, b0)
+    fin = hoy + timedelta(1)
+    return (a, fin), (a0, min(a0 + (fin - a), b0))
+q3, q4 = (date(2026, 7, 1), date(2026, 10, 1)), (date(2026, 10, 1), date(2027, 1, 1))
+check("en curso se comparan los mismos días", comparable(*q4, 3, date(2026, 12, 21)) == ((q4[0], date(2026, 12, 22)), (q3[0], date(2026, 9, 21))), "82 días contra 82")
+check("completo, entero contra entero", comparable(*q3, 3, date(2026, 12, 21)) == (q3, (date(2026, 4, 1), q3[0])) and comparable(*q4, 3, date(2026, 12, 31)) == (q4, q3))
+check("marzo en curso no se sale de febrero", comparable(date(2026, 3, 1), date(2026, 4, 1), 1, date(2026, 3, 30))[1] == (date(2026, 2, 1), date(2026, 3, 1)))
+ga, ka = {"fuel": 130_000, "maintenance": 90_000, "operation": 20_000}, 1_000
+gb, kb = {"fuel": 195_000, "maintenance": 30_000, "operation": 45_000}, 1_500
+dif = {x: ga[x] / ka - gb[x] / kb for x in ga}
+pa, pb = sum(ga.values()) / ka, sum(gb.values()) / kb
+check("las diferencias por grupo suman la total", (pa, pb) == (240, 180) and dif == {"fuel": 0, "maintenance": 70, "operation": -10} and sum(dif.values()) == pa - pb, f"$240/km contra $180/km: {100 * (pa / pb - 1):+.0f} %")
+
 # ───────── 5. Anomalías ─────────
 def robust(base, x, floor=0.04):
     med = st.median(base); mad = st.median(abs(v - med) for v in base)
@@ -233,5 +249,10 @@ check("advertencia falsa < 1 % con variación de hasta 8 %", SIM["variación nor
         "mann_kendall_p": [[n, s, round(mk_p(n)[s], 10)] for n, s in ((6, 13), (8, 16), (8, 18), (10, 25))],
         "binomial": [[k0, e0, k1, e1, round(binom_tail(k0, e0, k1, e1), 10)] for k0, e0, k1, e1 in ((2, 10_000, 4, 3_000), (0, 10_000, 3, 3_000), (5, 10_000, 3, 3_000))]},
     "tco": {"compra": compra, "valor_actual": valor_hoy, "gastos": gastos, "km": km, "por_km": (compra - valor_hoy + gastos) / km},
+    "comparacion": {
+        "periodos": [dict(desde=str(p[0]), hasta=str(p[1]), meses=m, hoy=str(h), actual=[str(x) for x in comparable(*p, m, h)[0]], anterior=[str(x) for x in comparable(*p, m, h)[1]])
+                     for p, m, h in ((q4, 3, date(2026, 12, 21)), (q4, 3, date(2026, 12, 31)), (q3, 3, date(2026, 12, 21)), (q4, 12, date(2026, 10, 1)),
+                                     ((date(2026, 3, 1), date(2026, 4, 1)), 1, date(2026, 3, 30)), ((date(2024, 1, 1), date(2025, 1, 1)), 12, date(2024, 3, 1)))],
+        "costos": {"a": ga, "km_a": ka, "b": gb, "km_b": kb, "diferencias": dif, "delta": pa / pb - 1}},
 }, ensure_ascii=False, indent=1) + "\n")
 print(f"\n{OK} comprobaciones superadas; vectores.json escrito")
