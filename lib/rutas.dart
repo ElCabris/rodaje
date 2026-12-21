@@ -11,6 +11,7 @@ import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
 import 'features/timeline/presentation/historial.dart';
@@ -33,6 +34,7 @@ abstract final class Rutas {
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
   static const respaldo = '/respaldo';
+  static const avisos = '/avisos';
 
   /// Formulario para corregir [r]. `null` si su tipo todavía no se corrige.
   static String? corregir(Registro r) {
@@ -143,6 +145,7 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: Rutas.respaldo,
         builder: (_, _) => const RespaldoPantalla(),
       ),
+      GoRoute(path: Rutas.avisos, builder: (_, _) => const AvisosPantalla()),
       for (final (ruta, tipo) in [
         (Rutas.gasto, TipoRegistro.gasto),
         (Rutas.lavada, TipoRegistro.lavada),

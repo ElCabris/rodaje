@@ -15,7 +15,11 @@ La app ya sirve para el uso diario: crear motos, registrar tanqueadas, gastos, l
 | Borrar una tanqueada | Se pregunta si ocurrió. Si ocurrió, la siguiente queda marcada y su tanque no da consumo | Si no, parecería que la moto gastó menos |
 | Sin capacidad del tanque | Los tanques quedan en «baja confianza», no hay promedio y se pide el dato | No se puede juzgar si una carga alcanza para medir |
 | Respaldo | [Formato documentado](03-modelo-datos.md#respaldo) y descifrable con [`tool/abrir_respaldo.py`](../tool/abrir_respaldo.py) | Tus datos no dependen de la app |
-| Permisos | Ninguno: el archivo se elige con el selector del sistema | Menos superficie que explicar y auditar |
+| Permisos | Solo los de las notificaciones, en una [lista cerrada](../tool/verificar_permisos.sh). Sin Internet, almacenamiento ni cámara | Menos superficie que explicar y auditar |
+| Corregir un registro | Se validan solo los datos que cambiaron y conserva su sitio en el día si no cambian la fecha ni el odómetro | Arreglar una nota no debe mover nada ni repetir preguntas |
+| Marca «por revisar» | `entries.review_json` guarda los códigos confirmados. Se quita al corregir el dato o al darlo por bueno | Saber qué era raro, no solo que algo lo era |
+| Recordar el respaldo | Cada mes por defecto y solo si hay cambios nuevos. Se ve en Inicio siempre; como notificación, si se activa | Insistir sin motivo enseña a ignorar los avisos |
+| Hora de las notificaciones | Hacia las 9:00, sin el permiso de alarmas exactas | Un recordatorio no necesita precisión de minutos |
 
 ## Qué se comprobó
 
@@ -28,10 +32,7 @@ La app ya sirve para el uso diario: crear motos, registrar tanqueadas, gastos, l
 
 ## Lo que todavía no hace
 
-- **Editar un registro.** Para corregirlo hay que borrarlo y anotarlo de nuevo.
-- **La marca «por revisar».** Las advertencias se confirman al guardar, pero no queda constancia en el registro.
 - **Gráfico de consumo**, `Fusionar` un respaldo y respaldar adjuntos, que llegan con sus fases.
-- **Avisar que hace tiempo no se respalda.** Nada lo recuerda todavía.
 
 ## Validación en un teléfono real
 
@@ -84,8 +85,17 @@ Las metas son una propuesta, no una medida. Si no se cumplen, compara con los ti
   tool/verificar_permisos.sh build/app/outputs/flutter-apk/app-release.apk
   ```
 
-  Solo debe aparecer `app.rodaje.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, que crea AndroidX para uso interno y no da acceso a nada.
-- [ ] Confirmarlo en el teléfono: `adb -s <dispositivo> shell dumpsys package app.rodaje | grep 'android.permission'` no debe mostrar `INTERNET`.
+  El script falla si aparece alguno fuera de esta lista:
+
+  | Permiso | Para qué |
+  |---|---|
+  | `POST_NOTIFICATIONS` | Recordatorios. Android lo pregunta al activarlos, no al abrir la app |
+  | `RECEIVE_BOOT_COMPLETED` | Volver a programarlos al reiniciar el teléfono |
+  | `VIBRATE` | Lo añade la biblioteca de notificaciones |
+  | `app.rodaje.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Lo crea AndroidX para uso interno. No da acceso a nada |
+
+- [ ] Confirmarlo en el teléfono: `adb -s <dispositivo> shell dumpsys package app.rodaje | grep 'android.permission'` no debe mostrar `INTERNET`, `CAMERA`, `STORAGE` ni `EXACT_ALARM`.
+- [ ] Activar los avisos en *Moto → Avisos*, reiniciar el teléfono y comprobar que siguen programados: `adb -s <dispositivo> shell dumpsys alarm | grep app.rodaje`.
 
 ## Antes del primer `git push`
 

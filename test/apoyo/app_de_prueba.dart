@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/app.dart';
+import 'package:rodaje/avisos.dart';
 import 'package:rodaje/composicion.dart';
 import 'package:rodaje/data/db/base.dart';
+
+import 'avisador_de_prueba.dart';
 
 /// Maneja la app como lo haría una persona: por lo que se lee en pantalla.
 class Manejo {
@@ -85,6 +88,7 @@ final class AppDePrueba extends Manejo {
             return entorno!;
           }),
           hoyProvider.overrideWithValue(() => app.hoy),
+          avisadorProvider.overrideWithValue(app.avisador),
           ...cambios,
         ],
         child: const RodajeApp(),
@@ -97,6 +101,7 @@ final class AppDePrueba extends Manejo {
   }
 
   final BaseRodaje base;
+  final avisador = AvisadorDePrueba();
 
   /// El «hoy» de la app. Se puede adelantar durante la prueba.
   Fecha hoy = Fecha(2026, 4, 20);

@@ -1365,6 +1365,108 @@ abstract class Textos {
   /// **'Debe terminar después de empezar'**
   String get periodoAlReves;
 
+  /// No description provided for @avisos.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get avisos;
+
+  /// No description provided for @avisosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué recordar y cómo'**
+  String get avisosDetalle;
+
+  /// No description provided for @canalDeAvisos.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios'**
+  String get canalDeAvisos;
+
+  /// No description provided for @avisosEnTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisar con notificaciones'**
+  String get avisosEnTelefono;
+
+  /// No description provided for @avisosEnTelefonoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegan hacia las 9 de la mañana aunque la app esté cerrada. Salen de este teléfono, sin Internet.'**
+  String get avisosEnTelefonoDetalle;
+
+  /// No description provided for @avisosBloqueados.
+  ///
+  /// In es, this message translates to:
+  /// **'Android los tiene bloqueados. Actívalos en Ajustes → Aplicaciones → Rodaje → Notificaciones.'**
+  String get avisosBloqueados;
+
+  /// No description provided for @recordarRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordar el respaldo'**
+  String get recordarRespaldo;
+
+  /// No description provided for @cadaNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get cadaNunca;
+
+  /// No description provided for @cadaSemana.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada semana'**
+  String get cadaSemana;
+
+  /// No description provided for @cadaMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada mes'**
+  String get cadaMes;
+
+  /// No description provided for @cadaTrimestre.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada 3 meses'**
+  String get cadaTrimestre;
+
+  /// No description provided for @recordarRespaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo si hay algo nuevo que guardar. También lo verás en Inicio.'**
+  String get recordarRespaldoDetalle;
+
+  /// No description provided for @ultimoRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Último respaldo: {fecha}'**
+  String ultimoRespaldo(String fecha);
+
+  /// No description provided for @sinRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no has guardado un respaldo'**
+  String get sinRespaldo;
+
+  /// No description provided for @avisoRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz un respaldo de tu moto'**
+  String get avisoRespaldo;
+
+  /// No description provided for @avisoRespaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay registros que solo están en este teléfono. Si se pierde, se pierden con él.'**
+  String get avisoRespaldoDetalle;
+
+  /// No description provided for @respaldoHace.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =1{Tu último respaldo es de ayer} other{Tu último respaldo es de hace {dias} días}}'**
+  String respaldoHace(int dias);
+
   /// No description provided for @respaldo.
   ///
   /// In es, this message translates to:

@@ -8,6 +8,12 @@ set -euo pipefail
 permitidos=(
   # Lo crea AndroidX para uso interno de la app. No da acceso a nada.
   app.rodaje.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+  # Recordatorios. Android pregunta al usuario cuando los activa, no antes.
+  android.permission.POST_NOTIFICATIONS
+  # Volver a programarlos al reiniciar el teléfono.
+  android.permission.RECEIVE_BOOT_COMPLETED
+  # Lo añade la biblioteca de notificaciones para que puedan vibrar.
+  android.permission.VIBRATE
 )
 
 apk=${1:?Uso: $0 <archivo.apk>}

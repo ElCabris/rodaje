@@ -2,7 +2,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:motor/motor.dart';
 
+import '../../../data/db/ajustes.dart';
 import '../../../data/db/base.dart';
 import '../../../data/respaldo/respaldo.dart';
 import '../domain/respaldo.dart';
@@ -45,10 +47,21 @@ final class RespaldosEnArchivo implements Respaldos {
   }
 
   @override
-  Future<bool> exportar({String? contrasena}) async => guardar(
-    nombreRespaldo(DateTime.now()),
-    await crearRespaldo(await base(), contrasena: contrasena),
-  );
+  Future<bool> exportar({String? contrasena}) async {
+    final base = await this.base();
+    final ajustes = Ajustes(base);
+    // Antes de crearlo: lo que se anote mientras tanto queda sin respaldar.
+    final hasta = await ajustes.ultimoRenglon();
+    final ahora = DateTime.now();
+    final guardado = await guardar(
+      nombreRespaldo(ahora),
+      await crearRespaldo(base, contrasena: contrasena),
+    );
+    if (guardado) {
+      await ajustes.anotarRespaldo(Fecha.deInstante(ahora), hasta: hasta);
+    }
+    return guardado;
+  }
 
   @override
   Future<Uint8List?> elegirArchivo() => elegir();

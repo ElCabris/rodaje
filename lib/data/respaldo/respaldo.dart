@@ -8,6 +8,7 @@ import 'package:drift/remote.dart';
 import 'package:motor/motor.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../db/ajustes.dart';
 import '../db/apertura.dart';
 import '../db/base.dart';
 import '../db/base_antigua.dart';
@@ -284,6 +285,8 @@ Future<File> reemplazarBase(
   ];
   await actual.close();
 
+  // Lo que se restaura ya está respaldado: no hay que recordarlo.
+  final creado = '${Fecha.deInstante(lista.resumen.creado.toLocal())}';
   final ruta = archivo.path, temporal = lista._temporal.path;
   final hex = clave?.hex;
   await Isolate.run(() {
@@ -298,6 +301,12 @@ Future<File> reemplazarBase(
           a,
         );
       }
+      nueva.execute(
+        'INSERT OR REPLACE INTO app_settings ("key", value_json) VALUES '
+        '(?, json_quote(?)), (?, (SELECT json_quote(CAST(coalesce(max(seq), 0) '
+        'AS TEXT)) FROM change_log))',
+        [Ajustes.respaldoFecha, creado, Ajustes.respaldoRenglon],
+      );
     } finally {
       nueva.close();
     }

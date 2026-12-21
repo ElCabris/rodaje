@@ -127,7 +127,19 @@ void main() {
     expect(await apodos(base), ['La Negra']);
     expect(await base.select(base.changeLog).get(), antes);
     expect(await base.select(base.entries).get(), hasLength(3));
-    expect(await Ajustes(base).leer(Ajustes.dispositivo), 'dos');
+    final ajustes = Ajustes(base);
+    expect(await ajustes.leer(Ajustes.dispositivo), 'dos');
+    expect(
+      (
+        await ajustes.leer(Ajustes.respaldoFecha),
+        await ajustes.leer(Ajustes.respaldoRenglon),
+      ),
+      (
+        '${Fecha.deInstante(DateTime.now())}',
+        '${await ajustes.ultimoRenglon()}',
+      ),
+      reason: 'lo restaurado ya está respaldado',
+    );
 
     final copia = await abrirBase(previa);
     expect(await apodos(copia), ['Otra']);

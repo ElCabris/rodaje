@@ -18,7 +18,9 @@ import 'features/fuel/domain/consumo_de_moto.dart';
 import 'features/fuel/domain/tanqueada.dart';
 import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
+import 'features/settings/data/avisos_drift.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
+import 'features/settings/domain/recordatorio.dart';
 import 'features/settings/domain/respaldo.dart';
 import 'features/timeline/data/bitacora_drift.dart';
 import 'features/timeline/domain/registro.dart';
@@ -46,7 +48,8 @@ final class Entorno {
     : motos = MotosDrift(base, escritor),
       bitacora = BitacoraDrift(base, escritor),
       combustible = CombustibleDrift(base, escritor),
-      gastos = GastosDrift(base, escritor);
+      gastos = GastosDrift(base, escritor),
+      avisos = AvisosDrift(base);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
     final ajustes = Ajustes(base);
@@ -66,6 +69,7 @@ final class Entorno {
   final RepositorioBitacora bitacora;
   final RepositorioCombustible combustible;
   final RepositorioGastos gastos;
+  final RepositorioAvisos avisos;
 }
 
 final hoyProvider = Provider<Fecha Function()>(

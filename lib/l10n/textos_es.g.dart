@@ -761,6 +761,71 @@ class TextosEs extends Textos {
   String get periodoAlReves => 'Debe terminar después de empezar';
 
   @override
+  String get avisos => 'Avisos';
+
+  @override
+  String get avisosDetalle => 'Qué recordar y cómo';
+
+  @override
+  String get canalDeAvisos => 'Recordatorios';
+
+  @override
+  String get avisosEnTelefono => 'Avisar con notificaciones';
+
+  @override
+  String get avisosEnTelefonoDetalle =>
+      'Llegan hacia las 9 de la mañana aunque la app esté cerrada. Salen de este teléfono, sin Internet.';
+
+  @override
+  String get avisosBloqueados =>
+      'Android los tiene bloqueados. Actívalos en Ajustes → Aplicaciones → Rodaje → Notificaciones.';
+
+  @override
+  String get recordarRespaldo => 'Recordar el respaldo';
+
+  @override
+  String get cadaNunca => 'Nunca';
+
+  @override
+  String get cadaSemana => 'Cada semana';
+
+  @override
+  String get cadaMes => 'Cada mes';
+
+  @override
+  String get cadaTrimestre => 'Cada 3 meses';
+
+  @override
+  String get recordarRespaldoDetalle =>
+      'Solo si hay algo nuevo que guardar. También lo verás en Inicio.';
+
+  @override
+  String ultimoRespaldo(String fecha) {
+    return 'Último respaldo: $fecha';
+  }
+
+  @override
+  String get sinRespaldo => 'Todavía no has guardado un respaldo';
+
+  @override
+  String get avisoRespaldo => 'Haz un respaldo de tu moto';
+
+  @override
+  String get avisoRespaldoDetalle =>
+      'Hay registros que solo están en este teléfono. Si se pierde, se pierden con él.';
+
+  @override
+  String respaldoHace(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Tu último respaldo es de hace $dias días',
+      one: 'Tu último respaldo es de ayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get respaldo => 'Respaldo';
 
   @override

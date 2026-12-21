@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:motor/motor.dart';
 
+import '../../../avisos.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
@@ -27,6 +28,7 @@ class Inicio extends ConsumerWidget {
     final hoy = ref.watch(hoyProvider)();
     final ultimo = linea.where((r) => r.totalM != null).lastOrNull;
     final sinTanqueadas = ref.watch(tanqueadasProvider).value?.isEmpty ?? true;
+    final respaldo = ref.watch(ajustesDeAvisosProvider).value?.respaldo;
     final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -50,6 +52,20 @@ class Inicio extends ConsumerWidget {
                   final dias => t.actualizadoHace(dias),
                 }),
               ],
+            ),
+          ),
+        if (respaldo != null && respaldo.atrasado(hoy))
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.save_outlined),
+              title: Text(t.avisoRespaldo),
+              subtitle: Text(
+                respaldo.ultimo == null
+                    ? t.sinRespaldo
+                    : t.respaldoHace(respaldo.ultimo!.diasHasta(hoy)),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(Rutas.respaldo),
             ),
           ),
         if (marcados > 0)
