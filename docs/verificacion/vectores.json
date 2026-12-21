@@ -508,5 +508,329 @@
    },
    "delta": 0.33333333333333326
   }
+ },
+ "valoracion": {
+  "hoy": "2026-12-21",
+  "comparables": [
+   {
+    "id": "c1",
+    "fecha": "2026-11-30",
+    "precio": 890000000,
+    "anio": 2022,
+    "km_m": 15200000
+   },
+   {
+    "id": "c2",
+    "fecha": "2026-11-02",
+    "precio": 840000000,
+    "anio": 2021,
+    "km_m": 24800000
+   },
+   {
+    "id": "c3",
+    "fecha": "2026-10-15",
+    "precio": 930000000,
+    "anio": 2023,
+    "km_m": 12100000
+   },
+   {
+    "id": "c4",
+    "fecha": "2026-09-20",
+    "precio": 810000000,
+    "anio": 2021,
+    "km_m": 31500000
+   },
+   {
+    "id": "c5",
+    "fecha": "2026-08-28",
+    "precio": 870000000,
+    "anio": 2022,
+    "km_m": 19000000
+   },
+   {
+    "id": "c6",
+    "fecha": "2026-08-01",
+    "precio": 790000000,
+    "anio": 2020,
+    "km_m": 36000000
+   },
+   {
+    "id": "c7",
+    "fecha": "2026-07-10",
+    "precio": 900000000,
+    "anio": 2023,
+    "km_m": 16400000
+   },
+   {
+    "id": "c8",
+    "fecha": "2026-06-28",
+    "precio": 860000000,
+    "anio": 2022,
+    "km_m": 22900000
+   },
+   {
+    "id": "c9",
+    "fecha": "2026-06-20",
+    "precio": 820000000,
+    "anio": 2022,
+    "km_m": 27300000
+   },
+   {
+    "id": "c10",
+    "fecha": "2026-11-20",
+    "precio": 650000000,
+    "anio": 2019,
+    "km_m": 40000000
+   },
+   {
+    "id": "c11",
+    "fecha": "2026-12-28",
+    "precio": 800000000,
+    "anio": 2022,
+    "km_m": 20000000
+   },
+   {
+    "id": "c12",
+    "fecha": "2026-10-01",
+    "precio": 880000000,
+    "anio": null,
+    "km_m": 18000000
+   },
+   {
+    "id": "c13",
+    "fecha": "2026-12-01",
+    "precio": 850000000,
+    "anio": 2022,
+    "km_m": null
+   }
+  ],
+  "casos": [
+   {
+    "entrada": [
+     "c1",
+     "c2"
+    ],
+    "anio": 2022,
+    "km_m": null,
+    "declarados": [],
+    "n": 2,
+    "vigentes": [
+     "c1",
+     "c2"
+    ]
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c10"
+    ],
+    "anio": 2022,
+    "km_m": null,
+    "declarados": [],
+    "n": 3,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3"
+    ],
+    "bajo": 840000000,
+    "alto": 930000000,
+    "por_km": false,
+    "baja": true,
+    "ajustes": {}
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6"
+    ],
+    "anio": 2022,
+    "km_m": null,
+    "declarados": [
+     [
+      "Llanta trasera por cambiar",
+      -0.05
+     ],
+     [
+      "Accesorios",
+      0.02
+     ]
+    ],
+    "n": 6,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6"
+    ],
+    "bajo": 817500000,
+    "alto": 885000000,
+    "por_km": false,
+    "baja": false,
+    "ajustes": {
+     "Llanta trasera por cambiar": [
+      -40875000,
+      -44250000
+     ],
+     "Accesorios": [
+      16350000,
+      17700000
+     ]
+    }
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c9",
+     "c10",
+     "c11",
+     "c12"
+    ],
+    "anio": 2022,
+    "km_m": 21500000,
+    "declarados": [],
+    "n": 9,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c12"
+    ],
+    "bajo": 858076998,
+    "alto": 869429234,
+    "por_km": true,
+    "baja": false,
+    "ajustes": {}
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c9",
+     "c10",
+     "c11",
+     "c12"
+    ],
+    "anio": 2022,
+    "km_m": 45000000,
+    "declarados": [],
+    "n": 9,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c12"
+    ],
+    "bajo": 840000000,
+    "alto": 890000000,
+    "por_km": false,
+    "baja": false,
+    "ajustes": {}
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c9",
+     "c10",
+     "c11",
+     "c12",
+     "c13"
+    ],
+    "anio": 2022,
+    "km_m": 21500000,
+    "declarados": [],
+    "n": 10,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c12",
+     "c13"
+    ],
+    "bajo": 842500000,
+    "alto": 887500000,
+    "por_km": false,
+    "baja": false,
+    "ajustes": {}
+   },
+   {
+    "entrada": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c9",
+     "c10",
+     "c11"
+    ],
+    "anio": null,
+    "km_m": null,
+    "declarados": [],
+    "n": 9,
+    "vigentes": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c10"
+    ],
+    "bajo": 810000000,
+    "alto": 890000000,
+    "por_km": false,
+    "baja": false,
+    "ajustes": {}
+   }
+  ]
  }
 }

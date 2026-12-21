@@ -210,6 +210,13 @@ Siempre se recalculan con los datos de ahora. Se guardan (`anomalies`, y sus reg
 | 5 o más | Percentiles 25–75 |
 | 8 o más, con kilometraje | Se añade el ajuste por km (pendiente Theil-Sen), solo si el precio baja con los km y la moto está dentro del rango de km observado |
 
+- **Vigentes**: vistos hace 180 días o menos, nunca en una fecha futura. Un comparable sin año cuenta, y si la moto no tiene año no se filtra por año.
+- **Percentiles** con interpolación lineal, como en el resto de este documento. Los extremos se redondean a la unidad de la moneda guardada.
+- **Ajuste por km**: exige que todos los vigentes digan su kilometraje. Con la pendiente *b* de Theil-Sen (precio contra metros), cada precio se lleva a los km de la moto: *pᵢ + b · (km_moto − kmᵢ)*. El rango sale de esos precios llevados. Si un solo comparable no dice sus km, no se ajusta nada.
+- **Ajustes declarados**: cada porcentaje se aplica a cada extremo y se muestra en su renglón.
+
+Ejemplo ficticio, del verificador: con nueve vigentes de $7.900.000 a $9.300.000, una moto de 2022 con 21.500 km y una pendiente de −$54.779 por cada 1.000 km, el rango es $8.580.770 – $8.694.292. Con la misma moto en 45.000 km, fuera de lo visto, no se ajusta: $8.400.000 – $8.900.000.
+
 El usuario registra cada comparable con precio, fecha y fuente. Los ajustes por estado, accesorios o reparaciones pendientes son porcentajes que él declara, y aparecen como renglones separados. Los anuncios son precios **pedidos**, no pagados, y el informe lo advierte.
 
 El informe muestra en bloques distintos el **valor comercial estimado** y el **dinero invertido**. La inversión no eleva el rango por sí sola.

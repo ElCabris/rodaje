@@ -5,7 +5,7 @@ No es código de producto. Es la implementación de referencia contra la que se
 contrastará el motor en Dart. Genera vectores.json (casos de prueba compartidos).
 Uso:  python3 verificar_spec.py            (solo stdlib + numpy para la simulación)
 """
-import calendar, json, sqlite3, statistics as st
+import calendar, json, math, sqlite3, statistics as st
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -224,6 +224,68 @@ corta = simulate(.08, nb=5)
 print(f"      {'base de solo 5 ventanas, var. 8 %':<38}" + "".join(f"{100*v:11.2f} %" for v in corta))
 check("advertencia falsa < 1 % con variación de hasta 8 %", SIM["variación normal 8 %"][2] < .01)
 
+# ───────── 6. Valoración para la venta ─────────
+def rnd(x):
+    """Redondeo a la unidad, la mitad lejos de cero (como `round` de Dart)."""
+    return int(math.copysign(math.floor(abs(x) + 0.5), x))
+def pct(v, q):
+    """Percentil con interpolación lineal (el de NumPy por defecto)."""
+    v = sorted(v); r = (len(v) - 1) * q / 100; i = math.floor(r)
+    return v[-1] if i + 1 >= len(v) else v[i] + (v[i + 1] - v[i]) * (r - i)
+def theil_sen(x, y):
+    s = [(y[j] - y[i]) / (x[j] - x[i]) for i in range(len(x)) for j in range(i + 1, len(x)) if x[i] != x[j]]
+    return pct(s, 50) if s else None
+def rango_venta(comps, hoy, anio=None, km=None, ajustes=()):
+    """Rango de precio pedido para la moto. None si hay menos de 3 comparables vigentes."""
+    v = [c for c in comps if c["fecha"] <= hoy and (hoy - c["fecha"]).days <= 180
+         and (anio is None or c["anio"] is None or abs(c["anio"] - anio) <= 2)]
+    res = dict(n=len(v), vigentes=[c["id"] for c in v])
+    if len(v) < 3: return res
+    precios, por_km = [c["precio"] for c in v], False
+    kms = [c["km_m"] for c in v]
+    if km is not None and len(v) >= 8 and None not in kms and min(kms) <= km <= max(kms):
+        b = theil_sen(kms, precios)
+        if b is not None and b < 0:
+            precios, por_km = [p + b * (km - k) for p, k in zip(precios, kms)], True
+    lo, hi = (0, 100) if len(v) < 5 else (25, 75)
+    bajo, alto = rnd(pct(precios, lo)), rnd(pct(precios, hi))
+    return res | dict(bajo=bajo, alto=alto, por_km=por_km, baja=len(v) < 5,
+                      ajustes={e: [rnd(bajo * f), rnd(alto * f)] for e, f in ajustes})
+HOY_V = date(2026, 12, 21)
+C = [dict(id=i, fecha=f, precio=p * 100, anio=y, km_m=None if k is None else k * 1000) for i, f, p, y, k in (
+    ("c1", date(2026, 11, 30), 8_900_000, 2022, 15_200), ("c2", date(2026, 11, 2), 8_400_000, 2021, 24_800),
+    ("c3", date(2026, 10, 15), 9_300_000, 2023, 12_100), ("c4", date(2026, 9, 20), 8_100_000, 2021, 31_500),
+    ("c5", date(2026, 8, 28), 8_700_000, 2022, 19_000), ("c6", date(2026, 8, 1), 7_900_000, 2020, 36_000),
+    ("c7", date(2026, 7, 10), 9_000_000, 2023, 16_400), ("c8", date(2026, 6, 28), 8_600_000, 2022, 22_900),
+    ("c9", date(2026, 6, 20), 8_200_000, 2022, 27_300), ("c10", date(2026, 11, 20), 6_500_000, 2019, 40_000),
+    ("c11", date(2026, 12, 28), 8_000_000, 2022, 20_000), ("c12", date(2026, 10, 1), 8_800_000, None, 18_000),
+    ("c13", date(2026, 12, 1), 8_500_000, 2022, None))]
+def de(*ids): return [c for c in C if c["id"] in ids]
+AJ = (("Llanta trasera por cambiar", -0.05), ("Accesorios", 0.02))
+V_CASOS = [dict(entrada=ids, anio=y, km_m=k, declarados=[list(a) for a in aj], **rango_venta(de(*ids), HOY_V, y, k, aj))
+           for ids, y, k, aj in (
+    (("c1", "c2"), 2022, None, ()),
+    (("c1", "c2", "c3", "c10"), 2022, None, ()),
+    (("c1", "c2", "c3", "c4", "c5", "c6"), 2022, None, AJ),
+    (tuple(f"c{i}" for i in range(1, 13)), 2022, 21_500_000, ()),
+    (tuple(f"c{i}" for i in range(1, 13)), 2022, 45_000_000, ()),
+    (tuple(f"c{i}" for i in range(1, 14)), 2022, 21_500_000, ()),
+    (tuple(f"c{i}" for i in range(1, 12)), None, None, ()))]
+v0, v1, v2, v3, v4, v5, v6 = V_CASOS
+check("con 2 comparables no hay precio", "bajo" not in v0 and v0["n"] == 2)
+check("los de hace más de 180 días, futuros o de otro año no cuentan", v3["vigentes"] == ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c12"],
+      "c9 tiene 184 días, c10 es de 3 años antes, c11 es futuro; c12 no dice el año y cuenta")
+check("con 3 o 4, mínimo y máximo", (v1["n"], v1["bajo"], v1["alto"], v1["baja"]) == (3, 840_000_000, 930_000_000, True), "$8.400.000 – $9.300.000, baja confianza")
+check("con 5 o más, percentiles 25 y 75", (v2["bajo"], v2["alto"]) == (rnd(pct([p["precio"] for p in de("c1", "c2", "c3", "c4", "c5", "c6")], 25)), rnd(pct([p["precio"] for p in de("c1", "c2", "c3", "c4", "c5", "c6")], 75))),
+      f"${v2['bajo'] / 100:,.0f} – ${v2['alto'] / 100:,.0f}")
+check("los ajustes declarados van aparte", v2["ajustes"]["Llanta trasera por cambiar"] == [rnd(-0.05 * v2["bajo"]), rnd(-0.05 * v2["alto"])])
+pend = theil_sen([c["km_m"] for c in de(*v3["vigentes"])], [c["precio"] for c in de(*v3["vigentes"])])
+check("con 8 o más y km, se lleva cada precio al km de la moto", v3["por_km"] and pend < 0,
+      f"${-pend * 1000 * 1000 / 100:,.0f} menos por cada 1.000 km; ${v3['bajo'] / 100:,.0f} – ${v3['alto'] / 100:,.0f}")
+check("no se extrapola fuera de los km vistos", not v4["por_km"])
+check("si a uno le falta el km, no se ajusta", v5["n"] == 10 and not v5["por_km"])
+check("sin el año de la moto no se filtra por año", v6["n"] == 9 and "c10" in v6["vigentes"], "c10 entra")
+
 # ───────── Vectores compartidos ─────────
 (HERE / "vectores.json").write_text(json.dumps({
     "nota": "Datos ficticios de prueba. No representan consumos reales de ninguna moto.",
@@ -254,5 +316,6 @@ check("advertencia falsa < 1 % con variación de hasta 8 %", SIM["variación nor
                      for p, m, h in ((q4, 3, date(2026, 12, 21)), (q4, 3, date(2026, 12, 31)), (q3, 3, date(2026, 12, 21)), (q4, 12, date(2026, 10, 1)),
                                      ((date(2026, 3, 1), date(2026, 4, 1)), 1, date(2026, 3, 30)), ((date(2024, 1, 1), date(2025, 1, 1)), 12, date(2024, 3, 1)))],
         "costos": {"a": ga, "km_a": ka, "b": gb, "km_b": kb, "diferencias": dif, "delta": pa / pb - 1}},
+    "valoracion": {"hoy": str(HOY_V), "comparables": [c | dict(fecha=str(c["fecha"])) for c in C], "casos": V_CASOS},
 }, ensure_ascii=False, indent=1) + "\n")
 print(f"\n{OK} comprobaciones superadas; vectores.json escrito")

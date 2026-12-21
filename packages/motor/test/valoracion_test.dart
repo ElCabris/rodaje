@@ -1,6 +1,8 @@
 import 'package:motor/motor.dart';
 import 'package:test/test.dart';
 
+import 'vectores.dart';
+
 void main() {
   final hoy = Fecha(2026, 12, 21);
   List<PrecioVisto> vistos(List<int> precios, {List<int>? km, Fecha? el}) => [
@@ -75,5 +77,48 @@ void main() {
     expect((r.bajo, r.alto), (1000, 2000));
     expect(r.ajustes['Llanta trasera por cambiar'], (-50, -100));
     expect((r.bajoFinal, r.altoFinal), (970, 1940));
+  });
+
+  group('vectores de la especificación', () {
+    final v = mapa(vectores['valoracion']);
+    final hoy = fecha(v['hoy']);
+    final todos = {
+      for (final c in mapas(v['comparables']))
+        c['id']! as String: PrecioVisto(
+          id: c['id']! as String,
+          fecha: fecha(c['fecha']),
+          precio: c['precio']! as int,
+          anio: c['anio'] as int?,
+          odometroM: c['km_m'] as int?,
+        ),
+    };
+    for (final (i, caso) in mapas(v['casos']).indexed) {
+      test('caso ${i + 1}: ${caso['n']} vigentes', () {
+        final r = estimarRangoVenta(
+          [for (final id in caso['entrada']! as List<Object?>) todos[id]!],
+          hoy: hoy,
+          anio: caso['anio'] as int?,
+          odometroM: caso['km_m'] as int?,
+          ajustes: [
+            for (final a in filas(caso['declarados']))
+              AjusteDeclarado(a[0]! as String, (a[1]! as num).toDouble()),
+          ],
+        );
+        expect(r.n, caso['n']);
+        if (!caso.containsKey('bajo')) {
+          expect(r.valor, isNull);
+          return;
+        }
+        final rango = r.valor!;
+        expect(r.registros, caso['vigentes']);
+        expect((rango.bajo, rango.alto), (caso['bajo'], caso['alto']));
+        expect(rango.ajustadoPorKm, caso['por_km']);
+        expect(r.calidad == Calidad.baja, caso['baja']);
+        expect({
+          for (final MapEntry(:key, :value) in rango.ajustes.entries)
+            key: [value.$1, value.$2],
+        }, caso['ajustes']);
+      });
+    }
   });
 }
