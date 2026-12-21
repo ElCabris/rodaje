@@ -166,6 +166,8 @@ void main() {
     await m.escribir('Última lectura del tablero viejo', '10.350');
     await m.tocar('Continuar');
     await m.tocar('Confirmar el cambio');
+    await esperar('Tablero cambiado');
+    await m.bajarHasta('Tableros');
     await esperar('Tablero 2');
 
     // 60 km en el tablero viejo y 145 en el nuevo.
@@ -186,6 +188,13 @@ void main() {
     await m.tocar('Inicio');
     await esperar('2 tanques válidos');
     expect(find.text(r'$ 114.400'), findsNWidgets(2));
+
+    await m.tocar('Análisis');
+    await m.tocar('Costo por km');
+    await esperar('/km');
+    expect(find.text('Comparar con'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     await m.tocar('Moto');
     await m.tocar('Respaldo');
