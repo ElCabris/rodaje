@@ -2,7 +2,7 @@
 
 Aplicación móvil open source y offline-first para llevar el historial técnico, operativo y financiero de una o varias motocicletas.
 
-**Estado:** fase 1. Se puede registrar el uso diario (tanqueadas, gastos, odómetro), ver el consumo y respaldar o restaurar todo. Todavía no se ha probado en un teléfono físico.
+**Estado:** fase 2, en curso. Se puede registrar el uso diario (tanqueadas, gastos, odómetro) y los mantenimientos con sus repuestos y facturas, ver el consumo, saber qué le toca a cada moto y respaldar o restaurar todo. Todavía no se ha probado en un teléfono físico.
 
 ## Documentos
 
@@ -15,6 +15,7 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 7. [Puntos de extensión](docs/07-extensiones.md)
 8. [Resultados de la fase 0](docs/08-fase-0.md)
 9. [Resultados de la fase 1](docs/09-fase-1.md)
+10. [Resultados de la fase 2](docs/10-fase-2.md)
 
 El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 
@@ -50,7 +51,7 @@ Las reglas para contribuir están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Cifrado tipo SQLCipher | SQLite3MultipleCiphers | Es lo que recomienda drift, no enlaza OpenSSL en Android y sigue versiones más recientes de SQLite |
 | Estados `pendiente`, `próximo`, `vencido` | Se añade `sin base` | Sin última fecha conocida, el vencimiento sería inventado |
 | Rangos de consumo por cilindraje | Solo historial propio o fuente citada | Los requisitos prohíben datos inventados |
-| Recordatorios por km | Aviso en la fecha prevista según km/día | El teléfono no conoce el odómetro |
+| Recordatorios por km | Aviso en la fecha prevista según km/día, contada desde la última lectura | El teléfono no conoce el odómetro |
 | Valoración automática para la venta | Rango a partir de 3 comparables registrados | No hay una fuente abierta de precios confiable |
 
 ## Orden de construcción

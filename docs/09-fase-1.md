@@ -50,7 +50,7 @@ adb -s <dispositivo> shell cat /proc/meminfo | head -1
 
 ### 2. Medir el cifrado y la restauración
 
-- [ ] Ejecutar la medición en modo profile. Crea una base ficticia de 2.000 registros en la carpeta temporal y no lee la tuya:
+- [ ] Ejecutar la medición en modo profile. Crea una base ficticia de 2.000 registros y 60 fotos en la carpeta temporal y no lee la tuya:
 
   ```
   flutter run --profile -t tool/medir_respaldo.dart -d <dispositivo>

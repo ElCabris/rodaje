@@ -39,7 +39,8 @@ Contrato común de resultados: `valor`, `calidad`, `n` (tamaño de muestra), `pe
 | Módulo | Responsabilidad |
 |---|---|
 | `db` | Esquema, migraciones, DAOs, escritura en `change_log` dentro de cada transacción |
-| `adjuntos` | Archivos nombrados por SHA-256, limpieza de EXIF, miniaturas, borrado de huérfanos |
+| `adjuntos` | Fotos nombradas por su SHA-256, limpieza de EXIF y demás metadatos, borrado de las que nadie usa |
+| `avisos` | Notificaciones locales. `lib/avisos.dart` decide cuáles a partir de los datos |
 | `csv` | Exportar e importar con vista previa; neutraliza celdas que empiezan por `=`, `+`, `-` o `@` |
 | `pdf` | Informe vectorial a partir de un modelo **ya anonimizado** |
 | `respaldo` | Crear, verificar y restaurar |
