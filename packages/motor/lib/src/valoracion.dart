@@ -2,6 +2,15 @@ import 'estadistica.dart';
 import 'fecha.dart';
 import 'resultado.dart';
 
+/// Un anuncio más antiguo ya no dice cuánto vale la moto hoy.
+const vigenciaAnunciosDias = 180;
+
+/// Años de diferencia con la moto que todavía se comparan.
+const toleranciaAniosAnuncios = 2;
+
+/// Con menos no se da precio.
+const minimoComparables = 3;
+
 /// Un precio de venta visto por el usuario, del mismo modelo de moto. Suele ser
 /// un precio **pedido**, no pagado.
 final class PrecioVisto {
@@ -60,8 +69,8 @@ Resultado<RangoVenta> estimarRangoVenta(
   int? anio,
   int? odometroM,
   List<AjusteDeclarado> ajustes = const [],
-  int vigenciaDias = 180,
-  int toleranciaAnios = 2,
+  int vigenciaDias = vigenciaAnunciosDias,
+  int toleranciaAnios = toleranciaAniosAnuncios,
 }) {
   final v = [
     for (final c in vistos)
@@ -72,7 +81,7 @@ Resultado<RangoVenta> estimarRangoVenta(
               (c.anio! - anio).abs() <= toleranciaAnios))
         c,
   ];
-  if (v.length < 3) {
+  if (v.length < minimoComparables) {
     return Resultado.sinCifra(Motivo.muestraInsuficiente, n: v.length);
   }
   final porKm = _ajustarPorKm(v, odometroM);
