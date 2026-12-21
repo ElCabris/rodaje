@@ -1,0 +1,39 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android
+/android/.gradle/
+/android/captures/
+/android/local.properties
+/android/key.properties
+/android/app/debug
+/android/app/profile
+/android/app/release
+*.jks
+*.keystore
+
+# Fuentes nativas descargadas (ver tool/obtener_sqlite3mc.sh)
+/third_party/
+
+# Datos de usuario: nunca se versionan
+*.db
+*.db-shm
+*.db-wal
+*.rodaje
+
+# Python
+__pycache__/
+
+# Editores y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.swp
