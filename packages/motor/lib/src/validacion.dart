@@ -35,14 +35,6 @@ final class Hallazgo {
   String toString() => '${codigo.name}:${gravedad.name}';
 }
 
-enum UnidadVolumen {
-  galon(mlPorGalon),
-  litro(1000);
-
-  const UnidadVolumen(this.ml);
-  final double ml;
-}
-
 Hallazgo? validarFecha(Fecha fecha, {required Fecha hoy}) =>
     fecha > hoy ? const Hallazgo(Codigo.v2, Gravedad.bloquea) : null;
 

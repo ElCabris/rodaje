@@ -5,6 +5,14 @@ library;
 /// Mililitros de un galón estadounidense, el que se usa en Colombia. Es exacto.
 const double mlPorGalon = 3785.411784;
 
+enum UnidadVolumen {
+  galon(mlPorGalon),
+  litro(1000);
+
+  const UnidadVolumen(this.ml);
+  final double ml;
+}
+
 int galonesAMl(num galones) => (galones * mlPorGalon).round();
 double mlAGalones(int ml) => ml / mlPorGalon;
 
