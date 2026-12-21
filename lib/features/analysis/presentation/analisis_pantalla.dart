@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
@@ -8,6 +9,7 @@ import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_analisis.dart';
 import '../../../l10n/textos_consumo.dart';
 import '../../../rutas.dart';
+import '../domain/alertas.dart';
 import '../domain/costos.dart';
 
 /// Resumen de lo que dicen los datos de la moto activa.
@@ -32,9 +34,26 @@ class AnalisisPantalla extends ConsumerWidget {
     final porKm = costos?.operativo.porKm;
     final propiedad = ref.watch(propiedadProvider);
     final rendimiento = consumo.promedio.valor;
+    final nuevas = (ref.watch(alertasProvider) ?? const <AlertaDeMoto>[])
+        .where((a) => a.estado == EstadoAlerta.nueva)
+        .length;
+    final validos = consumo.ventanas.where((w) => w.esDefinitiva).length;
+    final desde = PicoConsumo.baseMinima + 1;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _Tarjeta(
+          icono: nuevas == 0
+              ? Icons.notifications_none
+              : Icons.notification_important_outlined,
+          titulo: t.alertas,
+          valor: nuevas == 0 ? null : t.alertasPorRevisar(nuevas),
+          detalle: [
+            if (nuevas == 0) t.nadaFueraDeLoHabitual,
+            if (validos < desde) t.consumoSeRevisaDesde(desde, validos),
+          ],
+          ruta: Rutas.alertas,
+        ),
         _Tarjeta(
           icono: Icons.route_outlined,
           titulo: t.costoPorKm,

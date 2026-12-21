@@ -5,6 +5,8 @@ import 'package:motor/motor.dart';
 
 import 'armazon.dart';
 import 'composicion.dart';
+import 'features/analysis/presentation/alerta_pantalla.dart';
+import 'features/analysis/presentation/alertas_pantalla.dart';
 import 'features/analysis/presentation/analisis_pantalla.dart';
 import 'features/analysis/presentation/costo_km_pantalla.dart';
 import 'features/analysis/presentation/propiedad_pantalla.dart';
@@ -39,6 +41,8 @@ abstract final class Rutas {
   static const costoKmDelMes = '$costoKm?rango=mes';
   static const propiedad = '/propiedad';
   static const valor = '/valor';
+  static const alertas = '/alertas';
+  static const _alerta = '/alerta';
   static const cargando = '/cargando';
   static const error = '/error';
   static const bienvenida = '/bienvenida';
@@ -63,6 +67,8 @@ abstract final class Rutas {
   static const avisos = '/avisos';
 
   /// El formulario del taller con un trabajo ya puesto.
+  static String alerta(String id) => '$_alerta?id=$id';
+
   static String tallerCon(String procedimientoId) =>
       '$taller?trabajo=$procedimientoId';
 
@@ -168,6 +174,12 @@ final rutasProvider = Provider<GoRouter>((ref) {
               Rango.values.asNameMap()[estado.uri.queryParameters['rango']] ??
               Rango.trimestre,
         ),
+      ),
+      GoRoute(path: Rutas.alertas, builder: (_, _) => const AlertasPantalla()),
+      GoRoute(
+        path: Rutas._alerta,
+        builder: (_, estado) =>
+            AlertaPantalla(estado.uri.queryParameters['id'] ?? ''),
       ),
       GoRoute(
         path: Rutas.propiedad,

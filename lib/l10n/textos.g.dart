@@ -2031,6 +2031,574 @@ abstract class Textos {
   /// **'Vale hoy, según lo que dijiste el {fecha}'**
   String valorActualDel(String fecha);
 
+  /// No description provided for @alertas.
+  ///
+  /// In es, this message translates to:
+  /// **'Alertas'**
+  String get alertas;
+
+  /// No description provided for @alertasPorRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 alerta por revisar} other{{n} alertas por revisar}}'**
+  String alertasPorRevisar(int n);
+
+  /// No description provided for @nadaFueraDeLoHabitual.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada fuera de lo habitual en lo que se puede revisar.'**
+  String get nadaFueraDeLoHabitual;
+
+  /// No description provided for @consumoSeRevisaDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'El consumo se revisa desde el tanque válido número {desde}; llevas {n}.'**
+  String consumoSeRevisaDesde(int desde, int n);
+
+  /// No description provided for @alertasNuevas.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get alertasNuevas;
+
+  /// No description provided for @alertasConfirmadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmadas'**
+  String get alertasConfirmadas;
+
+  /// No description provided for @alertasAnteriores.
+  ///
+  /// In es, this message translates to:
+  /// **'Anteriores ({n})'**
+  String alertasAnteriores(int n);
+
+  /// No description provided for @queSeRevisa.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se revisa'**
+  String get queSeRevisa;
+
+  /// No description provided for @revisaConsumo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumo: cada tanque frente a los 8 anteriores, desde el tanque válido número {desde}.'**
+  String revisaConsumo(int desde);
+
+  /// No description provided for @revisaTendencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tendencia del consumo: los últimos {n} tanques.'**
+  String revisaTendencia(int n);
+
+  /// No description provided for @revisaPiezas.
+  ///
+  /// In es, this message translates to:
+  /// **'Repuestos: si uno dura menos de la mitad de su plan o de lo que duró antes.'**
+  String get revisaPiezas;
+
+  /// No description provided for @revisaReparaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparaciones: los últimos {reciente} frente a los {previo} anteriores.'**
+  String revisaReparaciones(String reciente, String previo);
+
+  /// No description provided for @revisaMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimientos vencidos según tus planes.'**
+  String get revisaMantenimiento;
+
+  /// No description provided for @revisaGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto: el último mes completo frente a los anteriores, con al menos {n} meses.'**
+  String revisaGasto(int n);
+
+  /// No description provided for @noEsDiagnostico.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una diferencia estadística, no un diagnóstico.'**
+  String get noEsDiagnostico;
+
+  /// No description provided for @detectadaEl.
+  ///
+  /// In es, this message translates to:
+  /// **'detectada el {fecha}'**
+  String detectadaEl(String fecha);
+
+  /// No description provided for @alertaNoEsta.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta alerta ya no está.'**
+  String get alertaNoEsta;
+
+  /// No description provided for @nivelInformativo.
+  ///
+  /// In es, this message translates to:
+  /// **'Para tener en cuenta'**
+  String get nivelInformativo;
+
+  /// No description provided for @nivelAdvertencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencia'**
+  String get nivelAdvertencia;
+
+  /// No description provided for @nivelPrioritaria.
+  ///
+  /// In es, this message translates to:
+  /// **'Atención prioritaria'**
+  String get nivelPrioritaria;
+
+  /// No description provided for @estadoNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get estadoNueva;
+
+  /// No description provided for @estadoConfirmada.
+  ///
+  /// In es, this message translates to:
+  /// **'Es real'**
+  String get estadoConfirmada;
+
+  /// No description provided for @estadoConfirmadaPasada.
+  ///
+  /// In es, this message translates to:
+  /// **'Es real; ya no se cumple'**
+  String get estadoConfirmadaPasada;
+
+  /// No description provided for @estadoDescartada.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartada'**
+  String get estadoDescartada;
+
+  /// No description provided for @estadoDescartadaPor.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartada: {razon}'**
+  String estadoDescartadaPor(String razon);
+
+  /// No description provided for @estadoResuelta.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuelta'**
+  String get estadoResuelta;
+
+  /// No description provided for @estadoObsoleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se cumple'**
+  String get estadoObsoleta;
+
+  /// No description provided for @razonTrafico.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráfico'**
+  String get razonTrafico;
+
+  /// No description provided for @razonTerreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Montaña o destapado'**
+  String get razonTerreno;
+
+  /// No description provided for @razonClima.
+  ///
+  /// In es, this message translates to:
+  /// **'Clima'**
+  String get razonClima;
+
+  /// No description provided for @razonCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'Carga o parrillero'**
+  String get razonCarga;
+
+  /// No description provided for @razonRegistroErrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Un registro está mal'**
+  String get razonRegistroErrado;
+
+  /// No description provided for @razonOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra razón'**
+  String get razonOtra;
+
+  /// No description provided for @alertaPico.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumo por encima de lo habitual'**
+  String get alertaPico;
+
+  /// No description provided for @alertaTendencia.
+  ///
+  /// In es, this message translates to:
+  /// **'El consumo viene subiendo'**
+  String get alertaTendencia;
+
+  /// No description provided for @alertaPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'{pieza} dura menos de lo esperado'**
+  String alertaPieza(String pieza);
+
+  /// No description provided for @alertaCorrectivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Más reparaciones que antes'**
+  String get alertaCorrectivos;
+
+  /// No description provided for @alertaOmitido.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido: {trabajo}'**
+  String alertaOmitido(String trabajo);
+
+  /// No description provided for @alertaGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastaste más que de costumbre en {mes}'**
+  String alertaGasto(String mes);
+
+  /// No description provided for @detectadoPico.
+  ///
+  /// In es, this message translates to:
+  /// **'El último tanque rindió {observado} km/gal; lo habitual en tu moto son {habitual}. Gasta un {pct} más por km.'**
+  String detectadoPico(String observado, String habitual, String pct);
+
+  /// No description provided for @tanquesSeguidos.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Pasó en un tanque.} other{Pasó en {n} tanques seguidos.}}'**
+  String tanquesSeguidos(int n);
+
+  /// No description provided for @comparadoConTanques.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparado con tus {n} tanques anteriores.'**
+  String comparadoConTanques(int n);
+
+  /// No description provided for @detectadoTendencia.
+  ///
+  /// In es, this message translates to:
+  /// **'En tus últimos {n} tanques el consumo subió de forma sostenida, cerca de un {pct} en total.'**
+  String detectadoTendencia(int n, String pct);
+
+  /// No description provided for @porAzar.
+  ///
+  /// In es, this message translates to:
+  /// **'Si nada hubiera cambiado, algo así saldría por azar un {p} de las veces.'**
+  String porAzar(String p);
+
+  /// No description provided for @detectadoPieza.
+  ///
+  /// In es, this message translates to:
+  /// **'La última duró {duracion}; se esperaban unos {esperada}.'**
+  String detectadoPieza(String duracion, String esperada);
+
+  /// No description provided for @vecesSeguidas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Pasó una vez.} other{Pasó {n} veces seguidas.}}'**
+  String vecesSeguidas(int n);
+
+  /// No description provided for @detectadoCorrectivos.
+  ///
+  /// In es, this message translates to:
+  /// **'{recientes} reparaciones en los últimos {kmRecientes}; antes, {previos} en {kmPrevios}.'**
+  String detectadoCorrectivos(
+    int recientes,
+    String kmRecientes,
+    int previos,
+    String kmPrevios,
+  );
+
+  /// No description provided for @detectadoOmitido.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pasó un {pct} de su intervalo.'**
+  String detectadoOmitido(String pct);
+
+  /// No description provided for @pasadoKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva {km} de más.'**
+  String pasadoKm(String km);
+
+  /// No description provided for @pasadoDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Lleva 1 día de más.} other{Lleva {n} días de más.}}'**
+  String pasadoDias(int n);
+
+  /// No description provided for @detectadoGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'En {mes} lo recurrente sumó {importe}, un {pct} más que lo habitual ({habitual}).'**
+  String detectadoGasto(
+    String mes,
+    String importe,
+    String habitual,
+    String pct,
+  );
+
+  /// No description provided for @comparadoConMeses.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparado con {n} meses anteriores, en costo causado y sin extraordinarios.'**
+  String comparadoConMeses(int n);
+
+  /// No description provided for @queSeDetecto.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se detectó'**
+  String get queSeDetecto;
+
+  /// No description provided for @registrosDeLaAlerta.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros'**
+  String get registrosDeLaAlerta;
+
+  /// No description provided for @comparadoConRegistros.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Comparado con 1 registro} other{Comparado con {n} registros}}'**
+  String comparadoConRegistros(int n);
+
+  /// No description provided for @causasPosibles.
+  ///
+  /// In es, this message translates to:
+  /// **'Causas posibles'**
+  String get causasPosibles;
+
+  /// No description provided for @causasSinOrden.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin orden de probabilidad: no hay datos para estimarla.'**
+  String get causasSinOrden;
+
+  /// No description provided for @queInspeccionar.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué inspeccionar'**
+  String get queInspeccionar;
+
+  /// No description provided for @queHacer.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué hacer'**
+  String get queHacer;
+
+  /// No description provided for @esReal.
+  ///
+  /// In es, this message translates to:
+  /// **'Es real'**
+  String get esReal;
+
+  /// No description provided for @hayUnaRazon.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una razón'**
+  String get hayUnaRazon;
+
+  /// No description provided for @listo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get listo;
+
+  /// No description provided for @cualRazon.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué lo explica?'**
+  String get cualRazon;
+
+  /// No description provided for @causaPresion.
+  ///
+  /// In es, this message translates to:
+  /// **'Llantas con poca presión'**
+  String get causaPresion;
+
+  /// No description provided for @causaFiltroAire.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtro de aire sucio'**
+  String get causaFiltroAire;
+
+  /// No description provided for @causaFreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Un freno que roza'**
+  String get causaFreno;
+
+  /// No description provided for @causaCadena.
+  ///
+  /// In es, this message translates to:
+  /// **'Cadena seca o muy tensa'**
+  String get causaCadena;
+
+  /// No description provided for @causaBujia.
+  ///
+  /// In es, this message translates to:
+  /// **'Bujía gastada'**
+  String get causaBujia;
+
+  /// No description provided for @causaMezcla.
+  ///
+  /// In es, this message translates to:
+  /// **'Mezcla o inyección desajustada'**
+  String get causaMezcla;
+
+  /// No description provided for @causaTrafico.
+  ///
+  /// In es, this message translates to:
+  /// **'Tráfico, clima o carga'**
+  String get causaTrafico;
+
+  /// No description provided for @causaDeFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Una causa de fondo sin resolver'**
+  String get causaDeFondo;
+
+  /// No description provided for @causaCalidad.
+  ///
+  /// In es, this message translates to:
+  /// **'La calidad del repuesto'**
+  String get causaCalidad;
+
+  /// No description provided for @causaInstalacion.
+  ///
+  /// In es, this message translates to:
+  /// **'La instalación o el ajuste'**
+  String get causaInstalacion;
+
+  /// No description provided for @causaCondiciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Las condiciones de uso'**
+  String get causaCondiciones;
+
+  /// No description provided for @causaDesgaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Desgaste general'**
+  String get causaDesgaste;
+
+  /// No description provided for @causaPreventivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Poco mantenimiento preventivo'**
+  String get causaPreventivo;
+
+  /// No description provided for @causaUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Un uso más exigente'**
+  String get causaUso;
+
+  /// No description provided for @componenteLlantas.
+  ///
+  /// In es, this message translates to:
+  /// **'Llantas'**
+  String get componenteLlantas;
+
+  /// No description provided for @componenteFiltroAire.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtro de aire'**
+  String get componenteFiltroAire;
+
+  /// No description provided for @componenteFrenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Frenos'**
+  String get componenteFrenos;
+
+  /// No description provided for @componenteCadena.
+  ///
+  /// In es, this message translates to:
+  /// **'Cadena'**
+  String get componenteCadena;
+
+  /// No description provided for @componenteBujia.
+  ///
+  /// In es, this message translates to:
+  /// **'Bujía'**
+  String get componenteBujia;
+
+  /// No description provided for @hacerPresion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mide la presión de las llantas en frío.'**
+  String get hacerPresion;
+
+  /// No description provided for @hacerFiltroAire.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el filtro de aire.'**
+  String get hacerFiltroAire;
+
+  /// No description provided for @hacerRueda.
+  ///
+  /// In es, this message translates to:
+  /// **'Levanta cada rueda y gírala: debe girar libre.'**
+  String get hacerRueda;
+
+  /// No description provided for @hacerRegistros.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa que los registros estén bien.'**
+  String get hacerRegistros;
+
+  /// No description provided for @hacerSistema.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa todo el sistema, no solo la pieza.'**
+  String get hacerSistema;
+
+  /// No description provided for @hacerMarca.
+  ///
+  /// In es, this message translates to:
+  /// **'Compara la marca y la referencia con las anteriores.'**
+  String get hacerMarca;
+
+  /// No description provided for @hacerRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz una revisión general.'**
+  String get hacerRevision;
+
+  /// No description provided for @hacerPlanes.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tus planes de mantenimiento.'**
+  String get hacerPlanes;
+
+  /// No description provided for @hacerProgramar.
+  ///
+  /// In es, this message translates to:
+  /// **'Programa el mantenimiento.'**
+  String get hacerProgramar;
+
+  /// No description provided for @hacerRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Si ya lo hiciste, regístralo.'**
+  String get hacerRegistrar;
+
+  /// No description provided for @hacerGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los gastos del mes.'**
+  String get hacerGastos;
+
   /// No description provided for @tipoIntervencion.
   ///
   /// In es, this message translates to:
@@ -2186,12 +2754,6 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Por ejemplo: pastillas al 30 %'**
   String get queSeEncontroAyuda;
-
-  /// No description provided for @listo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo'**
-  String get listo;
 
   /// No description provided for @quitar.
   ///

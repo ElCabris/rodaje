@@ -9,20 +9,11 @@ import '../../../core/widgets/avisos.dart';
 import '../../../core/widgets/editor_fotos.dart';
 import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_registro.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
 import '../../maintenance/domain/falla.dart';
 import '../domain/registro.dart';
-
-String _nombre(Textos t, TipoRegistro tipo) => switch (tipo) {
-  TipoRegistro.tanqueada => t.tipoTanqueada,
-  TipoRegistro.mantenimiento => t.tipoMantenimiento,
-  TipoRegistro.aditivo => t.tipoAditivo,
-  TipoRegistro.lavada => t.tipoLavada,
-  TipoRegistro.gasto => t.tipoGasto,
-  TipoRegistro.falla => t.tipoFalla,
-  TipoRegistro.lectura => t.tipoLectura,
-};
 
 IconData _icono(TipoRegistro tipo) => switch (tipo) {
   TipoRegistro.tanqueada => Icons.local_gas_station_outlined,
@@ -120,7 +111,9 @@ class _HistorialState extends ConsumerState<Historial> {
               ),
             ListTile(
               leading: Icon(_icono(r.tipo)),
-              title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
+              title: Text(
+                r.titulo ?? r.detalle ?? textoTipoRegistro(t, r.tipo),
+              ),
               subtitle: _resumen(t, r, [
                 if (r.porRevisar.isNotEmpty) t.porRevisar,
                 if (pendientes.contains(r.id)) t.fallaPendiente,
@@ -269,10 +262,12 @@ class _Detalle extends ConsumerWidget {
           children: [
             ListTile(
               leading: Icon(_icono(r.tipo)),
-              title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
+              title: Text(
+                r.titulo ?? r.detalle ?? textoTipoRegistro(t, r.tipo),
+              ),
               subtitle: Text(
                 [
-                  _nombre(t, r.tipo),
+                  textoTipoRegistro(t, r.tipo),
                   if (r.titulo != null) ?r.detalle,
                   Formato.fecha(r.fecha),
                 ].join(' · '),

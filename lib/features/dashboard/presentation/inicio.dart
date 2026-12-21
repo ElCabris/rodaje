@@ -11,6 +11,8 @@ import '../../../l10n/textos_consumo.dart';
 import '../../../l10n/textos_planes.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
+import '../../../l10n/textos_alertas.dart';
+import '../../analysis/domain/alertas.dart';
 import '../../expenses/domain/resumen_gastos.dart';
 import '../../fuel/domain/consumo_de_moto.dart';
 import '../../maintenance/domain/falla.dart';
@@ -93,6 +95,7 @@ class Inicio extends ConsumerWidget {
               onTap: () => context.go(Rutas.historial),
             ),
           ),
+        ?_alertas(ref, t),
         _mantenimiento(context, ref, t),
         if (sinTanqueadas)
           Card(
@@ -123,6 +126,30 @@ class Inicio extends ConsumerWidget {
             ruta: Rutas.historial,
           ),
       ],
+    );
+  }
+
+  /// Las informativas se ven en Análisis, y los mantenimientos vencidos ya
+  /// tienen su tarjeta.
+  Widget? _alertas(WidgetRef ref, Textos t) {
+    final avisar = [
+      for (final a in ref.watch(alertasProvider) ?? const <AlertaDeMoto>[])
+        if (a.estado == EstadoAlerta.nueva &&
+            a.alerta.nivel != Nivel.informativo &&
+            a.alerta.regla != const MantenimientoOmitido().codigo)
+          a,
+    ];
+    if (avisar.isEmpty) return null;
+    return _Tarjeta(
+      icono: Icons.notification_important_outlined,
+      titulo: t.alertasPorRevisar(avisar.length),
+      valor: null,
+      detalle: textoTituloAlerta(
+        t,
+        avisar.first.alerta,
+        ref.watch(procedimientosProvider).value ?? const [],
+      ),
+      ruta: avisar.length == 1 ? Rutas.alerta(avisar.first.id) : Rutas.alertas,
     );
   }
 

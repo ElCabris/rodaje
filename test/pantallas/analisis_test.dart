@@ -153,6 +153,7 @@ void main() {
   testWidgets('con el texto al 200 % nada se corta', (tester) async {
     final app = await conDosTrimestres(tester, escala: 2);
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await app.bajarHasta('Costo por km');
     await app.tocar('Costo por km');
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

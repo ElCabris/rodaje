@@ -1158,6 +1158,382 @@ class TextosEs extends Textos {
   }
 
   @override
+  String get alertas => 'Alertas';
+
+  @override
+  String alertasPorRevisar(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n alertas por revisar',
+      one: '1 alerta por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nadaFueraDeLoHabitual =>
+      'Nada fuera de lo habitual en lo que se puede revisar.';
+
+  @override
+  String consumoSeRevisaDesde(int desde, int n) {
+    return 'El consumo se revisa desde el tanque válido número $desde; llevas $n.';
+  }
+
+  @override
+  String get alertasNuevas => 'Por revisar';
+
+  @override
+  String get alertasConfirmadas => 'Confirmadas';
+
+  @override
+  String alertasAnteriores(int n) {
+    return 'Anteriores ($n)';
+  }
+
+  @override
+  String get queSeRevisa => 'Qué se revisa';
+
+  @override
+  String revisaConsumo(int desde) {
+    return 'Consumo: cada tanque frente a los 8 anteriores, desde el tanque válido número $desde.';
+  }
+
+  @override
+  String revisaTendencia(int n) {
+    return 'Tendencia del consumo: los últimos $n tanques.';
+  }
+
+  @override
+  String get revisaPiezas =>
+      'Repuestos: si uno dura menos de la mitad de su plan o de lo que duró antes.';
+
+  @override
+  String revisaReparaciones(String reciente, String previo) {
+    return 'Reparaciones: los últimos $reciente frente a los $previo anteriores.';
+  }
+
+  @override
+  String get revisaMantenimiento => 'Mantenimientos vencidos según tus planes.';
+
+  @override
+  String revisaGasto(int n) {
+    return 'Gasto: el último mes completo frente a los anteriores, con al menos $n meses.';
+  }
+
+  @override
+  String get noEsDiagnostico =>
+      'Es una diferencia estadística, no un diagnóstico.';
+
+  @override
+  String detectadaEl(String fecha) {
+    return 'detectada el $fecha';
+  }
+
+  @override
+  String get alertaNoEsta => 'Esta alerta ya no está.';
+
+  @override
+  String get nivelInformativo => 'Para tener en cuenta';
+
+  @override
+  String get nivelAdvertencia => 'Advertencia';
+
+  @override
+  String get nivelPrioritaria => 'Atención prioritaria';
+
+  @override
+  String get estadoNueva => 'Por revisar';
+
+  @override
+  String get estadoConfirmada => 'Es real';
+
+  @override
+  String get estadoConfirmadaPasada => 'Es real; ya no se cumple';
+
+  @override
+  String get estadoDescartada => 'Descartada';
+
+  @override
+  String estadoDescartadaPor(String razon) {
+    return 'Descartada: $razon';
+  }
+
+  @override
+  String get estadoResuelta => 'Resuelta';
+
+  @override
+  String get estadoObsoleta => 'Ya no se cumple';
+
+  @override
+  String get razonTrafico => 'Tráfico';
+
+  @override
+  String get razonTerreno => 'Montaña o destapado';
+
+  @override
+  String get razonClima => 'Clima';
+
+  @override
+  String get razonCarga => 'Carga o parrillero';
+
+  @override
+  String get razonRegistroErrado => 'Un registro está mal';
+
+  @override
+  String get razonOtra => 'Otra razón';
+
+  @override
+  String get alertaPico => 'Consumo por encima de lo habitual';
+
+  @override
+  String get alertaTendencia => 'El consumo viene subiendo';
+
+  @override
+  String alertaPieza(String pieza) {
+    return '$pieza dura menos de lo esperado';
+  }
+
+  @override
+  String get alertaCorrectivos => 'Más reparaciones que antes';
+
+  @override
+  String alertaOmitido(String trabajo) {
+    return 'Vencido: $trabajo';
+  }
+
+  @override
+  String alertaGasto(String mes) {
+    return 'Gastaste más que de costumbre en $mes';
+  }
+
+  @override
+  String detectadoPico(String observado, String habitual, String pct) {
+    return 'El último tanque rindió $observado km/gal; lo habitual en tu moto son $habitual. Gasta un $pct más por km.';
+  }
+
+  @override
+  String tanquesSeguidos(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Pasó en $n tanques seguidos.',
+      one: 'Pasó en un tanque.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String comparadoConTanques(int n) {
+    return 'Comparado con tus $n tanques anteriores.';
+  }
+
+  @override
+  String detectadoTendencia(int n, String pct) {
+    return 'En tus últimos $n tanques el consumo subió de forma sostenida, cerca de un $pct en total.';
+  }
+
+  @override
+  String porAzar(String p) {
+    return 'Si nada hubiera cambiado, algo así saldría por azar un $p de las veces.';
+  }
+
+  @override
+  String detectadoPieza(String duracion, String esperada) {
+    return 'La última duró $duracion; se esperaban unos $esperada.';
+  }
+
+  @override
+  String vecesSeguidas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Pasó $n veces seguidas.',
+      one: 'Pasó una vez.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detectadoCorrectivos(
+    int recientes,
+    String kmRecientes,
+    int previos,
+    String kmPrevios,
+  ) {
+    return '$recientes reparaciones en los últimos $kmRecientes; antes, $previos en $kmPrevios.';
+  }
+
+  @override
+  String detectadoOmitido(String pct) {
+    return 'Se pasó un $pct de su intervalo.';
+  }
+
+  @override
+  String pasadoKm(String km) {
+    return 'Lleva $km de más.';
+  }
+
+  @override
+  String pasadoDias(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Lleva $n días de más.',
+      one: 'Lleva 1 día de más.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detectadoGasto(
+    String mes,
+    String importe,
+    String habitual,
+    String pct,
+  ) {
+    return 'En $mes lo recurrente sumó $importe, un $pct más que lo habitual ($habitual).';
+  }
+
+  @override
+  String comparadoConMeses(int n) {
+    return 'Comparado con $n meses anteriores, en costo causado y sin extraordinarios.';
+  }
+
+  @override
+  String get queSeDetecto => 'Qué se detectó';
+
+  @override
+  String get registrosDeLaAlerta => 'Registros';
+
+  @override
+  String comparadoConRegistros(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Comparado con $n registros',
+      one: 'Comparado con 1 registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get causasPosibles => 'Causas posibles';
+
+  @override
+  String get causasSinOrden =>
+      'Sin orden de probabilidad: no hay datos para estimarla.';
+
+  @override
+  String get queInspeccionar => 'Qué inspeccionar';
+
+  @override
+  String get queHacer => 'Qué hacer';
+
+  @override
+  String get esReal => 'Es real';
+
+  @override
+  String get hayUnaRazon => 'Hay una razón';
+
+  @override
+  String get listo => 'Listo';
+
+  @override
+  String get cualRazon => '¿Qué lo explica?';
+
+  @override
+  String get causaPresion => 'Llantas con poca presión';
+
+  @override
+  String get causaFiltroAire => 'Filtro de aire sucio';
+
+  @override
+  String get causaFreno => 'Un freno que roza';
+
+  @override
+  String get causaCadena => 'Cadena seca o muy tensa';
+
+  @override
+  String get causaBujia => 'Bujía gastada';
+
+  @override
+  String get causaMezcla => 'Mezcla o inyección desajustada';
+
+  @override
+  String get causaTrafico => 'Tráfico, clima o carga';
+
+  @override
+  String get causaDeFondo => 'Una causa de fondo sin resolver';
+
+  @override
+  String get causaCalidad => 'La calidad del repuesto';
+
+  @override
+  String get causaInstalacion => 'La instalación o el ajuste';
+
+  @override
+  String get causaCondiciones => 'Las condiciones de uso';
+
+  @override
+  String get causaDesgaste => 'Desgaste general';
+
+  @override
+  String get causaPreventivo => 'Poco mantenimiento preventivo';
+
+  @override
+  String get causaUso => 'Un uso más exigente';
+
+  @override
+  String get componenteLlantas => 'Llantas';
+
+  @override
+  String get componenteFiltroAire => 'Filtro de aire';
+
+  @override
+  String get componenteFrenos => 'Frenos';
+
+  @override
+  String get componenteCadena => 'Cadena';
+
+  @override
+  String get componenteBujia => 'Bujía';
+
+  @override
+  String get hacerPresion => 'Mide la presión de las llantas en frío.';
+
+  @override
+  String get hacerFiltroAire => 'Revisa el filtro de aire.';
+
+  @override
+  String get hacerRueda => 'Levanta cada rueda y gírala: debe girar libre.';
+
+  @override
+  String get hacerRegistros => 'Revisa que los registros estén bien.';
+
+  @override
+  String get hacerSistema => 'Revisa todo el sistema, no solo la pieza.';
+
+  @override
+  String get hacerMarca =>
+      'Compara la marca y la referencia con las anteriores.';
+
+  @override
+  String get hacerRevision => 'Haz una revisión general.';
+
+  @override
+  String get hacerPlanes => 'Revisa tus planes de mantenimiento.';
+
+  @override
+  String get hacerProgramar => 'Programa el mantenimiento.';
+
+  @override
+  String get hacerRegistrar => 'Si ya lo hiciste, regístralo.';
+
+  @override
+  String get hacerGastos => 'Revisa los gastos del mes.';
+
+  @override
   String get tipoIntervencion => 'Tipo';
 
   @override
@@ -1249,9 +1625,6 @@ class TextosEs extends Textos {
 
   @override
   String get queSeEncontroAyuda => 'Por ejemplo: pastillas al 30 %';
-
-  @override
-  String get listo => 'Listo';
 
   @override
   String quitar(String que) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -15,6 +16,8 @@ import 'data/db/apertura.dart';
 import 'data/db/base.dart';
 import 'data/db/escritura.dart';
 import 'data/db/registros.dart';
+import 'features/analysis/data/alertas_drift.dart';
+import 'features/analysis/domain/alertas.dart';
 import 'features/analysis/domain/propiedad.dart';
 import 'features/expenses/data/gastos_drift.dart';
 import 'features/expenses/domain/gasto.dart';
@@ -67,6 +70,7 @@ final class Entorno {
       taller = TallerDrift(base, escritor),
       fallas = FallasDrift(base, escritor),
       planes = PlanesDrift(base, escritor),
+      alertas = AlertasDrift(base, escritor),
       avisos = AvisosDrift(base);
 
   static Future<Entorno> abrir(BaseRodaje base) async {
@@ -90,6 +94,7 @@ final class Entorno {
   final RepositorioTaller taller;
   final RepositorioFallas fallas;
   final RepositorioPlanes planes;
+  final RepositorioAlertas alertas;
   final RepositorioAvisos avisos;
 }
 
@@ -300,6 +305,87 @@ final agendasProvider = Provider<Map<String, Agenda>?>((ref) {
 final agendaActivaProvider = Provider<Agenda?>(
   (ref) => ref.watch(agendasProvider)?[ref.watch(_idActivaProvider)],
 );
+
+final _alertasGuardadasProvider = _deLaActiva(
+  (e, id) => e.alertas.observar(id),
+);
+
+final _tallerProvider = StreamProvider<HistorialTaller>((ref) async* {
+  final id = ref.watch(_idActivaProvider);
+  final entorno = await ref.watch(entornoProvider.future);
+  if (id != null) yield* entorno.alertas.observarTaller(id);
+});
+
+/// Lo que dicen hoy las reglas de la moto activa. `null` mientras algo se
+/// carga: al cambiar de moto, los datos de la anterior siguen a la vista hasta
+/// que llegan los nuevos, y no deben mezclarse.
+final deteccionProvider = Provider<Deteccion?>((ref) {
+  T? listo<T>(AsyncValue<T> v) => v.isLoading ? null : v.value;
+  final moto = listo(ref.watch(motoActivaProvider));
+  final guardadas = listo(ref.watch(_alertasGuardadasProvider));
+  final taller = listo(ref.watch(_tallerProvider));
+  final lineas = listo(ref.watch(lineasCostoProvider));
+  final linea = listo(ref.watch(lineaProvider));
+  final tanqueadas = listo(ref.watch(tanqueadasProvider));
+  final tableros = listo(ref.watch(tablerosProvider));
+  final consumo = ref.watch(consumoProvider);
+  final agendas = ref.watch(agendasProvider);
+  if (moto == null ||
+      guardadas == null ||
+      taller == null ||
+      lineas == null ||
+      linea == null ||
+      tanqueadas == null ||
+      tableros == null ||
+      consumo == null ||
+      agendas == null) {
+    return null;
+  }
+  return detectar(
+    ventanas: consumo.ventanas,
+    guardadas: guardadas,
+    taller: taller,
+    agenda: agendas[moto.id],
+    lineas: lineas,
+    linea: linea,
+    hoy: ref.watch(hoyProvider)(),
+  );
+});
+
+/// Las alertas de la moto activa con sus valores de hoy. `null` mientras se
+/// cargan.
+final alertasProvider = Provider<List<AlertaDeMoto>?>((ref) {
+  final guardadas = ref.watch(_alertasGuardadasProvider).value;
+  final deteccion = ref.watch(deteccionProvider);
+  if (guardadas == null || deteccion == null) return null;
+  return unirAlertas(guardadas, deteccion);
+});
+
+/// Guarda lo que cambia en las alertas de la moto activa. Vive mientras la app
+/// esté abierta.
+///
+/// Espera a que los datos se asienten: tras guardar algo, cada consulta se
+/// actualiza por su lado, y en medio un plan podría parecer vencido.
+final conciliadorProvider = Provider<void>((ref) {
+  Timer? espera;
+  ref.listen(deteccionProvider, fireImmediately: true, (_, d) {
+    espera?.cancel();
+    if (d == null) return;
+    espera = Timer(const Duration(milliseconds: 300), () async {
+      final deteccion = ref.read(deteccionProvider);
+      final moto = ref.read(motoActivaProvider).value;
+      if (deteccion == null || moto == null) return;
+      try {
+        final entorno = await ref.read(entornoProvider.future);
+        await entorno.alertas.conciliar(moto.id, deteccion);
+      } on Object catch (e) {
+        // Sin guardarlas, las alertas se vuelven a calcular la próxima vez.
+        debugPrint('No se pudieron guardar las alertas: $e');
+      }
+    });
+  });
+  ref.onDispose(() => espera?.cancel());
+});
 
 final fotosProvider = Provider<Fotos>(
   (ref) => FotosDelTelefono(
