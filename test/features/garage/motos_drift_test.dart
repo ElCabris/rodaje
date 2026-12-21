@@ -1,0 +1,163 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
+import 'package:rodaje/features/garage/data/motos_drift.dart';
+import 'package:rodaje/features/garage/domain/cambio_tablero.dart';
+import 'package:rodaje/features/garage/domain/moto.dart';
+import 'package:rodaje/features/timeline/data/bitacora_drift.dart';
+import 'package:rodaje/features/timeline/domain/ubicar.dart';
+
+import '../../apoyo/base_de_prueba.dart';
+
+const _ficha = FichaMoto(
+  apodo: ' La Negra ',
+  marca: 'Ficticia',
+  modelo: 'Uno',
+  anio: 2022,
+  capacidadMl: 12000,
+  reservaMl: 2000,
+);
+
+void main() {
+  late BaseDePrueba p;
+  late MotosDrift motos;
+  late BitacoraDrift bitacora;
+
+  setUp(() async {
+    p = await BaseDePrueba.abrir();
+    motos = MotosDrift(p.base, p.escritor);
+    bitacora = BitacoraDrift(p.base, p.escritor);
+  });
+
+  Future<String> crear([FichaMoto ficha = _ficha]) =>
+      motos.crear(ficha, lecturaM: kmAMetros(10000), fecha: Fecha(2026, 3, 1));
+
+  test('crear deja la moto activa, con tablero y odómetro', () async {
+    final id = await crear();
+    final m = (await motos.observarActiva().first)!;
+    expect(
+      (m.id, m.apodo, m.capacidadMl, m.reservaMl),
+      (id, 'La Negra', 12000, 2000),
+    );
+    final t = (await motos.observarTableros(id).first).single;
+    expect(t.tramo.aperturaM, kmAMetros(10000));
+    final r = (await bitacora.observar(id).first).single;
+    expect(r.totalM, kmAMetros(10000));
+  });
+
+  test('una ficha inválida no guarda nada', () async {
+    const mala = FichaMoto(apodo: '', marca: 'x', modelo: 'y', reservaMl: 5);
+    expect(mala.errores, {CampoFicha.apodo, CampoFicha.reserva});
+    await expectLater(crear(mala), throwsArgumentError);
+    expect(await motos.observar().first, isEmpty);
+  });
+
+  test('elegir otra moto se recuerda y no se anota en la auditoría', () async {
+    final uno = await crear();
+    final dos = await crear();
+    expect((await motos.observarActiva().first)!.id, dos);
+    final antes = (await p.base.select(p.base.changeLog).get()).length;
+    await motos.activar(uno);
+    expect((await motos.observarActiva().first)!.id, uno);
+    expect(await p.base.select(p.base.changeLog).get(), hasLength(antes));
+  });
+
+  test('si la moto elegida no existe, queda otra activa', () async {
+    final uno = await crear();
+    await motos.activar('no-existe');
+    expect((await motos.observarActiva().first)!.id, uno);
+  });
+
+  test('sin motos no hay activa', () async {
+    expect(await motos.observarActiva().first, isNull);
+  });
+
+  test(
+    'corregir la ficha edita el dato vigente y guarda el anterior',
+    () async {
+      final id = await crear();
+      await motos.corregir(
+        id,
+        const FichaMoto(
+          apodo: 'Negra',
+          marca: 'Ficticia',
+          modelo: 'Uno',
+          capacidadMl: 13000,
+        ),
+      );
+      final m = (await motos.observarActiva().first)!;
+      expect((m.apodo, m.capacidadMl, m.reservaMl), ('Negra', 13000, null));
+      final specs = await p.base.select(p.base.vehicleSpecs).get();
+      expect(specs, hasLength(2), reason: 'no se crean versiones nuevas');
+      final log = await p.base.select(p.base.changeLog).get();
+      expect(log.map((l) => l.beforeJson ?? ''), anyElement(contains('12000')));
+    },
+  );
+
+  test('cambiar el tablero mueve registros y conserva la distancia', () async {
+    final id = await crear();
+    Future<PlanCambioTablero> plan(int fin) async => planearCambioDeTablero(
+      cambio: CambioTablero(
+        fecha: Fecha(2026, 3, 28),
+        lecturaFinalM: kmAMetros(fin),
+        lecturaInicialM: 0,
+      ),
+      linea: await bitacora.observar(id).first,
+      tableros: await motos.observarTableros(id).first,
+    );
+
+    await motos.cambiarTablero(id, await plan(10560));
+    final tableros = await motos.observarTableros(id).first;
+    expect(tableros, hasLength(2));
+    expect(tableros.first.tramo.lecturaFinalM, kmAMetros(10560));
+    final o = Odometro(tableros.map((t) => t.tramo));
+    expect(o.total(tableros.last.tramo.id, kmAMetros(145)), kmAMetros(10705));
+  });
+
+  test('un cambio anotado tarde pasa al tablero nuevo lo posterior', () async {
+    final id = await crear();
+    final fecha = Fecha(2026, 4, 2);
+    final tableros = await motos.observarTableros(id).first;
+    final registro = await bitacora.guardarLectura(
+      motoId: id,
+      fecha: fecha,
+      ubicacion: ubicar(
+        fecha: fecha,
+        lecturaM: kmAMetros(10700),
+        linea: await bitacora.observar(id).first,
+        tableros: tableros,
+      ),
+    );
+    // El tablero nuevo era usado: ya marcaba 10.600 km.
+    final plan = planearCambioDeTablero(
+      cambio: CambioTablero(
+        fecha: Fecha(2026, 3, 28),
+        lecturaFinalM: kmAMetros(10560),
+        lecturaInicialM: kmAMetros(10600),
+      ),
+      linea: await bitacora.observar(id).first,
+      tableros: tableros,
+    );
+    await motos.cambiarTablero(id, plan);
+
+    final r = (await bitacora.observar(id).first).last;
+    expect(r.id, registro);
+    expect(r.lecturaM, kmAMetros(10700), reason: 'la lectura no se toca');
+    expect(r.totalM, kmAMetros(10660));
+    expect(plan.afectados.single.totalDespuesM, r.totalM);
+  });
+
+  test('un cambio con conflictos no se puede aplicar', () async {
+    final id = await crear();
+    final plan = planearCambioDeTablero(
+      cambio: CambioTablero(
+        fecha: Fecha(2026, 3, 28),
+        lecturaFinalM: kmAMetros(9000),
+        lecturaInicialM: 0,
+      ),
+      linea: await bitacora.observar(id).first,
+      tableros: await motos.observarTableros(id).first,
+    );
+    expect(() => motos.cambiarTablero(id, plan), throwsArgumentError);
+    expect(await motos.observarTableros(id).first, hasLength(1));
+  });
+}
