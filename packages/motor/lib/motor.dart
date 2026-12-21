@@ -3,6 +3,7 @@
 /// La especificación está en `docs/04-matematica.md`.
 library;
 
+export 'src/estadistica.dart';
 export 'src/fecha.dart';
 export 'src/odometro.dart';
 export 'src/resultado.dart';
