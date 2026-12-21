@@ -77,3 +77,35 @@ flutter run --profile -t tool/medir_argon2.dart
 - La base creada por drift se compara objeto por objeto con `docs/schema.sql`, y con el volcado congelado en `drift_schemas/`. Añadir una columna sin su migración hace fallar las pruebas.
 - Toda escritura pasa por `Escritor`, que guarda el dato y su renglón en `change_log` en la misma transacción. Las pruebas provocan fallos en cada extremo y comprueban que no queda ni uno ni otro.
 - Al cambiar un detalle (`fuel_fills`, `wash_details`…) también avanza la versión de su registro en `entries`, que es la que se sincroniza.
+
+## Pendiente en un dispositivo real
+
+Requiere un teléfono Android con la depuración USB activa. Conviene que sea de gama baja: es el caso que falta conocer. Al terminar, anota el modelo, la versión de Android y los resultados en este documento.
+
+### APK con sqlite3mc
+
+- [ ] Ejecutar la prueba de la base cifrada con el binario publicado:
+
+  ```
+  flutter test integration_test/base_cifrada_test.dart -d <dispositivo>
+  ```
+
+- [ ] Repetirla con sqlite3mc [compilado desde las fuentes](#compilación-de-sqlite3mc-desde-las-fuentes). No confirmes en git ese cambio de `pubspec.yaml`.
+- [ ] Instalar el APK de publicación y abrirlo: `flutter build apk --release && flutter install --release -d <dispositivo>`.
+- [ ] Si hay uno disponible, repetir en un teléfono con páginas de memoria de 16 KB (`adb shell getconf PAGE_SIZE` responde `16384`).
+
+### Argon2id
+
+- [ ] Medir en modo profile. En modo debug las cifras no sirven:
+
+  ```
+  flutter run --profile -t tool/medir_argon2.dart -d <dispositivo>
+  ```
+
+- [ ] Si 19 MiB con 2 iteraciones tarda más de 3 s, revisar la decisión de usar Dart puro antes de publicar el formato de respaldo.
+
+### Antes del primer `git push`
+
+- [ ] **Revisar el correo de git.** Los commits llevan el de la configuración global y quedará público. Para verlo: `git log --format='%ae' | sort -u`. Cambiarlo después de publicar obliga a reescribir el historial.
+- [ ] Si se prefiere uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*.
+- [ ] Confirmar que `app.rodaje` es el identificador definitivo.
