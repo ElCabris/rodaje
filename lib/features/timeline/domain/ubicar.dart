@@ -67,7 +67,14 @@ Ubicacion ubicar({
               Posicion(fecha: fecha, totalM: total, lecturaM: lecturaM),
               anterior: _posicion(anterior),
               siguiente: _posicion(siguiente),
-              esTanqueadaCompleta: esTanqueadaCompleta,
+              // Repetir la lectura del alta o de un gasto es normal; la de otra
+              // tanqueada dejaría un tanque sin distancia.
+              esTanqueadaCompleta:
+                  esTanqueadaCompleta &&
+                  linea.any(
+                    (r) =>
+                        r.tipo == TipoRegistro.tanqueada && r.totalM == total,
+                  ),
               maximoContadorM: _maximoContador(anterior?.lecturaM),
             ),
     );

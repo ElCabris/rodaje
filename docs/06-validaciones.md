@@ -28,7 +28,7 @@ Cada registro con odómetro se compara con el anterior y el siguiente en el orde
 | # | Caso | Respuesta |
 |---|---|---|
 | L1 | El total es menor que el anterior o mayor que el siguiente | Bloquea y ofrece: corregir la lectura, corregir la fecha, reordenar el día o **registrar un cambio de tablero** |
-| L2 | Total igual al anterior | Permite (dos gastos en la misma parada). En una tanqueada completa, advierte |
+| L2 | Total igual al anterior | Permite (dos gastos en la misma parada, o la primera tanqueada al crear la moto). Advierte en una tanqueada completa si ya hay otra con esa lectura |
 | L3 | Más de 1.000 km por día entre registros | Advierte: ¿un dígito de más? |
 | L4 | Registro sin odómetro | Permite. Suma dinero, no participa en distancias |
 | L5 | Dos registros el mismo día sin hora | Se propone el orden por odómetro; el usuario puede cambiarlo |

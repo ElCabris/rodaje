@@ -21,11 +21,17 @@ final _tableros = [
   ),
 ];
 
-Registro _r(String id, int dia, int? total, {int orden = 0}) {
+Registro _r(
+  String id,
+  int dia,
+  int? total, {
+  int orden = 0,
+  TipoRegistro tipo = TipoRegistro.gasto,
+}) {
   final esNuevo = total != null && total > 10560;
   return Registro(
     id: id,
-    tipo: TipoRegistro.gasto,
+    tipo: tipo,
     fecha: Fecha(2026, 3, dia),
     orden: orden,
     tableroId: total == null ? null : (esNuevo ? 'nuevo' : 'viejo'),
@@ -117,12 +123,12 @@ void main() {
     });
   });
 
-  test('una tanqueada completa sin avance se advierte', () {
-    final linea = [_r('a', 10, 10200)];
-    expect(en(11, 10200, linea).hallazgos, isEmpty);
-    expect(
-      en(11, 10200, linea, lleno: true).hallazgos.single.codigo,
-      Codigo.l2,
-    );
+  test('una tanqueada completa solo se advierte si repite otra', () {
+    Codigo? codigo(TipoRegistro tipo, {bool lleno = true}) => en(11, 10200, [
+      _r('a', 10, 10200, tipo: tipo),
+    ], lleno: lleno).hallazgos.firstOrNull?.codigo;
+    expect(codigo(TipoRegistro.tanqueada), Codigo.l2);
+    expect(codigo(TipoRegistro.tanqueada, lleno: false), isNull);
+    expect(codigo(TipoRegistro.lectura), isNull, reason: 'el alta de la moto');
   });
 }
