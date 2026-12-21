@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:cryptography/dart.dart';
 
-import 'errores.dart';
+import '../../features/settings/domain/respaldo.dart';
 
 const _formato = 1;
 const _manifiesto = 'manifest.json';

@@ -18,6 +18,8 @@ import 'features/fuel/domain/consumo_de_moto.dart';
 import 'features/fuel/domain/tanqueada.dart';
 import 'features/garage/data/motos_drift.dart';
 import 'features/garage/domain/moto.dart';
+import 'features/settings/data/respaldos_en_archivo.dart';
+import 'features/settings/domain/respaldo.dart';
 import 'features/timeline/data/bitacora_drift.dart';
 import 'features/timeline/domain/registro.dart';
 
@@ -129,6 +131,14 @@ final resumenDelMesProvider = Provider<ResumenGastos?>((ref) {
     periodo: Periodo.mes(hoy.anio, hoy.mes),
   );
 });
+
+final respaldosProvider = Provider<Respaldos>(
+  (ref) => RespaldosEnArchivo(
+    base: () async => (await ref.read(entornoProvider.future)).base,
+    archivo: () => ref.read(archivoBaseProvider.future),
+    alReemplazar: () => ref.invalidate(entornoProvider),
+  ),
+);
 
 enum Etapa { cargando, error, sinMoto, lista }
 

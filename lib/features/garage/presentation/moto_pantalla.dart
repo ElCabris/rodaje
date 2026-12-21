@@ -46,6 +46,13 @@ class MotoPantalla extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(Rutas.cambioTablero),
         ),
+        ListTile(
+          leading: const Icon(Icons.save_outlined),
+          title: Text(t.respaldo),
+          subtitle: Text(t.respaldoDetalle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Rutas.respaldo),
+        ),
         if (tableros.length > 1) ...[
           const Divider(),
           Padding(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../core/widgets/campos.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../rutas.dart';
 import '../domain/moto.dart';
 
 /// Alta de una moto o corrección de su ficha.
@@ -241,6 +243,12 @@ class _FichaMotoPantallaState extends ConsumerState<FichaMotoPantalla> {
             ),
           ],
         ),
+        if (widget.esPrimera)
+          TextButton.icon(
+            onPressed: () => context.push(Rutas.respaldo),
+            icon: const Icon(Icons.restore),
+            label: Text(t.restaurarRespaldo),
+          ),
       ],
     );
   }

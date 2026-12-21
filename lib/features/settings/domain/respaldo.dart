@@ -1,3 +1,49 @@
+import 'dart:typed_data';
+
+import 'package:motor/motor.dart';
+
+/// Lo que hay dentro de un respaldo, para decidir antes de reemplazar nada.
+final class ResumenRespaldo {
+  const ResumenRespaldo({
+    required this.creado,
+    required this.motos,
+    required this.registros,
+    this.desde,
+    this.hasta,
+  });
+
+  final DateTime creado;
+  final List<String> motos;
+
+  /// Registros vigentes, sin contar los borrados.
+  final int registros;
+  final Fecha? desde;
+  final Fecha? hasta;
+}
+
+/// Un respaldo ya cargado aparte y comprobado. Falta que el usuario confirme.
+abstract interface class RestauracionLista {
+  ResumenRespaldo get resumen;
+
+  /// Lo olvida sin tocar los datos actuales.
+  void descartar();
+}
+
+abstract interface class Respaldos {
+  /// Crea un respaldo, lo comprueba y deja elegir dónde guardarlo. Devuelve
+  /// `false` si el usuario cancela. Sin [contrasena] queda en claro.
+  Future<bool> exportar({String? contrasena});
+
+  /// `null` si el usuario cancela.
+  Future<Uint8List?> elegirArchivo();
+
+  /// Lanza un [ErrorRespaldo] si no se puede usar.
+  Future<RestauracionLista> preparar(Uint8List archivo, {String? contrasena});
+
+  /// Reemplaza los datos actuales, de los que deja una copia.
+  Future<void> aplicar(RestauracionLista lista);
+}
+
 /// Motivos por los que un respaldo no se puede leer. Ninguno toca la base.
 sealed class ErrorRespaldo implements Exception {
   const ErrorRespaldo();

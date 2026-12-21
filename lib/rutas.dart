@@ -11,6 +11,7 @@ import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
 import 'features/timeline/presentation/historial.dart';
 import 'features/timeline/presentation/lectura_pantalla.dart';
@@ -31,6 +32,7 @@ abstract final class Rutas {
   static const gasto = '/gasto';
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
+  static const respaldo = '/respaldo';
 }
 
 /// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
@@ -43,6 +45,8 @@ String? _desvio(Etapa etapa, String ruta) {
   };
   const deArranque = {Rutas.cargando, Rutas.error, Rutas.bienvenida};
   if (destino == null) return deArranque.contains(ruta) ? Rutas.inicio : null;
+  // Sin motos todavía se puede recuperar un respaldo.
+  if (etapa == Etapa.sinMoto && ruta == Rutas.respaldo) return null;
   return ruta == destino ? null : destino;
 }
 
@@ -116,6 +120,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.tanqueada,
         builder: (_, _) => const TanqueadaPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.respaldo,
+        builder: (_, _) => const RespaldoPantalla(),
       ),
       for (final (ruta, tipo) in [
         (Rutas.gasto, TipoRegistro.gasto),

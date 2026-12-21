@@ -12,7 +12,7 @@ import 'package:rodaje/data/db/ajustes.dart';
 import 'package:rodaje/data/db/apertura.dart';
 import 'package:rodaje/data/db/base.dart';
 import 'package:rodaje/data/db/escritura.dart';
-import 'package:rodaje/data/respaldo/errores.dart';
+import 'package:rodaje/features/settings/domain/respaldo.dart';
 import 'package:rodaje/data/respaldo/respaldo.dart';
 import 'package:rodaje/data/respaldo/sobre.dart';
 import 'package:rodaje/features/expenses/data/gastos_drift.dart';
@@ -87,7 +87,7 @@ void main() {
   Future<Uint8List> respaldar({String? contrasena = _clave}) =>
       crearRespaldo(base, contrasena: contrasena, kdf: _kdf);
 
-  Future<RestauracionLista> preparar(
+  Future<RestauracionEnArchivo> preparar(
     Uint8List r, {
     String? contrasena = _clave,
     ClaveBase? clave,

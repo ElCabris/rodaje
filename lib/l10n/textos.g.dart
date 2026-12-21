@@ -567,6 +567,66 @@ abstract class Textos {
   /// **'Distancia real'**
   String get distanciaReal;
 
+  /// No description provided for @primeraTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra tu primera tanqueada'**
+  String get primeraTanqueada;
+
+  /// No description provided for @primeraTanqueadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con dos tanques llenos sabrás cuánto consume.'**
+  String get primeraTanqueadaDetalle;
+
+  /// No description provided for @esteMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get esteMes;
+
+  /// No description provided for @loPagado.
+  ///
+  /// In es, this message translates to:
+  /// **'lo pagado en {mes}'**
+  String loPagado(String mes);
+
+  /// No description provided for @costoPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo por km'**
+  String get costoPorKm;
+
+  /// No description provided for @costoPorKmDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'operativo de {mes}'**
+  String costoPorKmDetalle(String mes);
+
+  /// No description provided for @costoPorKmBaja.
+  ///
+  /// In es, this message translates to:
+  /// **'operativo de {mes}, con datos incompletos'**
+  String costoPorKmBaja(String mes);
+
+  /// No description provided for @faltanKmDelMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan kilómetros de {mes} para calcularlo'**
+  String faltanKmDelMes(String mes);
+
+  /// No description provided for @acumulado.
+  ///
+  /// In es, this message translates to:
+  /// **'Acumulado'**
+  String get acumulado;
+
+  /// No description provided for @desdeFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'desde el {fecha}'**
+  String desdeFecha(String fecha);
+
   /// No description provided for @soloOdometro.
   ///
   /// In es, this message translates to:
@@ -1250,6 +1310,204 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Debe terminar después de empezar'**
   String get periodoAlReves;
+
+  /// No description provided for @respaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo'**
+  String get respaldo;
+
+  /// No description provided for @respaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar o recuperar toda tu información'**
+  String get respaldoDetalle;
+
+  /// No description provided for @crearRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear respaldo'**
+  String get crearRespaldo;
+
+  /// No description provided for @crearRespaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con todas tus motos y registros. Guárdalo fuera de este teléfono.'**
+  String get crearRespaldoDetalle;
+
+  /// No description provided for @contrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get contrasena;
+
+  /// No description provided for @contrasenaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 8 caracteres. Rodaje no la guarda: si la olvidas, el respaldo no se puede abrir.'**
+  String get contrasenaAyuda;
+
+  /// No description provided for @repiteContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get repiteContrasena;
+
+  /// No description provided for @contrasenaCorta.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa al menos 8 caracteres'**
+  String get contrasenaCorta;
+
+  /// No description provided for @contrasenaDistinta.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get contrasenaDistinta;
+
+  /// No description provided for @mostrarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar la contraseña'**
+  String get mostrarContrasena;
+
+  /// No description provided for @ocultarContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar la contraseña'**
+  String get ocultarContrasena;
+
+  /// No description provided for @sinCifrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contraseña'**
+  String get sinCifrar;
+
+  /// No description provided for @sinCifrarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquiera que tenga el archivo podrá leerlo'**
+  String get sinCifrarDetalle;
+
+  /// No description provided for @sinCifrarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Crear un respaldo sin contraseña?'**
+  String get sinCifrarPregunta;
+
+  /// No description provided for @sinCifrarAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye notas, estaciones y todos tus gastos, a la vista de quien tenga el archivo.'**
+  String get sinCifrarAviso;
+
+  /// No description provided for @crearSinCifrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear sin contraseña'**
+  String get crearSinCifrar;
+
+  /// No description provided for @respaldoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo comprobado y guardado'**
+  String get respaldoGuardado;
+
+  /// No description provided for @restaurarRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar un respaldo'**
+  String get restaurarRespaldo;
+
+  /// No description provided for @restaurarRespaldoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se comprueba completo antes de reemplazar lo que tienes ahora.'**
+  String get restaurarRespaldoDetalle;
+
+  /// No description provided for @elegirArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivo'**
+  String get elegirArchivo;
+
+  /// No description provided for @respaldoConContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'Este respaldo tiene contraseña'**
+  String get respaldoConContrasena;
+
+  /// No description provided for @abrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get abrir;
+
+  /// No description provided for @respaldoDel.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo del {fecha}'**
+  String respaldoDel(String fecha);
+
+  /// No description provided for @respaldoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene motos'**
+  String get respaldoVacio;
+
+  /// No description provided for @registrosEntre.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Sin registros} =1{1 registro, del {desde}} other{{n} registros, del {desde} al {hasta}}}'**
+  String registrosEntre(int n, String desde, String hasta);
+
+  /// No description provided for @reemplazaTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazará todo lo que hay ahora en este teléfono. Se conserva una copia de lo actual.'**
+  String get reemplazaTodo;
+
+  /// No description provided for @reemplazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar'**
+  String get reemplazar;
+
+  /// No description provided for @respaldoRestaurado.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo restaurado'**
+  String get respaldoRestaurado;
+
+  /// No description provided for @errorNoEsRespaldo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese archivo no es un respaldo de Rodaje.'**
+  String get errorNoEsRespaldo;
+
+  /// No description provided for @errorContrasena.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no es correcta o el archivo está dañado.'**
+  String get errorContrasena;
+
+  /// No description provided for @errorRespaldoNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo creó una versión más nueva. Actualiza Rodaje y vuelve a intentarlo.'**
+  String get errorRespaldoNuevo;
+
+  /// No description provided for @errorRespaldoDanado.
+  ///
+  /// In es, this message translates to:
+  /// **'El respaldo está dañado: {motivo}. No se cambió nada.'**
+  String errorRespaldoDanado(String motivo);
+
+  /// No description provided for @errorRespaldoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar. Tu información sigue como estaba.'**
+  String get errorRespaldoOtro;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

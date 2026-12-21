@@ -65,7 +65,8 @@ final class AppDePrueba {
   Fecha hoy = Fecha(2026, 4, 20);
 
   Future<void> escribir(String etiqueta, String texto) async {
-    final campo = find.widgetWithText(TextField, etiqueta);
+    // El último es el del diálogo, si hay uno abierto.
+    final campo = find.widgetWithText(TextField, etiqueta).last;
     await tester.ensureVisible(campo);
     await tester.enterText(campo, texto);
     await tester.pump();

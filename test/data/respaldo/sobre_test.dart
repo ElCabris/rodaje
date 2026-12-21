@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rodaje/data/respaldo/errores.dart';
+import 'package:rodaje/features/settings/domain/respaldo.dart';
 import 'package:rodaje/data/respaldo/sobre.dart';
 
 // Barato: aquí se prueba el formato, no la resistencia.

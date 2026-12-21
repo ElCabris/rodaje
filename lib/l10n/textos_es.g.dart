@@ -291,6 +291,47 @@ class TextosEs extends Textos {
   String get distanciaReal => 'Distancia real';
 
   @override
+  String get primeraTanqueada => 'Registra tu primera tanqueada';
+
+  @override
+  String get primeraTanqueadaDetalle =>
+      'Con dos tanques llenos sabrás cuánto consume.';
+
+  @override
+  String get esteMes => 'Este mes';
+
+  @override
+  String loPagado(String mes) {
+    return 'lo pagado en $mes';
+  }
+
+  @override
+  String get costoPorKm => 'Costo por km';
+
+  @override
+  String costoPorKmDetalle(String mes) {
+    return 'operativo de $mes';
+  }
+
+  @override
+  String costoPorKmBaja(String mes) {
+    return 'operativo de $mes, con datos incompletos';
+  }
+
+  @override
+  String faltanKmDelMes(String mes) {
+    return 'Faltan kilómetros de $mes para calcularlo';
+  }
+
+  @override
+  String get acumulado => 'Acumulado';
+
+  @override
+  String desdeFecha(String fecha) {
+    return 'desde el $fecha';
+  }
+
+  @override
   String get soloOdometro => 'Solo odómetro';
 
   @override
@@ -679,4 +720,124 @@ class TextosEs extends Textos {
 
   @override
   String get periodoAlReves => 'Debe terminar después de empezar';
+
+  @override
+  String get respaldo => 'Respaldo';
+
+  @override
+  String get respaldoDetalle => 'Guardar o recuperar toda tu información';
+
+  @override
+  String get crearRespaldo => 'Crear respaldo';
+
+  @override
+  String get crearRespaldoDetalle =>
+      'Un archivo con todas tus motos y registros. Guárdalo fuera de este teléfono.';
+
+  @override
+  String get contrasena => 'Contraseña';
+
+  @override
+  String get contrasenaAyuda =>
+      'Al menos 8 caracteres. Rodaje no la guarda: si la olvidas, el respaldo no se puede abrir.';
+
+  @override
+  String get repiteContrasena => 'Repite la contraseña';
+
+  @override
+  String get contrasenaCorta => 'Usa al menos 8 caracteres';
+
+  @override
+  String get contrasenaDistinta => 'Las contraseñas no coinciden';
+
+  @override
+  String get mostrarContrasena => 'Mostrar la contraseña';
+
+  @override
+  String get ocultarContrasena => 'Ocultar la contraseña';
+
+  @override
+  String get sinCifrar => 'Sin contraseña';
+
+  @override
+  String get sinCifrarDetalle => 'Cualquiera que tenga el archivo podrá leerlo';
+
+  @override
+  String get sinCifrarPregunta => '¿Crear un respaldo sin contraseña?';
+
+  @override
+  String get sinCifrarAviso =>
+      'Incluye notas, estaciones y todos tus gastos, a la vista de quien tenga el archivo.';
+
+  @override
+  String get crearSinCifrar => 'Crear sin contraseña';
+
+  @override
+  String get respaldoGuardado => 'Respaldo comprobado y guardado';
+
+  @override
+  String get restaurarRespaldo => 'Restaurar un respaldo';
+
+  @override
+  String get restaurarRespaldoDetalle =>
+      'Se comprueba completo antes de reemplazar lo que tienes ahora.';
+
+  @override
+  String get elegirArchivo => 'Elegir archivo';
+
+  @override
+  String get respaldoConContrasena => 'Este respaldo tiene contraseña';
+
+  @override
+  String get abrir => 'Abrir';
+
+  @override
+  String respaldoDel(String fecha) {
+    return 'Respaldo del $fecha';
+  }
+
+  @override
+  String get respaldoVacio => 'No tiene motos';
+
+  @override
+  String registrosEntre(int n, String desde, String hasta) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n registros, del $desde al $hasta',
+      one: '1 registro, del $desde',
+      zero: 'Sin registros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reemplazaTodo =>
+      'Reemplazará todo lo que hay ahora en este teléfono. Se conserva una copia de lo actual.';
+
+  @override
+  String get reemplazar => 'Reemplazar';
+
+  @override
+  String get respaldoRestaurado => 'Respaldo restaurado';
+
+  @override
+  String get errorNoEsRespaldo => 'Ese archivo no es un respaldo de Rodaje.';
+
+  @override
+  String get errorContrasena =>
+      'La contraseña no es correcta o el archivo está dañado.';
+
+  @override
+  String get errorRespaldoNuevo =>
+      'Lo creó una versión más nueva. Actualiza Rodaje y vuelve a intentarlo.';
+
+  @override
+  String errorRespaldoDanado(String motivo) {
+    return 'El respaldo está dañado: $motivo. No se cambió nada.';
+  }
+
+  @override
+  String get errorRespaldoOtro =>
+      'No se pudo completar. Tu información sigue como estaba.';
 }

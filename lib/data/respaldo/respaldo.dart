@@ -11,7 +11,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../db/apertura.dart';
 import '../db/base.dart';
 import '../db/integridad.dart';
-import 'errores.dart';
+import '../../features/settings/domain/respaldo.dart';
 import 'paquete.dart';
 import 'sobre.dart';
 
@@ -20,25 +20,6 @@ const extensionRespaldo = 'bmoto';
 /// `respaldo-2026-12-21.bmoto`
 String nombreRespaldo(DateTime cuando) =>
     'respaldo-${Fecha.deInstante(cuando)}.$extensionRespaldo';
-
-/// Lo que hay dentro de un respaldo, para decidir antes de reemplazar nada.
-final class ResumenRespaldo {
-  const ResumenRespaldo({
-    required this.creado,
-    required this.motos,
-    required this.registros,
-    this.desde,
-    this.hasta,
-  });
-
-  final DateTime creado;
-  final List<String> motos;
-
-  /// Registros vigentes, sin contar los borrados.
-  final int registros;
-  final Fecha? desde;
-  final Fecha? hasta;
-}
 
 /// Crea un respaldo de [base] y lo comprueba leyéndolo de vuelta.
 ///
@@ -102,19 +83,21 @@ Future<Map<String, TablaVolcada>> _volcar(BaseRodaje base) => base.transaction(
   },
 );
 
-/// Un respaldo ya cargado en una base aparte y comprobado. Falta que el usuario
-/// confirme: [reemplazarBase] lo aplica y [descartar] lo olvida.
-final class RestauracionLista {
-  const RestauracionLista._(this._temporal, this.resumen);
+/// La base temporal con un respaldo ya comprobado.
+final class RestauracionEnArchivo implements RestauracionLista {
+  const RestauracionEnArchivo._(this._temporal, this.resumen);
   final File _temporal;
+
+  @override
   final ResumenRespaldo resumen;
 
+  @override
   void descartar() => _limpiar(_temporal);
 }
 
 /// Carga [archivo] en una base temporal junto a [destino] y lo comprueba todo.
 /// La base actual no se toca.
-Future<RestauracionLista> prepararRestauracion(
+Future<RestauracionEnArchivo> prepararRestauracion(
   Uint8List archivo, {
   required File destino,
   String? contrasena,
@@ -142,7 +125,7 @@ Future<RestauracionLista> prepararRestauracion(
           throw RespaldoDanado('la tabla $nombre cambió al cargarla');
         }
       }
-      return RestauracionLista._(temporal, await _resumir(base, paquete));
+      return RestauracionEnArchivo._(temporal, await _resumir(base, paquete));
     } finally {
       await base.close();
     }
@@ -236,7 +219,7 @@ Future<ResumenRespaldo> _resumir(BaseRodaje base, Paquete paquete) async {
 /// `<archivo>.antes-de-restaurar`. Cierra [actual]: después hay que volver a
 /// abrir la base.
 Future<File> reemplazarBase(
-  RestauracionLista lista, {
+  RestauracionEnArchivo lista, {
   required BaseRodaje actual,
   required File archivo,
   ClaveBase? clave,

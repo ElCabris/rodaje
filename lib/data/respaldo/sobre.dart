@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 
-import 'errores.dart';
+import '../../features/settings/domain/respaldo.dart';
 
 // Formato, documentado en docs/03-modelo-datos.md:
 //   "BMOTO" + 0x01 | longitud de la cabecera (u32 BE) | cabecera JSON | trozos
