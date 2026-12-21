@@ -66,6 +66,8 @@ adb -s <dispositivo> shell cat /proc/meminfo | head -1
 | Crear con contraseña | Menos de 5 s | |
 | Comprobar y cargar con contraseña | Menos de 5 s | |
 
+Como referencia, el emulador con Android 15 y el procesador de un PC, que es mucho más rápido que un teléfono de gama baja: Argon2id con 64 MiB y t=3; 3,4 s para crear y 2,3 s para comprobar y cargar, con contraseña; 0,7 s y 1,0 s sin ella. No sirve para dar por cumplida la meta: indica que con muchas fotos puede no cumplirse.
+
 Las metas son una propuesta, no una medida. Si no se cumplen, compara con los tiempos «sin contraseña»: la diferencia es el cifrado. Entonces hay que decidir si se baja `limiteMs` en `ParametrosKdf.elegir` o se pasa a una biblioteca nativa, antes de publicar.
 
 ### 3. Probar el recorrido completo

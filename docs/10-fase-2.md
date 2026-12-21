@@ -31,6 +31,8 @@ Ya se pueden registrar mantenimientos con sus repuestos, su costo y fotos de la 
 - El respaldo devuelve las fotos a su sitio. Si falta una o llega dañada, se dice de qué fecha es y se recupera lo demás. Un nombre con `../` no sale de su carpeta.
 - Corregir una intervención cambia solo lo que se tocó, y «Deshacer» devuelve trabajos, repuestos, importes y fotos.
 - Un plan pasa por los cuatro estados y se reprograma al registrar, corregir o borrar la intervención.
+- En un emulador con Android 15, la prueba de `integration_test` registra un mantenimiento con una foto, respalda con contraseña, borra todo y lo recupera con la foto. Otra comprueba que Android acepta, reemplaza y cancela los avisos programados.
+- A mano, en el mismo emulador y con la versión de publicación: el permiso de notificaciones se pide al activarlas; la de un plan vencido llega en su día y, al tocarla, abre los planes de esa moto; «Ya lo hice» lo reprograma; tras reiniciar siguen programadas. Con la galería y con la cámara, en el disco solo queda la foto limpia.
 - Abrir la app otro día no mueve las notificaciones ya calculadas.
 - El APK de publicación pide los [permisos acordados](09-fase-1.md#4-comprobar-los-permisos-del-apk) y ninguno más.
 
@@ -40,7 +42,7 @@ Se suma a la [lista de la fase 1](09-fase-1.md#validación-en-un-teléfono-real)
 
 - [ ] Con la ubicación de la cámara activada, tomar una foto desde *Registrar → Mantenimiento* y elegir otra de la galería. La factura debe leerse bien.
 - [ ] Crear un respaldo sin contraseña y comprobar que las fotos salen limpias: `unzip respaldo.bmoto 'attachments/*'` y `exiftool attachments/*` no deben mostrar GPS, fecha ni modelo.
-- [ ] Activar los avisos con un plan próximo y esperar a que llegue la notificación. Algunos fabricantes las bloquean para ahorrar batería.
+- [ ] Activar los avisos con un plan próximo y esperar a que llegue la notificación. Android puede entregarla hasta una hora después de las 9:00, y algunos fabricantes las bloquean para ahorrar batería.
 - [ ] Tocarla con la app cerrada: debe abrir los planes de esa moto.
 
 ## Lo que todavía no hace
