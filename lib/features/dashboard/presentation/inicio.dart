@@ -27,6 +27,7 @@ class Inicio extends ConsumerWidget {
     final hoy = ref.watch(hoyProvider)();
     final ultimo = linea.where((r) => r.totalM != null).lastOrNull;
     final sinTanqueadas = ref.watch(tanqueadasProvider).value?.isEmpty ?? true;
+    final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -49,6 +50,16 @@ class Inicio extends ConsumerWidget {
                   final dias => t.actualizadoHace(dias),
                 }),
               ],
+            ),
+          ),
+        if (marcados > 0)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber),
+              title: Text(t.porRevisarN(marcados)),
+              subtitle: Text(t.porRevisarDetalle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(Rutas.historial),
             ),
           ),
         if (sinTanqueadas)

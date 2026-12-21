@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../core/widgets/avisos.dart';
+import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../rutas.dart';
 import '../domain/registro.dart';
 
 String _nombre(Textos t, TipoRegistro tipo) => switch (tipo) {
@@ -28,21 +31,51 @@ IconData _icono(TipoRegistro tipo) => switch (tipo) {
   TipoRegistro.lectura => Icons.speed,
 };
 
+/// Lo que se puede hacer desde el detalle de un registro.
+enum _Accion { corregir, darPorBueno, borrar }
+
 /// Todos los registros de la moto, del más reciente al más antiguo.
-class Historial extends ConsumerWidget {
+class Historial extends ConsumerStatefulWidget {
   const Historial({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<Historial> createState() => _HistorialState();
+}
+
+class _HistorialState extends ConsumerState<Historial> {
+  var _soloPorRevisar = false;
+
+  @override
+  Widget build(BuildContext context) {
     final t = Textos.of(context);
     final linea = ref.watch(lineaProvider).value;
     if (linea == null) return const Center(child: CircularProgressIndicator());
     if (linea.isEmpty) return Center(child: Text(t.historialVacio));
-    final reciente = linea.reversed.toList();
+    final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
+    final filtrar = _soloPorRevisar && marcados > 0;
+    final reciente = [
+      for (final r in linea.reversed)
+        if (!filtrar || r.porRevisar.isNotEmpty) r,
+    ];
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
-      itemCount: reciente.length,
-      itemBuilder: (context, i) {
+      itemCount: reciente.length + 1,
+      itemBuilder: (context, n) {
+        if (n == 0) {
+          if (marcados == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                label: Text(t.porRevisarFiltro(marcados)),
+                selected: filtrar,
+                onSelected: (si) => setState(() => _soloPorRevisar = si),
+              ),
+            ),
+          );
+        }
+        final i = n - 1;
         final r = reciente[i];
         final empiezaMes =
             i == 0 || reciente[i - 1].fecha.inicioDeMes != r.fecha.inicioDeMes;
@@ -63,19 +96,14 @@ class Historial extends ConsumerWidget {
             ListTile(
               leading: Icon(_icono(r.tipo)),
               title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
-              subtitle: Text(
-                [
-                  Formato.fecha(r.fecha),
-                  if (r.totalM != null) Formato.km(r.totalM!),
-                ].join(' · '),
-              ),
+              subtitle: _resumen(t, r),
               trailing: r.importe == null
                   ? null
                   : Text(
                       Formato.dinero(r.importe!),
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
-              onTap: () => _verDetalle(context, ref, r),
+              onTap: () => _verDetalle(r),
             ),
           ],
         );
@@ -83,12 +111,35 @@ class Historial extends ConsumerWidget {
     );
   }
 
-  Future<void> _verDetalle(
-    BuildContext context,
-    WidgetRef ref,
-    Registro r,
-  ) async {
-    final borrar = await showModalBottomSheet<bool>(
+  Widget _resumen(Textos t, Registro r) {
+    final datos = Text(
+      [
+        Formato.fecha(r.fecha),
+        if (r.totalM != null) Formato.km(r.totalM!),
+      ].join(' · '),
+    );
+    if (r.porRevisar.isEmpty) return datos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        datos,
+        Row(
+          spacing: 4,
+          children: [
+            Icon(
+              Icons.warning_amber,
+              size: 16,
+              color: Theme.of(context).colorScheme.tertiary,
+            ),
+            Flexible(child: Text(t.porRevisar)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _verDetalle(Registro r) async {
+    final accion = await showModalBottomSheet<_Accion>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -96,12 +147,28 @@ class Historial extends ConsumerWidget {
       useRootNavigator: true,
       builder: (_) => _Detalle(r),
     );
-    if (borrar != true || !context.mounted) return;
+    if (!mounted) return;
+    switch (accion) {
+      case null:
+        break;
+      case _Accion.corregir:
+        await context.push(Rutas.corregir(r)!);
+      case _Accion.darPorBueno:
+        final entorno = await ref.read(entornoProvider.future);
+        final deshacer = await entorno.bitacora.marcarRevisado(r.id);
+        if (!mounted) return;
+        avisarConDeshacer(context, Textos.of(context).marcaQuitada, deshacer);
+      case _Accion.borrar:
+        await _borrar(r);
+    }
+  }
+
+  Future<void> _borrar(Registro r) async {
     final entorno = await ref.read(entornoProvider.future);
-    if (!context.mounted) return;
+    if (!mounted) return;
     final Future<void> Function() deshacer;
     if (r.tipo == TipoRegistro.tanqueada) {
-      final ocurrio = await _preguntarSiOcurrio(context);
+      final ocurrio = await _preguntarSiOcurrio();
       if (ocurrio == null) return;
       final marcada = await entorno.combustible.borrar(
         r.id,
@@ -112,12 +179,12 @@ class Historial extends ConsumerWidget {
       await entorno.bitacora.borrar(r.id);
       deshacer = () => entorno.bitacora.restaurar(r.id);
     }
-    if (!context.mounted) return;
+    if (!mounted) return;
     avisarConDeshacer(context, Textos.of(context).registroBorrado, deshacer);
   }
 
   /// Borrar una tanqueada que sí ocurrió haría parecer que la moto gastó menos.
-  Future<bool?> _preguntarSiOcurrio(BuildContext context) => showDialog<bool>(
+  Future<bool?> _preguntarSiOcurrio() => showDialog<bool>(
     context: context,
     builder: (context) {
       final t = Textos.of(context);
@@ -194,13 +261,51 @@ class _Detalle extends ConsumerWidget {
             if (r.lecturaM != null && r.lecturaM != r.totalM)
               _Dato(t.loQueMarcaba, Formato.km(r.lecturaM!)),
             if (r.nota != null) _Dato(t.nota, r.nota!),
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
+            if (r.porRevisar.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      t.porRevisar,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    ListaHallazgos([
+                      for (final c in r.porRevisar)
+                        Hallazgo(c, Gravedad.advierte),
+                    ]),
+                    TextButton.icon(
+                      onPressed: () =>
+                          Navigator.pop(context, _Accion.darPorBueno),
+                      icon: const Icon(Icons.check),
+                      label: Text(t.estaBienAsi),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () => Navigator.pop(context, true),
-              icon: const Icon(Icons.delete_outline),
-              label: Text(t.borrar),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    onPressed: () => Navigator.pop(context, _Accion.borrar),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(t.borrar),
+                  ),
+                  if (Rutas.corregir(r) != null)
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.pop(context, _Accion.corregir),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(t.corregir),
+                    ),
+                ],
+              ),
             ),
           ],
         ),

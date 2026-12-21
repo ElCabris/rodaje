@@ -14,10 +14,12 @@ import '../../timeline/domain/registro.dart';
 import '../domain/gasto.dart';
 import '../domain/revisar_gasto.dart';
 
-/// Un gasto, una lavada o un aditivo. Cambia el detalle; el dinero es igual.
+/// Un gasto, una lavada o un aditivo. Cambia el detalle; el dinero es igual. Con
+/// [id], corrige uno guardado.
 class GastoPantalla extends ConsumerStatefulWidget {
-  const GastoPantalla(this.tipo, {super.key});
+  const GastoPantalla(this.tipo, {this.id, super.key});
   final TipoRegistro tipo;
+  final String? id;
 
   @override
   ConsumerState<GastoPantalla> createState() => _GastoPantallaState();
@@ -51,6 +53,53 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
   var _cubre = false;
   var _intentado = false;
   var _guardando = false;
+  ({Registro registro, BorradorGasto datos})? _actual;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.id case final id?) _cargar(id);
+  }
+
+  Future<void> _cargar(String id) async {
+    final b = await (await ref.read(entornoProvider.future)).gastos.leer(id);
+    if (!mounted) return;
+    final r = ref
+        .read(lineaProvider)
+        .requireValue
+        .firstWhere((r) => r.id == id);
+    setState(() {
+      _fecha = b.fecha;
+      _importe.text = Formato.exacto(deCentesimas(b.importe!));
+      if (b.lecturaM case final m?) {
+        _odometro.text = Formato.exacto(metrosAKm(m));
+      }
+      switch (b.detalle) {
+        case GastoGeneral(:final categoria):
+          _categoria = categoria;
+        case Lavada(:final tipoLavado):
+          _nombre.text = tipoLavado;
+        case Aditivo(:final producto, :final aplicadoA, :final cantidadMl):
+          _nombre.text = producto;
+          _aplicadoA = aplicadoA;
+          if (cantidadMl != null) _cantidad.text = Formato.exacto(cantidadMl);
+      }
+      _descripcion.text = b.descripcion ?? '';
+      _nota.text = b.nota ?? '';
+      _esReembolso = b.esReembolso;
+      _extraordinario = !b.recurrente;
+      _cubre = b.cubre != null;
+      _desde = b.cubre?.desde ?? _fecha;
+      _hasta = b.cubre?.hasta ?? _fecha.masMeses(12);
+      _actual = (registro: r, datos: _borrador);
+    });
+  }
+
+  bool get _hayMas =>
+      '${_descripcion.text}${_nota.text}'.isNotEmpty ||
+      _esReembolso ||
+      _extraordinario ||
+      _cubre;
 
   @override
   void dispose() {
@@ -103,6 +152,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
       hoy: ref.watch(hoyProvider)(),
       linea: linea,
       tableros: tableros,
+      actual: _actual,
     );
   }
 
@@ -117,6 +167,13 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
     setState(() => _guardando = true);
     try {
       final entorno = await ref.read(entornoProvider.future);
+      if (widget.id case final id?) {
+        final deshacer = await entorno.gastos.editar(id, _borrador, revision);
+        if (!mounted) return;
+        avisarConDeshacer(context, Textos.of(context).cambioGuardado, deshacer);
+        Navigator.pop(context);
+        return;
+      }
       final id = await entorno.gastos.guardar(
         ref.read(motoActivaProvider).value!.id,
         _borrador,
@@ -142,6 +199,14 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
 
   Widget _formulario(BuildContext context) {
     final t = Textos.of(context);
+    if (widget.id != null && _actual == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final tipo = switch (widget.tipo) {
+      TipoRegistro.lavada => t.tipoLavada,
+      TipoRegistro.aditivo => t.tipoAditivo,
+      _ => t.tipoGasto,
+    };
     final revision = _revisar();
     String? falta(FaltaEnGasto f) =>
         _intentado && (revision?.faltan.contains(f) ?? false)
@@ -149,11 +214,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
         : null;
 
     return PantallaFormulario(
-      titulo: switch (widget.tipo) {
-        TipoRegistro.lavada => t.tipoLavada,
-        TipoRegistro.aditivo => t.tipoAditivo,
-        _ => t.tipoGasto,
-      },
+      titulo: widget.id == null ? tipo : t.corregirTipo(tipo.toLowerCase()),
       boton: t.guardar,
       alConfirmar: _guardando ? null : () => _guardar(revision),
       porRevisar: _intentado && !_sePuedeGuardar(revision),
@@ -163,7 +224,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
           etiqueta: t.cuantoFue,
           leer: leerGrande,
           prefijo: r'$ ',
-          autofoco: true,
+          autofoco: widget.id == null,
           ayuda: t.ceroSiFueGratis,
           error: falta(FaltaEnGasto.importe),
         ),
@@ -200,6 +261,7 @@ class _GastoPantallaState extends ConsumerState<GastoPantalla> {
         ExpansionTile(
           title: Text(t.masGasto),
           maintainState: true,
+          initiallyExpanded: _hayMas,
           tilePadding: EdgeInsets.zero,
           shape: const Border(),
           childrenPadding: const EdgeInsets.only(top: 8),

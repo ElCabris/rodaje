@@ -71,4 +71,19 @@ void main() {
       expect(leerGrande(Formato.numero(n))!.valor, n);
     }
   });
+
+  test('lo exacto se vuelve a leer igual', () {
+    for (final (valor, texto) in [
+      (0, '0'),
+      (10000, '10.000'),
+      (10000.5, '10.000,5'),
+      (100, '100'),
+      (16123.45, '16.123,45'),
+      (12.345, '12,345'),
+    ]) {
+      expect(Formato.exacto(valor), texto);
+      expect(leerGrande(texto)!.valor, valor);
+    }
+    expect(leerCantidad(Formato.exacto(2.1))!.valor, 2.1);
+  });
 }

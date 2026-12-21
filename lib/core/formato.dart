@@ -22,6 +22,11 @@ abstract final class Formato {
     return valor < 0 && !esCero ? '−$texto' : texto;
   }
 
+  /// Hasta tres decimales, sin ceros de sobra. Para volver a poner en un campo
+  /// lo que se guardó.
+  static String exacto(num valor) =>
+      numero(valor, decimales: 3).replaceFirst(RegExp(r',?0+$'), '');
+
   /// Importe en centésimas. Los pesos se muestran sin decimales.
   static String dinero(num centesimas) {
     final texto = numero(deCentesimas(centesimas).abs());

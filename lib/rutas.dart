@@ -33,7 +33,22 @@ abstract final class Rutas {
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
   static const respaldo = '/respaldo';
+
+  /// Formulario para corregir [r]. `null` si su tipo todavía no se corrige.
+  static String? corregir(Registro r) {
+    final ruta = switch (r.tipo) {
+      TipoRegistro.tanqueada => tanqueada,
+      TipoRegistro.gasto => gasto,
+      TipoRegistro.lavada => lavada,
+      TipoRegistro.aditivo => aditivo,
+      TipoRegistro.lectura => lectura,
+      TipoRegistro.mantenimiento || TipoRegistro.falla => null,
+    };
+    return ruta == null ? null : '$ruta?id=${r.id}';
+  }
 }
+
+String? _id(GoRouterState estado) => estado.uri.queryParameters['id'];
 
 /// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
 String? _desvio(Etapa etapa, String ruta) {
@@ -116,10 +131,13 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: Rutas.cambioTablero,
         builder: (_, _) => const CambioTableroPantalla(),
       ),
-      GoRoute(path: Rutas.lectura, builder: (_, _) => const LecturaPantalla()),
+      GoRoute(
+        path: Rutas.lectura,
+        builder: (_, estado) => LecturaPantalla(id: _id(estado)),
+      ),
       GoRoute(
         path: Rutas.tanqueada,
-        builder: (_, _) => const TanqueadaPantalla(),
+        builder: (_, estado) => TanqueadaPantalla(id: _id(estado)),
       ),
       GoRoute(
         path: Rutas.respaldo,
@@ -130,7 +148,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
         (Rutas.lavada, TipoRegistro.lavada),
         (Rutas.aditivo, TipoRegistro.aditivo),
       ])
-        GoRoute(path: ruta, builder: (_, _) => GastoPantalla(tipo)),
+        GoRoute(
+          path: ruta,
+          builder: (_, estado) => GastoPantalla(tipo, id: _id(estado)),
+        ),
     ],
   );
   ref.onDispose(() {

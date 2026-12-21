@@ -13,9 +13,10 @@ import '../../../rutas.dart';
 import '../domain/registro.dart';
 import '../domain/ubicar.dart';
 
-/// Anota el odómetro sin ningún gasto.
+/// Anota el odómetro sin ningún gasto. Con [id], corrige una lectura guardada.
 class LecturaPantalla extends ConsumerStatefulWidget {
-  const LecturaPantalla({super.key});
+  const LecturaPantalla({this.id, super.key});
+  final String? id;
 
   @override
   ConsumerState<LecturaPantalla> createState() => _LecturaPantallaState();
@@ -26,6 +27,20 @@ class _LecturaPantallaState extends ConsumerState<LecturaPantalla> {
   late Fecha _fecha = ref.read(hoyProvider)();
   var _intentado = false;
   var _guardando = false;
+  Registro? _actual;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.id == null) return;
+    final r = ref
+        .read(lineaProvider)
+        .requireValue
+        .firstWhere((r) => r.id == widget.id);
+    _actual = r;
+    _fecha = r.fecha;
+    _odometro.text = Formato.exacto(metrosAKm(r.lecturaM!));
+  }
 
   @override
   void dispose() {
@@ -41,6 +56,17 @@ class _LecturaPantallaState extends ConsumerState<LecturaPantalla> {
     setState(() => _guardando = true);
     try {
       final entorno = await ref.read(entornoProvider.future);
+      if (widget.id case final id?) {
+        final deshacer = await entorno.bitacora.editarLectura(
+          id,
+          fecha: _fecha,
+          ubicacion: ubicacion,
+        );
+        if (!mounted) return;
+        avisarConDeshacer(context, Textos.of(context).cambioGuardado, deshacer);
+        Navigator.pop(context);
+        return;
+      }
       final id = await entorno.bitacora.guardarLectura(
         motoId: ref.read(motoActivaProvider).value!.id,
         fecha: _fecha,
@@ -74,9 +100,12 @@ class _LecturaPantallaState extends ConsumerState<LecturaPantalla> {
                 lecturaM: kmAMetros(leido.valor),
                 linea: linea,
                 tableros: tableros,
+                actual: _actual,
               );
         return PantallaFormulario(
-          titulo: t.soloOdometro,
+          titulo: widget.id == null
+              ? t.soloOdometro
+              : t.corregirTipo(t.tipoLectura.toLowerCase()),
           boton: t.guardar,
           alConfirmar: _guardando ? null : () => _guardar(ubicacion),
           porRevisar: _intentado && (ubicacion?.bloqueada ?? true),
@@ -86,7 +115,7 @@ class _LecturaPantallaState extends ConsumerState<LecturaPantalla> {
               etiqueta: t.odometro,
               leer: leerGrande,
               sufijo: 'km',
-              autofoco: true,
+              autofoco: widget.id == null,
               ayuda: textoAvance(
                 t,
                 totalM: ubicacion?.totalM,

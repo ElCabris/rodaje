@@ -44,6 +44,17 @@ class TextosEs extends Textos {
   String get continuar => 'Continuar';
 
   @override
+  String get corregir => 'Corregir';
+
+  @override
+  String corregirTipo(String tipo) {
+    return 'Corregir $tipo';
+  }
+
+  @override
+  String get cambioGuardado => 'Cambio guardado';
+
+  @override
   String get masDatos => 'Más datos';
 
   @override
@@ -392,6 +403,34 @@ class TextosEs extends Textos {
 
   @override
   String get revisaAntesDeGuardar => 'Revisa antes de guardar';
+
+  @override
+  String get porRevisar => 'Por revisar';
+
+  @override
+  String porRevisarN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n registros por revisar',
+      one: '1 registro por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get porRevisarDetalle => 'Los guardaste aunque algo no cuadraba';
+
+  @override
+  String porRevisarFiltro(int n) {
+    return 'Por revisar ($n)';
+  }
+
+  @override
+  String get estaBienAsi => 'Está bien así';
+
+  @override
+  String get marcaQuitada => 'Ya no está por revisar';
 
   @override
   String get hallazgoFechaFutura => 'La fecha todavía no ha llegado.';

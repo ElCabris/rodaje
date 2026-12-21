@@ -10,13 +10,16 @@ import '../../../core/widgets/campos.dart';
 import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../rutas.dart';
+import '../../timeline/domain/registro.dart';
 import '../domain/consumo_de_moto.dart';
 import '../domain/revisar.dart';
 import '../domain/tanqueada.dart';
 
-/// Captura rápida: odómetro, lo que pagaste y guardar.
+/// Captura rápida: odómetro, lo que pagaste y guardar. Con [id], corrige una
+/// tanqueada guardada.
 class TanqueadaPantalla extends ConsumerStatefulWidget {
-  const TanqueadaPantalla({super.key});
+  const TanqueadaPantalla({this.id, super.key});
+  final String? id;
 
   @override
   ConsumerState<TanqueadaPantalla> createState() => _TanqueadaPantallaState();
@@ -42,10 +45,64 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
   var _intentado = false;
   var _guardando = false;
 
+  /// La que se corrige, con los datos que tenía.
+  ({Registro registro, BorradorTanqueada datos})? _actual;
+
+  /// La cantidad guardada y cómo se mostró. Mientras no se toque se conserva
+  /// exacta, aunque en pantalla se vean tres decimales.
+  ({String texto, UnidadVolumen unidad, int ml})? _cantidadGuardada;
+
   @override
   void initState() {
     super.initState();
-    _proponerPrecio();
+    if (widget.id case final id?) {
+      _cargar(id);
+    } else {
+      _proponerPrecio();
+    }
+  }
+
+  void _cargar(String id) {
+    final r = ref
+        .read(lineaProvider)
+        .requireValue
+        .firstWhere((r) => r.id == id);
+    final t = ref
+        .read(tanqueadasProvider)
+        .requireValue
+        .firstWhere((t) => t.id == id);
+    final b = borradorDe(t, nota: r.nota);
+    _fecha = b.fecha;
+    _unidad = b.unidad;
+    _completa = b.completa;
+    _faltaAnterior = b.faltaAnterior;
+    _nivel = b.nivelDespuesPct;
+    _estacion.text = b.estacion ?? '';
+    _nota.text = b.nota ?? '';
+    if (b.lecturaM case final m?) {
+      _odometro.text = Formato.exacto(metrosAKm(m));
+    }
+    for (final (campo, valor) in [
+      (CampoTanqueada.cantidad, b.ml == null ? null : b.ml! / _unidad.ml),
+      (
+        CampoTanqueada.precio,
+        b.precioUnitario == null ? null : deCentesimas(b.precioUnitario!),
+      ),
+      (CampoTanqueada.total, b.total == null ? null : deCentesimas(b.total!)),
+    ]) {
+      if (valor == null) continue;
+      _valores[campo]!.text = Formato.exacto(valor);
+      _escritos.add(campo);
+    }
+    if (b.ml case final ml?) {
+      _cantidadGuardada = (
+        texto: _valores[CampoTanqueada.cantidad]!.text,
+        unidad: _unidad,
+        ml: ml,
+      );
+    }
+    _calcularElOtro();
+    _actual = (registro: r, datos: _borrador);
   }
 
   /// Casi siempre se tanquea al mismo precio y en la misma unidad.
@@ -75,6 +132,8 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
     if (!_escritos.contains(campo)) return null;
     final texto = _valores[campo]!.text;
     if (campo == CampoTanqueada.cantidad) {
+      final g = _cantidadGuardada;
+      if (g != null && g.texto == texto && g.unidad == _unidad) return g.ml;
       final leido = leerCantidad(texto);
       return leido == null ? null : (leido.valor * _unidad.ml).round();
     }
@@ -145,6 +204,7 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
       tableros: tableros,
       previas: previas,
       capacidadMl: moto?.capacidadMl,
+      actual: _actual,
     );
   }
 
@@ -158,6 +218,17 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
     setState(() => _guardando = true);
     try {
       final entorno = await ref.read(entornoProvider.future);
+      if (widget.id case final id?) {
+        final deshacer = await entorno.combustible.editar(
+          id,
+          _borrador,
+          revision,
+        );
+        if (!mounted) return;
+        avisarConDeshacer(context, Textos.of(context).cambioGuardado, deshacer);
+        Navigator.pop(context);
+        return;
+      }
       final moto = ref.read(motoActivaProvider).value!;
       final tableros = ref.read(tablerosProvider).value!;
       final id = await entorno.combustible.guardar(
@@ -225,7 +296,9 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
         );
 
     return PantallaFormulario(
-      titulo: t.tipoTanqueada,
+      titulo: widget.id == null
+          ? t.tipoTanqueada
+          : t.corregirTipo(t.tipoTanqueada.toLowerCase()),
       boton: t.guardar,
       alConfirmar: _guardando ? null : () => _guardar(revision),
       porRevisar:
@@ -237,7 +310,7 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
           etiqueta: t.odometro,
           leer: leerGrande,
           sufijo: 'km',
-          autofoco: true,
+          autofoco: widget.id == null,
           ayuda:
               textoAvance(
                 t,
@@ -334,6 +407,7 @@ class _TanqueadaPantallaState extends ConsumerState<TanqueadaPantalla> {
         ExpansionTile(
           title: Text(t.masTanqueada),
           maintainState: true,
+          initiallyExpanded: '${_estacion.text}${_nota.text}'.isNotEmpty,
           tilePadding: EdgeInsets.zero,
           shape: const Border(),
           childrenPadding: const EdgeInsets.only(top: 8),

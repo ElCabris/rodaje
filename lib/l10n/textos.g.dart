@@ -159,6 +159,24 @@ abstract class Textos {
   /// **'Continuar'**
   String get continuar;
 
+  /// No description provided for @corregir.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir'**
+  String get corregir;
+
+  /// No description provided for @corregirTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir {tipo}'**
+  String corregirTipo(String tipo);
+
+  /// No description provided for @cambioGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio guardado'**
+  String get cambioGuardado;
+
   /// No description provided for @masDatos.
   ///
   /// In es, this message translates to:
@@ -746,6 +764,42 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Revisa antes de guardar'**
   String get revisaAntesDeGuardar;
+
+  /// No description provided for @porRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get porRevisar;
+
+  /// No description provided for @porRevisarN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 registro por revisar} other{{n} registros por revisar}}'**
+  String porRevisarN(int n);
+
+  /// No description provided for @porRevisarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los guardaste aunque algo no cuadraba'**
+  String get porRevisarDetalle;
+
+  /// No description provided for @porRevisarFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar ({n})'**
+  String porRevisarFiltro(int n);
+
+  /// No description provided for @estaBienAsi.
+  ///
+  /// In es, this message translates to:
+  /// **'Está bien así'**
+  String get estaBienAsi;
+
+  /// No description provided for @marcaQuitada.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no está por revisar'**
+  String get marcaQuitada;
 
   /// No description provided for @hallazgoFechaFutura.
   ///
