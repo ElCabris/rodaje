@@ -38,6 +38,15 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
   /// La app está trabajando de verdad.
   var _trabajando = false;
 
+  /// Qué paso va, de cuáles, y junto a qué botón decirlo.
+  EtapaRespaldo? _etapa;
+  var _pasos = const <EtapaRespaldo>[];
+  var _creando = false;
+
+  void _avanzar(EtapaRespaldo etapa) {
+    if (mounted) setState(() => _etapa = etapa);
+  }
+
   /// Qué falló, junto al botón que lo causó.
   String? _errorAlCrear, _errorAlRestaurar;
 
@@ -73,7 +82,12 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
     try {
       return await trabajo;
     } finally {
-      if (mounted) setState(() => _trabajando = false);
+      if (mounted) {
+        setState(() {
+          _trabajando = false;
+          _etapa = null;
+        });
+      }
     }
   }
 
@@ -92,11 +106,21 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
         return;
       }
     }
+    _creando = true;
+    _pasos = [
+      EtapaRespaldo.leer,
+      EtapaRespaldo.fotos,
+      if (_sinCifrar) EtapaRespaldo.armar else EtapaRespaldo.cifrar,
+      EtapaRespaldo.comprobar,
+    ];
     final error = await _ocupar(() async {
       final guardado = await _trabajar(
         ref
             .read(respaldosProvider)
-            .exportar(contrasena: _sinCifrar ? null : _clave.text),
+            .exportar(
+              contrasena: _sinCifrar ? null : _clave.text,
+              alAvanzar: _avanzar,
+            ),
       );
       if (!guardado || !mounted) return;
       _clave.clear();
@@ -108,6 +132,13 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
   }
 
   Future<void> _restaurar() async {
+    _creando = false;
+    _pasos = const [
+      EtapaRespaldo.abrir,
+      EtapaRespaldo.cargar,
+      EtapaRespaldo.revisar,
+      EtapaRespaldo.reemplazar,
+    ];
     final error = await _ocupar(_elegirYReemplazar);
     if (mounted) setState(() => _errorAlRestaurar = error);
   }
@@ -123,7 +154,11 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
     while (lista == null) {
       try {
         lista = await _trabajar(
-          respaldos.preparar(archivo, contrasena: contrasena),
+          respaldos.preparar(
+            archivo,
+            contrasena: contrasena,
+            alAvanzar: _avanzar,
+          ),
         );
       } on FaltaContrasena {
         error = null;
@@ -148,6 +183,7 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
       si: t.reemplazar,
     );
     if (!si) return lista.descartar();
+    _avanzar(EtapaRespaldo.reemplazar);
     await _trabajar(respaldos.aplicar(lista));
     if (!mounted) return;
     _avisar(t.respaldoRestaurado);
@@ -259,6 +295,7 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
                       icon: const Icon(Icons.save_outlined),
                       label: Text(t.crearRespaldo),
                     ),
+                    if (_creando) ?_avance(t),
                     if (_errorAlCrear case final e?) _Error(e),
                     const Divider(height: 32),
                   ],
@@ -269,6 +306,7 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
                     icon: const Icon(Icons.folder_open),
                     label: Text(t.elegirArchivo),
                   ),
+                  if (!_creando) ?_avance(t),
                   if (_errorAlRestaurar case final e?) _Error(e),
                 ],
               ),
@@ -279,6 +317,42 @@ class _RespaldoPantallaState extends ConsumerState<RespaldoPantalla> {
     );
   }
 }
+
+extension on _RespaldoPantallaState {
+  /// En qué va y cuánto falta. Cifrar y comprobar pueden tardar casi un minuto
+  /// en un teléfono lento: sin esto parecería colgada.
+  Widget? _avance(Textos t) {
+    final etapa = _etapa;
+    if (!_trabajando || etapa == null) return null;
+    final paso = _pasos.indexOf(etapa) + 1;
+    final estilos = Theme.of(context).textTheme;
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          if (paso > 0)
+            Text(t.pasoDe(paso, _pasos.length), style: estilos.labelLarge),
+          Text(textoEtapa(t, etapa), style: estilos.titleMedium),
+          Text(t.respaldoPuedeTardar),
+        ],
+      ),
+    );
+  }
+}
+
+String textoEtapa(Textos t, EtapaRespaldo e) => switch (e) {
+  EtapaRespaldo.leer => t.etapaLeer,
+  EtapaRespaldo.fotos => t.etapaFotos,
+  EtapaRespaldo.armar => t.etapaArmar,
+  EtapaRespaldo.cifrar => t.etapaCifrar,
+  EtapaRespaldo.comprobar => t.etapaComprobar,
+  EtapaRespaldo.abrir => t.etapaAbrir,
+  EtapaRespaldo.cargar => t.etapaCargar,
+  EtapaRespaldo.revisar => t.etapaRevisar,
+  EtapaRespaldo.reemplazar => t.etapaReemplazar,
+};
 
 class _Error extends StatelessWidget {
   const _Error(this.texto);

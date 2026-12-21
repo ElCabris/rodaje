@@ -48,7 +48,7 @@ final class RespaldosEnArchivo implements Respaldos {
   }
 
   @override
-  Future<bool> exportar({String? contrasena}) async {
+  Future<bool> exportar({String? contrasena, AlAvanzar? alAvanzar}) async {
     final base = await this.base();
     final ajustes = Ajustes(base);
     // Antes de crearlo: lo que se anote mientras tanto queda sin respaldar.
@@ -60,6 +60,7 @@ final class RespaldosEnArchivo implements Respaldos {
         base,
         adjuntos: AlmacenDeAdjuntos.junto(await archivo()),
         contrasena: contrasena,
+        alAvanzar: alAvanzar,
       ),
     );
     if (guardado) {
@@ -75,10 +76,12 @@ final class RespaldosEnArchivo implements Respaldos {
   Future<RestauracionLista> preparar(
     Uint8List bytes, {
     String? contrasena,
+    AlAvanzar? alAvanzar,
   }) async => prepararRestauracion(
     bytes,
     destino: await archivo(),
     contrasena: contrasena,
+    alAvanzar: alAvanzar,
   );
 
   @override

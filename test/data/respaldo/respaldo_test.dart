@@ -109,6 +109,38 @@ void main() {
     expect(enCarpeta(), {'rodaje.db'}, reason: 'no deja archivos temporales');
   }
 
+  test('avisa en qué etapa va, en orden', () async {
+    await llenar(base);
+    final etapas = <EtapaRespaldo>[];
+    final r = await crearRespaldo(
+      base,
+      adjuntos: AlmacenDeAdjuntos.junto(archivo),
+      contrasena: _clave,
+      kdf: _kdf,
+      alAvanzar: etapas.add,
+    );
+    expect(etapas, [
+      EtapaRespaldo.leer,
+      EtapaRespaldo.fotos,
+      EtapaRespaldo.cifrar,
+      EtapaRespaldo.comprobar,
+    ]);
+
+    etapas.clear();
+    final lista = await prepararRestauracion(
+      r,
+      destino: archivo,
+      contrasena: _clave,
+      alAvanzar: etapas.add,
+    );
+    lista.descartar();
+    expect(etapas, [
+      EtapaRespaldo.abrir,
+      EtapaRespaldo.cargar,
+      EtapaRespaldo.revisar,
+    ]);
+  });
+
   test('respaldar, perder los datos y recuperarlos', () async {
     await llenar(base);
     final r = await respaldar();

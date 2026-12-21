@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -33,11 +34,14 @@ Future<Uint8List> crearRespaldo(
   String? contrasena,
   ParametrosKdf? kdf,
   DateTime Function() ahora = DateTime.now,
+  AlAvanzar? alAvanzar,
 }) async {
   final creado = ahora();
+  alAvanzar?.call(EtapaRespaldo.leer);
   final (tablas, fotos) = await _leerTodo(base);
   final carpeta = adjuntos.carpeta.path;
-  return Isolate.run(() async {
+  return _enIsolate(alAvanzar, (avisar) async {
+    avisar(EtapaRespaldo.fotos);
     final almacen = AlmacenDeAdjuntos(Directory(carpeta));
     final leidas = {for (final sha in fotos) sha: almacen.leer(sha)};
     final paquete = Paquete(
@@ -52,6 +56,7 @@ Future<Uint8List> crearRespaldo(
           if (value == null) sha,
       },
     );
+    avisar(contrasena == null ? EtapaRespaldo.armar : EtapaRespaldo.cifrar);
     final claro = empaquetar(paquete);
     final archivo = contrasena == null
         ? claro
@@ -60,6 +65,7 @@ Future<Uint8List> crearRespaldo(
             contrasena,
             kdf: kdf ?? await ParametrosKdf.calibrar(),
           );
+    avisar(EtapaRespaldo.comprobar);
     final leido = await _abrir(archivo, contrasena);
     for (final MapEntry(key: nombre, value: t) in paquete.tablas.entries) {
       if (leido.tablas[nombre]?.sha256 != t.sha256) {
@@ -71,6 +77,23 @@ Future<Uint8List> crearRespaldo(
     }
     return archivo;
   });
+}
+
+/// Corre [trabajo] en otro isolate. A [alAvanzar] no se lo puede llevar: le
+/// llegan las etapas por un puerto. Las que lleguen después del resultado se
+/// pierden, y no importa.
+Future<T> _enIsolate<T>(
+  AlAvanzar? alAvanzar,
+  FutureOr<T> Function(void Function(EtapaRespaldo) avisar) trabajo,
+) async {
+  final puerto = ReceivePort()
+    ..listen((i) => alAvanzar?.call(EtapaRespaldo.values[i as int]));
+  final envio = puerto.sendPort;
+  try {
+    return await Isolate.run(() => trabajo((e) => envio.send(e.index)));
+  } finally {
+    puerto.close();
+  }
 }
 
 /// Aparte, para que el isolate no intente llevarse la base.
@@ -171,7 +194,9 @@ Future<RestauracionEnArchivo> prepararRestauracion(
   required File destino,
   String? contrasena,
   ClaveBase? clave,
+  AlAvanzar? alAvanzar,
 }) async {
+  alAvanzar?.call(EtapaRespaldo.abrir);
   final paquete = await Isolate.run(() => _abrir(archivo, contrasena));
   if (paquete.esquema > versionEsquema) throw const RespaldoMasNuevo();
   final esAntiguo = esquemasAnteriores.containsKey(paquete.esquema);
@@ -183,6 +208,7 @@ Future<RestauracionEnArchivo> prepararRestauracion(
   final temporal = File('${destino.path}.restaurando');
   _limpiar(temporal);
   try {
+    alAvanzar?.call(EtapaRespaldo.cargar);
     if (esAntiguo) {
       await _llenar(
         BaseAntigua(conectar(temporal, clave), paquete.esquema),
@@ -199,6 +225,7 @@ Future<RestauracionEnArchivo> prepararRestauracion(
     });
     // Al abrirla se migra si hace falta, con las mismas comprobaciones que una
     // base instalada.
+    alAvanzar?.call(EtapaRespaldo.revisar);
     final base = BaseRodaje(conectar(temporal, clave));
     try {
       return RestauracionEnArchivo._(temporal, await _resumir(base, paquete));

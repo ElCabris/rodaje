@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,9 +30,15 @@ final class _Falsos implements Respaldos {
   Exception? fallo;
   var aplicada = false;
 
+  /// Se completa desde la prueba para ver la pantalla a mitad de camino.
+  Completer<void>? pausa;
+
   @override
-  Future<bool> exportar({String? contrasena}) async {
+  Future<bool> exportar({String? contrasena, AlAvanzar? alAvanzar}) async {
     exportadas.add(contrasena);
+    alAvanzar?.call(EtapaRespaldo.leer);
+    alAvanzar?.call(EtapaRespaldo.cifrar);
+    await pausa?.future;
     return true;
   }
 
@@ -39,7 +46,12 @@ final class _Falsos implements Respaldos {
   Future<Uint8List?> elegirArchivo() async => Uint8List(1);
 
   @override
-  Future<RestauracionLista> preparar(Uint8List _, {String? contrasena}) async {
+  Future<RestauracionLista> preparar(
+    Uint8List _, {
+    String? contrasena,
+    AlAvanzar? alAvanzar,
+  }) async {
+    alAvanzar?.call(EtapaRespaldo.abrir);
     if (fallo case final f?) throw f;
     if (contrasena == null && this.contrasena != null) {
       throw const FaltaContrasena();
@@ -86,6 +98,23 @@ void main() {
     expect(falsos.exportadas, ['larga y ficticia']);
     expect(find.text('Respaldo comprobado y guardado'), findsOneWidget);
     expect(find.text('larga y ficticia'), findsNothing);
+  });
+
+  testWidgets('dice en qué paso va mientras trabaja', (tester) async {
+    final app = await abrir(tester);
+    falsos.pausa = Completer();
+    await app.escribir('Contraseña', 'larga y ficticia');
+    await app.escribir('Repite la contraseña', 'larga y ficticia');
+    await tester.tap(find.text('Crear respaldo').last);
+    await tester.pump();
+    expect(find.text('Paso 3 de 4'), findsOneWidget);
+    expect(find.text('Cifrando con tu contraseña'), findsOneWidget);
+    expect(find.textContaining('No cierres la app'), findsOneWidget);
+
+    falsos.pausa!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Cifrando con tu contraseña'), findsNothing);
+    expect(find.text('Respaldo comprobado y guardado'), findsOneWidget);
   });
 
   testWidgets('sin contraseña hay que confirmarlo', (tester) async {

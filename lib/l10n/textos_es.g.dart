@@ -2302,6 +2302,42 @@ class TextosEs extends Textos {
   String get respaldoGuardado => 'Respaldo comprobado y guardado';
 
   @override
+  String pasoDe(int n, int total) {
+    return 'Paso $n de $total';
+  }
+
+  @override
+  String get respaldoPuedeTardar =>
+      'En un teléfono lento puede tardar cerca de un minuto. No cierres la app.';
+
+  @override
+  String get etapaLeer => 'Leyendo tus datos';
+
+  @override
+  String get etapaFotos => 'Juntando las fotos';
+
+  @override
+  String get etapaArmar => 'Armando el archivo';
+
+  @override
+  String get etapaCifrar => 'Cifrando con tu contraseña';
+
+  @override
+  String get etapaComprobar => 'Comprobando que el respaldo se puede abrir';
+
+  @override
+  String get etapaAbrir => 'Abriendo el respaldo';
+
+  @override
+  String get etapaCargar => 'Cargando los datos y las fotos';
+
+  @override
+  String get etapaRevisar => 'Comprobando los datos';
+
+  @override
+  String get etapaReemplazar => 'Reemplazando tus datos';
+
+  @override
   String get restaurarRespaldo => 'Restaurar un respaldo';
 
   @override

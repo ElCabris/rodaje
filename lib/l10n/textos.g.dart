@@ -3859,6 +3859,72 @@ abstract class Textos {
   /// **'Respaldo comprobado y guardado'**
   String get respaldoGuardado;
 
+  /// No description provided for @pasoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {n} de {total}'**
+  String pasoDe(int n, int total);
+
+  /// No description provided for @respaldoPuedeTardar.
+  ///
+  /// In es, this message translates to:
+  /// **'En un teléfono lento puede tardar cerca de un minuto. No cierres la app.'**
+  String get respaldoPuedeTardar;
+
+  /// No description provided for @etapaLeer.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo tus datos'**
+  String get etapaLeer;
+
+  /// No description provided for @etapaFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Juntando las fotos'**
+  String get etapaFotos;
+
+  /// No description provided for @etapaArmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Armando el archivo'**
+  String get etapaArmar;
+
+  /// No description provided for @etapaCifrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cifrando con tu contraseña'**
+  String get etapaCifrar;
+
+  /// No description provided for @etapaComprobar.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando que el respaldo se puede abrir'**
+  String get etapaComprobar;
+
+  /// No description provided for @etapaAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Abriendo el respaldo'**
+  String get etapaAbrir;
+
+  /// No description provided for @etapaCargar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los datos y las fotos'**
+  String get etapaCargar;
+
+  /// No description provided for @etapaRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando los datos'**
+  String get etapaRevisar;
+
+  /// No description provided for @etapaReemplazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazando tus datos'**
+  String get etapaReemplazar;
+
   /// No description provided for @restaurarRespaldo.
   ///
   /// In es, this message translates to:

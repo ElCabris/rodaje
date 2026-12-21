@@ -35,16 +35,38 @@ abstract interface class RestauracionLista {
   void descartar();
 }
 
+/// Lo que está haciendo un respaldo, para decirlo en pantalla. En un teléfono
+/// lento, cifrar y comprobar 18 MB de fotos puede tardar más de 15 s.
+enum EtapaRespaldo {
+  // Al crearlo.
+  leer,
+  fotos,
+  armar,
+  cifrar,
+  comprobar,
+  // Al restaurarlo.
+  abrir,
+  cargar,
+  revisar,
+  reemplazar,
+}
+
+typedef AlAvanzar = void Function(EtapaRespaldo etapa);
+
 abstract interface class Respaldos {
   /// Crea un respaldo, lo comprueba y deja elegir dónde guardarlo. Devuelve
   /// `false` si el usuario cancela. Sin [contrasena] queda en claro.
-  Future<bool> exportar({String? contrasena});
+  Future<bool> exportar({String? contrasena, AlAvanzar? alAvanzar});
 
   /// `null` si el usuario cancela.
   Future<Uint8List?> elegirArchivo();
 
   /// Lanza un [ErrorRespaldo] si no se puede usar.
-  Future<RestauracionLista> preparar(Uint8List archivo, {String? contrasena});
+  Future<RestauracionLista> preparar(
+    Uint8List archivo, {
+    String? contrasena,
+    AlAvanzar? alAvanzar,
+  });
 
   /// Reemplaza los datos actuales, de los que deja una copia.
   Future<void> aplicar(RestauracionLista lista);
