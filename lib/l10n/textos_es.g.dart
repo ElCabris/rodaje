@@ -1,0 +1,283 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'textos.g.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class TextosEs extends Textos {
+  TextosEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get errorAlAbrir => 'No se pudo abrir tu información';
+
+  @override
+  String errorAlAbrirDetalle(String detalle) {
+    return 'El archivo no se modificó. Detalle: $detalle';
+  }
+
+  @override
+  String get reintentar => 'Reintentar';
+
+  @override
+  String get navInicio => 'Inicio';
+
+  @override
+  String get navMoto => 'Moto';
+
+  @override
+  String get guardar => 'Guardar';
+
+  @override
+  String get cancelar => 'Cancelar';
+
+  @override
+  String get continuar => 'Continuar';
+
+  @override
+  String get masDatos => 'Más datos';
+
+  @override
+  String get opcional => 'Opcional';
+
+  @override
+  String get obligatorio => 'Este dato es obligatorio';
+
+  @override
+  String get revisaEsteDato => 'Revisa este dato';
+
+  @override
+  String get revisaLosDatos => 'Revisa los datos marcados';
+
+  @override
+  String get numeroIlegible => 'No se entiende este número';
+
+  @override
+  String seEntendio(String valor) {
+    return 'Se entendió $valor';
+  }
+
+  @override
+  String get fecha => 'Fecha';
+
+  @override
+  String get hoy => 'hoy';
+
+  @override
+  String get galones => 'gal';
+
+  @override
+  String get litros => 'L';
+
+  @override
+  String get odometro => 'Odómetro';
+
+  @override
+  String get bienvenida => '¿Qué moto tienes?';
+
+  @override
+  String get bienvenidaDetalle =>
+      'Todo queda en este teléfono. Sin cuentas y sin conexión.';
+
+  @override
+  String get nuevaMoto => 'Nueva moto';
+
+  @override
+  String get editarFicha => 'Corregir la ficha';
+
+  @override
+  String get editarFichaDetalle =>
+      'Para datos mal escritos. Si cambiaste el tablero, usa «Cambié el tablero».';
+
+  @override
+  String get apodo => 'Nombre';
+
+  @override
+  String get apodoAyuda => 'Como la llamas';
+
+  @override
+  String get marca => 'Marca';
+
+  @override
+  String get modelo => 'Modelo';
+
+  @override
+  String get odometroActual => 'Odómetro actual';
+
+  @override
+  String get anio => 'Año';
+
+  @override
+  String get cilindraje => 'Cilindraje';
+
+  @override
+  String get capacidadTanque => 'Capacidad del tanque';
+
+  @override
+  String get capacidadAyuda =>
+      'Hace falta para la autonomía y para detectar errores';
+
+  @override
+  String get reserva => 'Reserva';
+
+  @override
+  String get reservaAyuda => 'Menor que la capacidad del tanque';
+
+  @override
+  String get cambiarDeMoto => 'Cambiar de moto';
+
+  @override
+  String get motos => 'Tus motos';
+
+  @override
+  String get agregarMoto => 'Agregar otra moto';
+
+  @override
+  String get tanque => 'Tanque';
+
+  @override
+  String get sinDato => 'Sin dato';
+
+  @override
+  String get cambieElTablero => 'Cambié el tablero';
+
+  @override
+  String get cambieElTableroDetalle =>
+      'La distancia real de la moto se conserva';
+
+  @override
+  String get tableros => 'Tableros';
+
+  @override
+  String tableroN(int n) {
+    return 'Tablero $n';
+  }
+
+  @override
+  String tableroDesde(String fecha) {
+    return 'desde $fecha';
+  }
+
+  @override
+  String tableroEnUso(String lectura) {
+    return 'en uso, instalado con $lectura';
+  }
+
+  @override
+  String tableroRetirado(String inicio, String fin) {
+    return 'de $inicio a $fin';
+  }
+
+  @override
+  String paso(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String get fechaDelCambio => 'Fecha del cambio';
+
+  @override
+  String get queOcurrio => '¿Qué ocurrió?';
+
+  @override
+  String get motivoReemplazo => 'Lo cambié';
+
+  @override
+  String get motivoVuelta => 'Dio la vuelta';
+
+  @override
+  String get ultimaLecturaViejo => 'Última lectura del tablero viejo';
+
+  @override
+  String get lecturaInicialNuevo => 'Lectura inicial del nuevo';
+
+  @override
+  String get rodasteSinTablero => '¿Rodaste sin tablero?';
+
+  @override
+  String get saltoNo => 'No';
+
+  @override
+  String get saltoEstimado => 'Sí, unos kilómetros';
+
+  @override
+  String get saltoDesconocido => 'Sí, pero no sé cuánto';
+
+  @override
+  String get distanciaSinTablero => 'Distancia sin tablero';
+
+  @override
+  String get saltoDesconocidoAviso =>
+      'El tanque que cruza este cambio no tendrá consumo, y la distancia total quedará corta.';
+
+  @override
+  String resultadoCambio(String total) {
+    return 'Al instalarlo, la moto tenía $total reales.';
+  }
+
+  @override
+  String registrosQuePasan(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n registros posteriores pasan al tablero nuevo.',
+      one: '1 registro posterior pasa al tablero nuevo.',
+      zero: 'Ningún registro cambia de tablero.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get distanciaRealCambia => 'Distancia real que cambia';
+
+  @override
+  String antesYDespues(String antes, String despues) {
+    return '$antes → $despues';
+  }
+
+  @override
+  String get confirmarCambio => 'Confirmar el cambio';
+
+  @override
+  String get noSePuedeAplicar => 'Así no se puede aplicar';
+
+  @override
+  String get conflictoFechaAnterior =>
+      'Ya hay un cambio de tablero posterior a esa fecha.';
+
+  @override
+  String get conflictoFinalMenor =>
+      'La última lectura es menor que la inicial de ese mismo tablero.';
+
+  @override
+  String get conflictoSuperanFinal =>
+      'Hay registros anteriores al cambio con más kilómetros que la última lectura.';
+
+  @override
+  String get conflictoMenoresInicial =>
+      'Hay registros posteriores al cambio con menos kilómetros que la lectura inicial del nuevo.';
+
+  @override
+  String get conflictoRetrocede =>
+      'Los registros posteriores al cambio retroceden entre sí.';
+
+  @override
+  String get tableroCambiado => 'Tablero cambiado';
+
+  @override
+  String get actualizadoHoy => 'actualizado hoy';
+
+  @override
+  String actualizadoHace(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'actualizado hace $dias días',
+      one: 'actualizado ayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get distanciaReal => 'Distancia real';
+}

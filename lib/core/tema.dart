@@ -8,4 +8,7 @@ ThemeData _tema(Brightness brillo) => ThemeData(
     seedColor: const Color(0xFF1F6F5C),
     brightness: brillo,
   ),
+  inputDecorationTheme: const InputDecorationTheme(
+    border: OutlineInputBorder(),
+  ),
 );

@@ -14,6 +14,11 @@ dependencies:
   drift: ^2.36.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  intl: any
   motor:
     path: packages/motor
   path: ^1.9.0
@@ -35,6 +40,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
 # SQLite3MultipleCiphers desde el primer día, aunque el cifrado empiece apagado:
 # así no se cambia de motor con datos reales dentro. Ver docs/08-fase-0.md.
