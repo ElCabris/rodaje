@@ -131,6 +131,46 @@ class TextosEs extends Textos {
   String get cilindraje => 'Cilindraje';
 
   @override
+  String get transmision => 'Transmisión';
+
+  @override
+  String get transmisionAyuda =>
+      'Para no mostrarte mantenimientos que tu moto no lleva';
+
+  @override
+  String get transmisionCadena => 'Cadena';
+
+  @override
+  String get transmisionCorrea => 'Correa a la vista';
+
+  @override
+  String get transmisionCardan => 'Cardán';
+
+  @override
+  String get transmisionAutomatica => 'Automática de scooter';
+
+  @override
+  String get transmisionOtra => 'Otra';
+
+  @override
+  String get alimentacion => 'Alimentación';
+
+  @override
+  String get alimentacionCarburador => 'Carburador';
+
+  @override
+  String get alimentacionInyeccion => 'Inyección';
+
+  @override
+  String get alimentacionElectrica => 'Es eléctrica';
+
+  @override
+  String get alimentacionOtra => 'Otra';
+
+  @override
+  String get noLoSe => 'No lo sé';
+
+  @override
   String get capacidadTanque => 'Capacidad del tanque';
 
   @override

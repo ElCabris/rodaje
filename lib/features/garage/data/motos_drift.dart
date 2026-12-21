@@ -63,6 +63,12 @@ final class MotosDrift implements RepositorioMotos {
     cilindrajeCc: f.read('displacement_cc'),
     capacidadMl: f.read<double?>('capacidad')?.round(),
     reservaMl: f.read<double?>('reserva')?.round(),
+    transmision: Transmision.values
+        .where((x) => x.codigo == f.read<String?>('final_drive'))
+        .firstOrNull,
+    alimentacion: Alimentacion.values
+        .where((x) => x.codigo == f.read<String?>('fuel_system'))
+        .firstOrNull,
   );
 
   @override
@@ -134,6 +140,8 @@ final class MotosDrift implements RepositorioMotos {
     model: Value(f.modelo.trim()),
     modelYear: Value(f.anio),
     displacementCc: Value(f.cilindrajeCc),
+    finalDrive: Value(f.transmision?.codigo),
+    fuelSystem: Value(f.alimentacion?.codigo),
   );
 
   Future<void> _guardarVolumenes(

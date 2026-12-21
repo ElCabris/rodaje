@@ -321,6 +321,84 @@ abstract class Textos {
   /// **'Cilindraje'**
   String get cilindraje;
 
+  /// No description provided for @transmision.
+  ///
+  /// In es, this message translates to:
+  /// **'Transmisión'**
+  String get transmision;
+
+  /// No description provided for @transmisionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Para no mostrarte mantenimientos que tu moto no lleva'**
+  String get transmisionAyuda;
+
+  /// No description provided for @transmisionCadena.
+  ///
+  /// In es, this message translates to:
+  /// **'Cadena'**
+  String get transmisionCadena;
+
+  /// No description provided for @transmisionCorrea.
+  ///
+  /// In es, this message translates to:
+  /// **'Correa a la vista'**
+  String get transmisionCorrea;
+
+  /// No description provided for @transmisionCardan.
+  ///
+  /// In es, this message translates to:
+  /// **'Cardán'**
+  String get transmisionCardan;
+
+  /// No description provided for @transmisionAutomatica.
+  ///
+  /// In es, this message translates to:
+  /// **'Automática de scooter'**
+  String get transmisionAutomatica;
+
+  /// No description provided for @transmisionOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get transmisionOtra;
+
+  /// No description provided for @alimentacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Alimentación'**
+  String get alimentacion;
+
+  /// No description provided for @alimentacionCarburador.
+  ///
+  /// In es, this message translates to:
+  /// **'Carburador'**
+  String get alimentacionCarburador;
+
+  /// No description provided for @alimentacionInyeccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Inyección'**
+  String get alimentacionInyeccion;
+
+  /// No description provided for @alimentacionElectrica.
+  ///
+  /// In es, this message translates to:
+  /// **'Es eléctrica'**
+  String get alimentacionElectrica;
+
+  /// No description provided for @alimentacionOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get alimentacionOtra;
+
+  /// No description provided for @noLoSe.
+  ///
+  /// In es, this message translates to:
+  /// **'No lo sé'**
+  String get noLoSe;
+
   /// No description provided for @capacidadTanque.
   ///
   /// In es, this message translates to:

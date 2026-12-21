@@ -15,6 +15,7 @@ const _ficha = FichaMoto(
   anio: 2022,
   capacidadMl: 12000,
   reservaMl: 2000,
+  transmision: Transmision.cadena,
 );
 
 void main() {
@@ -38,6 +39,7 @@ void main() {
       (m.id, m.apodo, m.capacidadMl, m.reservaMl),
       (id, 'La Negra', 12000, 2000),
     );
+    expect((m.transmision, m.alimentacion), (Transmision.cadena, null));
     final t = (await motos.observarTableros(id).first).single;
     expect(t.tramo.aperturaM, kmAMetros(10000));
     final r = (await bitacora.observar(id).first).single;

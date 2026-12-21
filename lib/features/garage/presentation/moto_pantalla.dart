@@ -6,6 +6,7 @@ import 'package:motor/motor.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_moto.dart';
 import '../../../rutas.dart';
 
 class MotoPantalla extends ConsumerWidget {
@@ -27,6 +28,8 @@ class MotoPantalla extends ConsumerWidget {
       '${moto.marca} ${moto.modelo}',
       if (moto.anio != null) '${moto.anio}',
       if (moto.cilindrajeCc != null) '${moto.cilindrajeCc} cc',
+      if (moto.transmision case final x?) textoTransmision(t, x),
+      if (moto.alimentacion case final x?) textoAlimentacion(t, x),
     ];
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),

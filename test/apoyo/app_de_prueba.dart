@@ -34,6 +34,19 @@ class Manejo {
     await tester.pumpAndSettle();
   }
 
+  /// Elige una opción de una lista desplegable.
+  Future<void> elegir(String etiqueta, String opcion) async {
+    await tocar(
+      find.ancestor(
+        of: find.text(etiqueta),
+        matching: find.byWidgetPredicate((w) => w is DropdownButtonFormField),
+      ),
+    );
+    // La lista abierta queda encima del campo.
+    await tester.tap(find.text(opcion).last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> crearMoto({
     String apodo = 'La Negra',
     String km = '10.000',

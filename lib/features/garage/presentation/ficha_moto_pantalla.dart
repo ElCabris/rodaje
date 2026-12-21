@@ -7,6 +7,7 @@ import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../core/widgets/campos.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_moto.dart';
 import '../../../rutas.dart';
 import '../domain/moto.dart';
 
@@ -39,6 +40,9 @@ class _FichaMotoPantallaState extends ConsumerState<FichaMotoPantalla> {
     text: _enLitros(widget.moto?.reservaMl),
   );
   final _odometro = TextEditingController();
+
+  late Transmision? _transmision = widget.moto?.transmision;
+  late Alimentacion? _alimentacion = widget.moto?.alimentacion;
 
   /// Los manuales dan el tanque en litros.
   var _unidad = UnidadVolumen.litro;
@@ -85,6 +89,8 @@ class _FichaMotoPantallaState extends ConsumerState<FichaMotoPantalla> {
     cilindrajeCc: leerGrande(_cilindraje.text)?.valor.round(),
     capacidadMl: _ml(_capacidad),
     reservaMl: _ml(_reserva),
+    transmision: _transmision,
+    alimentacion: _alimentacion,
   );
 
   /// Escrito pero ilegible: guardar lo perdería sin avisar.
@@ -209,6 +215,25 @@ class _FichaMotoPantallaState extends ConsumerState<FichaMotoPantalla> {
                   sufijo: 'cc',
                   error: revisa(CampoFicha.cilindraje),
                 ),
+                _Opciones(
+                  etiqueta: t.transmision,
+                  ayuda: t.transmisionAyuda,
+                  valor: _transmision,
+                  opciones: {
+                    for (final x in Transmision.values)
+                      x: textoTransmision(t, x),
+                  },
+                  alCambiar: (x) => setState(() => _transmision = x),
+                ),
+                _Opciones(
+                  etiqueta: t.alimentacion,
+                  valor: _alimentacion,
+                  opciones: {
+                    for (final x in Alimentacion.values)
+                      x: textoAlimentacion(t, x),
+                  },
+                  alCambiar: (x) => setState(() => _alimentacion = x),
+                ),
                 SegmentedButton(
                   segments: [
                     ButtonSegment(
@@ -252,4 +277,38 @@ class _FichaMotoPantallaState extends ConsumerState<FichaMotoPantalla> {
       ],
     );
   }
+}
+
+/// Una lista en la que también se puede no saber.
+class _Opciones<T extends Object> extends StatelessWidget {
+  const _Opciones({
+    required this.etiqueta,
+    required this.valor,
+    required this.opciones,
+    required this.alCambiar,
+    this.ayuda,
+  });
+
+  final String etiqueta;
+  final String? ayuda;
+  final T? valor;
+  final Map<T, String> opciones;
+  final ValueChanged<T?> alCambiar;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<T?>(
+    initialValue: valor,
+    isExpanded: true,
+    decoration: InputDecoration(
+      labelText: etiqueta,
+      helperText: ayuda,
+      helperMaxLines: 3,
+    ),
+    items: [
+      DropdownMenuItem(child: Text(Textos.of(context).noLoSe)),
+      for (final MapEntry(:key, :value) in opciones.entries)
+        DropdownMenuItem(value: key, child: Text(value)),
+    ],
+    onChanged: alCambiar,
+  );
 }

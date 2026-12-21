@@ -40,6 +40,27 @@ void main() {
     expect(find.text('10.000 km'), findsOneWidget);
   });
 
+  testWidgets('la transmisión y la alimentación se eligen de una lista', (
+    tester,
+  ) async {
+    final app = await AppDePrueba.abrir(tester);
+    await app.crearMoto(litros: '12');
+    await app.tocar('Moto');
+    await app.tocar(find.byTooltip('Corregir la ficha'));
+    await app.elegir('Transmisión', 'Automática de scooter');
+    await app.elegir('Alimentación', 'Inyección');
+    await app.tocar('Guardar');
+    expect(
+      find.textContaining('Automática de scooter · Inyección'),
+      findsOneWidget,
+    );
+    await app.tocar(find.byTooltip('Corregir la ficha'));
+    await app.elegir('Transmisión', 'No lo sé');
+    await app.tocar('Guardar');
+    expect(find.textContaining('Automática de scooter'), findsNothing);
+    expect(find.textContaining('Inyección'), findsOneWidget);
+  });
+
   testWidgets('corregir la ficha conserva lo que no se toca', (tester) async {
     final app = await AppDePrueba.abrir(tester);
     await app.tocar('Más datos');

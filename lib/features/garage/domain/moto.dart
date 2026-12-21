@@ -3,6 +3,34 @@ import 'package:motor/motor.dart';
 import '../../timeline/domain/registro.dart';
 import 'cambio_tablero.dart';
 
+/// Cómo llega la fuerza a la rueda. Decide qué mantenimientos aplican.
+enum Transmision {
+  cadena('chain'),
+  correa('belt'),
+  cardan('shaft'),
+
+  /// Variador con correa interna, como la de una scooter.
+  automatica('cvt'),
+  otra('other');
+
+  const Transmision(this.codigo);
+
+  /// Valor de `vehicles.final_drive`.
+  final String codigo;
+}
+
+enum Alimentacion {
+  carburador('carburetor'),
+  inyeccion('injection'),
+  electrica('electric'),
+  otra('other');
+
+  const Alimentacion(this.codigo);
+
+  /// Valor de `vehicles.fuel_system`.
+  final String codigo;
+}
+
 final class Moto {
   const Moto({
     required this.id,
@@ -13,6 +41,8 @@ final class Moto {
     this.cilindrajeCc,
     this.capacidadMl,
     this.reservaMl,
+    this.transmision,
+    this.alimentacion,
   });
 
   final String id;
@@ -25,6 +55,10 @@ final class Moto {
   /// Sin ella no se puede juzgar la calidad de una ventana de consumo.
   final int? capacidadMl;
   final int? reservaMl;
+
+  /// `null` si no se ha dicho.
+  final Transmision? transmision;
+  final Alimentacion? alimentacion;
 }
 
 /// Lo que se puede corregir de una moto sin tocar su historial.
@@ -37,6 +71,8 @@ final class FichaMoto {
     this.cilindrajeCc,
     this.capacidadMl,
     this.reservaMl,
+    this.transmision,
+    this.alimentacion,
   });
 
   final String apodo;
@@ -46,6 +82,8 @@ final class FichaMoto {
   final int? cilindrajeCc;
   final int? capacidadMl;
   final int? reservaMl;
+  final Transmision? transmision;
+  final Alimentacion? alimentacion;
 
   /// Campos que impiden guardar.
   Set<CampoFicha> get errores => {
