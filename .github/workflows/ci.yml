@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  especificacion:
+    name: Especificación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: docs/verificacion/requirements.txt
+      - run: pip install -r docs/verificacion/requirements.txt
+      - name: Comprobar esquema, fórmulas y umbrales
+        run: python3 docs/verificacion/verificar_spec.py
+      - name: Comprobar que vectores.json está al día
+        run: git diff --exit-code -- docs/verificacion/vectores.json

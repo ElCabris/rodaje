@@ -14,7 +14,7 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 6. [Validaciones y casos borde](docs/06-validaciones.md)
 7. [Puntos de extensión](docs/07-extensiones.md)
 
-El esquema, las fórmulas y los umbrales se comprueban con (requiere numpy):
+El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 
 ```
 python3 docs/verificacion/verificar_spec.py
