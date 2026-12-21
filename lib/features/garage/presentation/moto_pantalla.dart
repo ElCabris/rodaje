@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
@@ -9,6 +10,12 @@ import '../../../rutas.dart';
 
 class MotoPantalla extends ConsumerWidget {
   const MotoPantalla({super.key});
+
+  /// El manual la da en litros y en el surtidor se piensa en galones.
+  static String _enAmbas(int ml) => [
+    Formato.volumen(ml, UnidadVolumen.litro),
+    Formato.galones(ml),
+  ].join(' · ');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +36,7 @@ class MotoPantalla extends ConsumerWidget {
           title: Text(moto.apodo),
           subtitle: Text(
             '${datos.join(' · ')}\n${t.tanque}: '
-            '${moto.capacidadMl == null ? t.sinDato : Formato.galones(moto.capacidadMl!)}',
+            '${moto.capacidadMl == null ? t.sinDato : _enAmbas(moto.capacidadMl!)}',
           ),
           isThreeLine: true,
           trailing: IconButton(
