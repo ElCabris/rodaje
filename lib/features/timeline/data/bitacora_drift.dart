@@ -23,7 +23,7 @@ final class BitacoraDrift implements RepositorioBitacora {
         '(SELECT k.name FROM cost_lines c JOIN expense_categories k '
         ' ON k.code = c.category_code WHERE c.entry_id = t.id '
         ' AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) '
-        // Lo que se hizo o, si no se anotó, lo que se cambió.
+        // Lo que se hizo, lo que se cambió o lo que se describió.
         "WHEN 'maintenance' THEN coalesce("
         "(SELECT group_concat(nombre, ', ') FROM (SELECT DISTINCT p.name AS "
         ' nombre FROM maintenance_tasks m JOIN procedures p '
@@ -31,7 +31,9 @@ final class BitacoraDrift implements RepositorioBitacora {
         ' AND m.deleted_at IS NULL ORDER BY m.id)), '
         "(SELECT group_concat(nombre, ', ') FROM (SELECT u.name AS nombre "
         ' FROM part_usages u WHERE u.entry_id = t.id '
-        ' AND u.deleted_at IS NULL ORDER BY u.id))) END) AS detalle '
+        ' AND u.deleted_at IS NULL ORDER BY u.id)), '
+        '(SELECT d.description FROM maintenance_details d '
+        ' WHERE d.entry_id = t.id)) END) AS detalle '
         'FROM v_timeline t LEFT JOIN wash_details w ON w.entry_id = t.id '
         'LEFT JOIN additive_details a ON a.entry_id = t.id '
         'LEFT JOIN incident_details i ON i.entry_id = t.id '
@@ -46,6 +48,7 @@ final class BitacoraDrift implements RepositorioBitacora {
           _base.washDetails,
           _base.additiveDetails,
           _base.incidentDetails,
+          _base.maintenanceDetails,
           _base.maintenanceTasks,
           _base.procedures,
           _base.partUsages,

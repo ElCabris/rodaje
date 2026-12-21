@@ -13,6 +13,7 @@ import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
 import '../../expenses/domain/resumen_gastos.dart';
 import '../../fuel/domain/consumo_de_moto.dart';
+import '../../maintenance/domain/falla.dart';
 import '../../planner/domain/agenda.dart';
 
 /// Resumen de la moto. Solo compone lo que calculan las demás partes.
@@ -33,6 +34,7 @@ class Inicio extends ConsumerWidget {
     final sinTanqueadas = ref.watch(tanqueadasProvider).value?.isEmpty ?? true;
     final respaldo = ref.watch(ajustesDeAvisosProvider).value?.respaldo;
     final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
+    final fallas = pendientesDe(ref.watch(fallasProvider).value ?? const []);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -77,6 +79,16 @@ class Inicio extends ConsumerWidget {
               leading: const Icon(Icons.warning_amber),
               title: Text(t.porRevisarN(marcados)),
               subtitle: Text(t.porRevisarDetalle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(Rutas.historial),
+            ),
+          ),
+        if (fallas.isNotEmpty)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.report_outlined),
+              title: Text(t.fallasPendientes(fallas.length)),
+              subtitle: Text(fallas.first.sintoma),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.go(Rutas.historial),
             ),

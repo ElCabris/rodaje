@@ -55,6 +55,14 @@ final class Falla {
   bool get pendiente => reparacionId == null;
 }
 
+/// Las que faltan por arreglar, la más grave primero. Entre iguales, la más
+/// reciente.
+List<Falla> pendientesDe(Iterable<Falla> fallas) =>
+    fallas.where((f) => f.pendiente).toList()..sort((a, b) {
+      final c = b.gravedad.index.compareTo(a.gravedad.index);
+      return c != 0 ? c : b.fecha.compareTo(a.fecha);
+    });
+
 final class BorradorFalla {
   const BorradorFalla({
     required this.fecha,

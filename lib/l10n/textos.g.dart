@@ -1449,6 +1449,192 @@ abstract class Textos {
   /// **'Servicio, reparación o revisión, con repuestos y facturas'**
   String get mantenimientoDetalle;
 
+  /// No description provided for @fallaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo que no va bien, aunque todavía no lo arregles'**
+  String get fallaDetalle;
+
+  /// No description provided for @quePasa.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué le pasa?'**
+  String get quePasa;
+
+  /// No description provided for @quePasaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: se apaga en los semáforos'**
+  String get quePasaAyuda;
+
+  /// No description provided for @gravedadFalla.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué tan grave es?'**
+  String get gravedadFalla;
+
+  /// No description provided for @gravedadLeve.
+  ///
+  /// In es, this message translates to:
+  /// **'Leve: se puede usar igual'**
+  String get gravedadLeve;
+
+  /// No description provided for @gravedadModerada.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay que revisarla pronto'**
+  String get gravedadModerada;
+
+  /// No description provided for @gravedadDetiene.
+  ///
+  /// In es, this message translates to:
+  /// **'Así no se puede usar'**
+  String get gravedadDetiene;
+
+  /// No description provided for @parteDeMoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Parte de la moto (opcional)'**
+  String get parteDeMoto;
+
+  /// No description provided for @parteMotor.
+  ///
+  /// In es, this message translates to:
+  /// **'Motor'**
+  String get parteMotor;
+
+  /// No description provided for @parteCombustible.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible'**
+  String get parteCombustible;
+
+  /// No description provided for @parteTransmision.
+  ///
+  /// In es, this message translates to:
+  /// **'Transmisión y embrague'**
+  String get parteTransmision;
+
+  /// No description provided for @parteFrenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Frenos'**
+  String get parteFrenos;
+
+  /// No description provided for @parteRuedas.
+  ///
+  /// In es, this message translates to:
+  /// **'Llantas y ruedas'**
+  String get parteRuedas;
+
+  /// No description provided for @parteDireccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección y suspensión'**
+  String get parteDireccion;
+
+  /// No description provided for @parteElectrico.
+  ///
+  /// In es, this message translates to:
+  /// **'Batería y eléctrico'**
+  String get parteElectrico;
+
+  /// No description provided for @parteCarroceria.
+  ///
+  /// In es, this message translates to:
+  /// **'Chasis y carrocería'**
+  String get parteCarroceria;
+
+  /// No description provided for @fallaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Falla guardada. Queda pendiente hasta que la arregles.'**
+  String get fallaGuardada;
+
+  /// No description provided for @fallaPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin arreglar'**
+  String get fallaPendiente;
+
+  /// No description provided for @fallaArreglada.
+  ///
+  /// In es, this message translates to:
+  /// **'Arreglada'**
+  String get fallaArreglada;
+
+  /// No description provided for @fallaArregladaCon.
+  ///
+  /// In es, this message translates to:
+  /// **'{que}, {fecha}'**
+  String fallaArregladaCon(String que, String fecha);
+
+  /// No description provided for @yaSeArreglo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya se arregló'**
+  String get yaSeArreglo;
+
+  /// No description provided for @siguePendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue sin arreglar'**
+  String get siguePendiente;
+
+  /// No description provided for @fallaResuelta.
+  ///
+  /// In es, this message translates to:
+  /// **'Falla arreglada'**
+  String get fallaResuelta;
+
+  /// No description provided for @fallaReabierta.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a estar pendiente'**
+  String get fallaReabierta;
+
+  /// No description provided for @fallasFiltro.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallas sin arreglar ({n})'**
+  String fallasFiltro(int n);
+
+  /// No description provided for @fallasPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 falla sin arreglar} other{{n} fallas sin arreglar}}'**
+  String fallasPendientes(int n);
+
+  /// No description provided for @comoSeArreglo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo se arregló?'**
+  String get comoSeArreglo;
+
+  /// No description provided for @registrarReparacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar la reparación'**
+  String get registrarReparacion;
+
+  /// No description provided for @registrarReparacionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que se hizo, los repuestos y el costo'**
+  String get registrarReparacionDetalle;
+
+  /// No description provided for @yaAnotado.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mantenimiento que ya anotaste'**
+  String get yaAnotado;
+
+  /// No description provided for @arreglaFalla.
+  ///
+  /// In es, this message translates to:
+  /// **'Arregla la falla: {sintoma}'**
+  String arreglaFalla(String sintoma);
+
   /// No description provided for @tipoIntervencion.
   ///
   /// In es, this message translates to:

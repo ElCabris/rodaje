@@ -805,6 +805,116 @@ class TextosEs extends Textos {
       'Servicio, reparación o revisión, con repuestos y facturas';
 
   @override
+  String get fallaDetalle =>
+      'Algo que no va bien, aunque todavía no lo arregles';
+
+  @override
+  String get quePasa => '¿Qué le pasa?';
+
+  @override
+  String get quePasaAyuda => 'Por ejemplo: se apaga en los semáforos';
+
+  @override
+  String get gravedadFalla => '¿Qué tan grave es?';
+
+  @override
+  String get gravedadLeve => 'Leve: se puede usar igual';
+
+  @override
+  String get gravedadModerada => 'Hay que revisarla pronto';
+
+  @override
+  String get gravedadDetiene => 'Así no se puede usar';
+
+  @override
+  String get parteDeMoto => 'Parte de la moto (opcional)';
+
+  @override
+  String get parteMotor => 'Motor';
+
+  @override
+  String get parteCombustible => 'Combustible';
+
+  @override
+  String get parteTransmision => 'Transmisión y embrague';
+
+  @override
+  String get parteFrenos => 'Frenos';
+
+  @override
+  String get parteRuedas => 'Llantas y ruedas';
+
+  @override
+  String get parteDireccion => 'Dirección y suspensión';
+
+  @override
+  String get parteElectrico => 'Batería y eléctrico';
+
+  @override
+  String get parteCarroceria => 'Chasis y carrocería';
+
+  @override
+  String get fallaGuardada =>
+      'Falla guardada. Queda pendiente hasta que la arregles.';
+
+  @override
+  String get fallaPendiente => 'Sin arreglar';
+
+  @override
+  String get fallaArreglada => 'Arreglada';
+
+  @override
+  String fallaArregladaCon(String que, String fecha) {
+    return '$que, $fecha';
+  }
+
+  @override
+  String get yaSeArreglo => 'Ya se arregló';
+
+  @override
+  String get siguePendiente => 'Sigue sin arreglar';
+
+  @override
+  String get fallaResuelta => 'Falla arreglada';
+
+  @override
+  String get fallaReabierta => 'Vuelve a estar pendiente';
+
+  @override
+  String fallasFiltro(int n) {
+    return 'Fallas sin arreglar ($n)';
+  }
+
+  @override
+  String fallasPendientes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fallas sin arreglar',
+      one: '1 falla sin arreglar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get comoSeArreglo => '¿Cómo se arregló?';
+
+  @override
+  String get registrarReparacion => 'Registrar la reparación';
+
+  @override
+  String get registrarReparacionDetalle =>
+      'Lo que se hizo, los repuestos y el costo';
+
+  @override
+  String get yaAnotado => 'Un mantenimiento que ya anotaste';
+
+  @override
+  String arreglaFalla(String sintoma) {
+    return 'Arregla la falla: $sintoma';
+  }
+
+  @override
   String get tipoIntervencion => 'Tipo';
 
   @override

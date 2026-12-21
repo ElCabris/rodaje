@@ -12,7 +12,9 @@ import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
 import 'features/maintenance/presentation/elegir_trabajos.dart';
+import 'features/maintenance/presentation/falla_pantalla.dart';
 import 'features/maintenance/presentation/intervencion_pantalla.dart';
+import 'features/maintenance/presentation/reparacion_pantalla.dart';
 import 'features/maintenance/presentation/trabajos_pantalla.dart';
 import 'features/planner/presentation/plan_pantalla.dart';
 import 'features/planner/presentation/planes_pantalla.dart';
@@ -39,6 +41,8 @@ abstract final class Rutas {
   static const lavada = '/lavada';
   static const aditivo = '/aditivo';
   static const taller = '/taller';
+  static const falla = '/falla';
+  static const reparacion = '/reparacion';
   static const planes = '/planes';
   static const plan = '/plan';
 
@@ -52,13 +56,19 @@ abstract final class Rutas {
   static String tallerCon(String procedimientoId) =>
       '$taller?trabajo=$procedimientoId';
 
+  /// El formulario del taller para arreglar una falla.
+  static String repararFalla(String fallaId) => '$taller?falla=$fallaId';
+
+  /// Con qué se arregló una falla.
+  static String elegirReparacion(String fallaId) => '$reparacion?id=$fallaId';
+
   /// [ruta] para una moto concreta, desde una notificación.
   static String deMoto(String ruta, String motoId) => '$ruta?moto=$motoId';
 
   static String corregirPlan(String id) => '$plan?id=$id';
 
-  /// Formulario para corregir [r]. `null` si su tipo todavía no se corrige.
-  static String? corregir(Registro r) {
+  /// Formulario para corregir [r].
+  static String corregir(Registro r) {
     final ruta = switch (r.tipo) {
       TipoRegistro.tanqueada => tanqueada,
       TipoRegistro.gasto => gasto,
@@ -66,9 +76,9 @@ abstract final class Rutas {
       TipoRegistro.aditivo => aditivo,
       TipoRegistro.lectura => lectura,
       TipoRegistro.mantenimiento => taller,
-      TipoRegistro.falla => null,
+      TipoRegistro.falla => falla,
     };
-    return ruta == null ? null : '$ruta?id=${r.id}';
+    return '$ruta?id=${r.id}';
   }
 }
 
@@ -168,7 +178,16 @@ final rutasProvider = Provider<GoRouter>((ref) {
         builder: (_, estado) => IntervencionPantalla(
           id: _id(estado),
           trabajoId: estado.uri.queryParameters['trabajo'],
+          fallaId: estado.uri.queryParameters['falla'],
         ),
+      ),
+      GoRoute(
+        path: Rutas.falla,
+        builder: (_, estado) => FallaPantalla(id: _id(estado)),
+      ),
+      GoRoute(
+        path: Rutas.reparacion,
+        builder: (_, estado) => ReparacionPantalla(_id(estado)!),
       ),
       GoRoute(path: Rutas.planes, builder: (_, _) => const PlanesPantalla()),
       GoRoute(

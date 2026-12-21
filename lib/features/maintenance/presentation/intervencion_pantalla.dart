@@ -14,17 +14,25 @@ import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
 import '../../timeline/domain/registro.dart';
+import '../domain/falla.dart';
 import '../domain/intervencion.dart';
 import '../domain/revisar_intervencion.dart';
 import 'elegir_trabajos.dart';
 import 'repuesto_pantalla.dart';
 
 /// Un mantenimiento, una reparación o una revisión. Con [id], corrige una
-/// guardada; con [trabajoId], empieza con ese trabajo ya puesto.
+/// guardada; con [trabajoId], empieza con ese trabajo ya puesto; con [fallaId],
+/// es la reparación de esa falla.
 class IntervencionPantalla extends ConsumerStatefulWidget {
-  const IntervencionPantalla({this.id, this.trabajoId, super.key});
+  const IntervencionPantalla({
+    this.id,
+    this.trabajoId,
+    this.fallaId,
+    super.key,
+  });
   final String? id;
   final String? trabajoId;
+  final String? fallaId;
 
   @override
   ConsumerState<IntervencionPantalla> createState() =>
@@ -48,7 +56,9 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
   ];
 
   late Fecha _fecha = ref.read(hoyProvider)();
-  var _tipo = TipoIntervencion.preventivo;
+  late var _tipo = widget.fallaId == null
+      ? TipoIntervencion.preventivo
+      : TipoIntervencion.correctivo;
   late var _trabajos = [if (widget.trabajoId case final id?) Trabajo(id)];
   var _repuestos = <Repuesto>[];
   var _fotos = <Foto>[];
@@ -96,6 +106,12 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
     }
     super.dispose();
   }
+
+  Falla? get _falla => ref
+      .watch(fallasProvider)
+      .value
+      ?.where((f) => f.id == widget.fallaId)
+      .firstOrNull;
 
   bool get _hayIlegibles => [
     _manoDeObra,
@@ -154,6 +170,7 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
           ref.read(motoActivaProvider).value!.id,
           _borrador,
           revision,
+          arregla: widget.fallaId,
         );
         deshacer = () => entorno.bitacora.borrar(id, motivo: 'deshacer');
         aviso = t.registroGuardado;
@@ -237,6 +254,8 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
       porRevisar:
           _intentado && (!(revision?.sePuedeGuardar ?? false) || _hayIlegibles),
       campos: [
+        if (_falla case final f?)
+          Text(t.arreglaFalla(f.sintoma), style: titulos),
         DropdownButtonFormField<TipoIntervencion>(
           initialValue: _tipo,
           isExpanded: true,

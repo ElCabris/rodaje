@@ -1,3 +1,4 @@
+import '../features/maintenance/domain/falla.dart';
 import '../features/maintenance/domain/intervencion.dart';
 import 'textos.g.dart';
 
@@ -41,4 +42,21 @@ String textoUnidad(Textos t, UnidadRepuesto u) => switch (u) {
   UnidadRepuesto.unidad => t.unidadUnidades,
   UnidadRepuesto.mililitro => 'ml',
   UnidadRepuesto.gramo => 'g',
+};
+
+String textoGravedad(Textos t, GravedadFalla g) => switch (g) {
+  GravedadFalla.leve => t.gravedadLeve,
+  GravedadFalla.moderada => t.gravedadModerada,
+  GravedadFalla.detiene => t.gravedadDetiene,
+};
+
+String textoParte(Textos t, ParteDeMoto p) => switch (p) {
+  ParteDeMoto.motor => t.parteMotor,
+  ParteDeMoto.combustible => t.parteCombustible,
+  ParteDeMoto.transmision => t.parteTransmision,
+  ParteDeMoto.frenos => t.parteFrenos,
+  ParteDeMoto.ruedas => t.parteRuedas,
+  ParteDeMoto.direccion => t.parteDireccion,
+  ParteDeMoto.electrico => t.parteElectrico,
+  ParteDeMoto.carroceria => t.parteCarroceria,
 };

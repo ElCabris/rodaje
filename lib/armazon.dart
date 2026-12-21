@@ -100,6 +100,12 @@ class Armazon extends ConsumerWidget {
                   Rutas.taller,
                 ),
                 (
+                  Icons.report_outlined,
+                  t.tipoFalla,
+                  t.fallaDetalle,
+                  Rutas.falla,
+                ),
+                (
                   Icons.receipt_long_outlined,
                   t.tipoGasto,
                   t.gastoDetalle,

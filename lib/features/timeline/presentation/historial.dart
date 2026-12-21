@@ -11,6 +11,7 @@ import '../../../core/widgets/hallazgos.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
+import '../../maintenance/domain/falla.dart';
 import '../domain/registro.dart';
 
 String _nombre(Textos t, TipoRegistro tipo) => switch (tipo) {
@@ -34,7 +35,10 @@ IconData _icono(TipoRegistro tipo) => switch (tipo) {
 };
 
 /// Lo que se puede hacer desde el detalle de un registro.
-enum _Accion { corregir, darPorBueno, borrar }
+enum _Accion { corregir, darPorBueno, borrar, arreglar, reabrir }
+
+/// Qué parte del historial se muestra.
+enum _Filtro { porRevisar, fallas }
 
 /// Todos los registros de la moto, del más reciente al más antiguo.
 class Historial extends ConsumerStatefulWidget {
@@ -45,7 +49,7 @@ class Historial extends ConsumerStatefulWidget {
 }
 
 class _HistorialState extends ConsumerState<Historial> {
-  var _soloPorRevisar = false;
+  _Filtro? _filtro;
 
   @override
   Widget build(BuildContext context) {
@@ -53,27 +57,46 @@ class _HistorialState extends ConsumerState<Historial> {
     final linea = ref.watch(lineaProvider).value;
     if (linea == null) return const Center(child: CircularProgressIndicator());
     if (linea.isEmpty) return Center(child: Text(t.historialVacio));
-    final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
-    final filtrar = _soloPorRevisar && marcados > 0;
+    final pendientes = {
+      for (final f in ref.watch(fallasProvider).value ?? const <Falla>[])
+        if (f.pendiente) f.id,
+    };
+    final marcados = {
+      for (final r in linea)
+        if (r.porRevisar.isNotEmpty) r.id,
+    };
+    // Al atender el último, el filtro se queda sin nada que mostrar.
+    final grupos = {
+      if (marcados.isNotEmpty) _Filtro.porRevisar: marcados,
+      if (pendientes.isNotEmpty) _Filtro.fallas: pendientes,
+    };
+    final elegidos = grupos[_filtro];
     final reciente = [
       for (final r in linea.reversed)
-        if (!filtrar || r.porRevisar.isNotEmpty) r,
+        if (elegidos == null || elegidos.contains(r.id)) r,
     ];
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: reciente.length + 1,
       itemBuilder: (context, n) {
         if (n == 0) {
-          if (marcados == 0) return const SizedBox.shrink();
+          if (grupos.isEmpty) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FilterChip(
-                label: Text(t.porRevisarFiltro(marcados)),
-                selected: filtrar,
-                onSelected: (si) => setState(() => _soloPorRevisar = si),
-              ),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final MapEntry(:key, :value) in grupos.entries)
+                  FilterChip(
+                    label: Text(switch (key) {
+                      _Filtro.porRevisar => t.porRevisarFiltro(value.length),
+                      _Filtro.fallas => t.fallasFiltro(value.length),
+                    }),
+                    selected: key == _filtro,
+                    onSelected: (si) =>
+                        setState(() => _filtro = si ? key : null),
+                  ),
+              ],
             ),
           );
         }
@@ -98,7 +121,10 @@ class _HistorialState extends ConsumerState<Historial> {
             ListTile(
               leading: Icon(_icono(r.tipo)),
               title: Text(r.titulo ?? r.detalle ?? _nombre(t, r.tipo)),
-              subtitle: _resumen(t, r),
+              subtitle: _resumen(t, r, [
+                if (r.porRevisar.isNotEmpty) t.porRevisar,
+                if (pendientes.contains(r.id)) t.fallaPendiente,
+              ]),
               trailing: r.importe == null
                   ? null
                   : Text(
@@ -113,14 +139,14 @@ class _HistorialState extends ConsumerState<Historial> {
     );
   }
 
-  Widget _resumen(Textos t, Registro r) {
+  Widget _resumen(Textos t, Registro r, List<String> avisos) {
     final datos = Text(
       [
         Formato.fecha(r.fecha),
         if (r.totalM != null) Formato.km(r.totalM!),
       ].join(' · '),
     );
-    if (r.porRevisar.isEmpty) return datos;
+    if (avisos.isEmpty) return datos;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -133,7 +159,7 @@ class _HistorialState extends ConsumerState<Historial> {
               size: 16,
               color: Theme.of(context).colorScheme.tertiary,
             ),
-            Flexible(child: Text(t.porRevisar)),
+            Flexible(child: Text(avisos.join(' · '))),
           ],
         ),
       ],
@@ -154,7 +180,7 @@ class _HistorialState extends ConsumerState<Historial> {
       case null:
         break;
       case _Accion.corregir:
-        await context.push(Rutas.corregir(r)!);
+        await context.push(Rutas.corregir(r));
       case _Accion.darPorBueno:
         final entorno = await ref.read(entornoProvider.future);
         final deshacer = await entorno.bitacora.marcarRevisado(r.id);
@@ -162,6 +188,16 @@ class _HistorialState extends ConsumerState<Historial> {
         avisarConDeshacer(context, Textos.of(context).marcaQuitada, deshacer);
       case _Accion.borrar:
         await _borrar(r);
+      case _Accion.arreglar:
+        await context.push(Rutas.elegirReparacion(r.id));
+      case _Accion.reabrir:
+        final entorno = await ref.read(entornoProvider.future);
+        final deshacer = await entorno.fallas.resolver(
+          r.id,
+          reparacionId: null,
+        );
+        if (!mounted) return;
+        avisarConDeshacer(context, Textos.of(context).fallaReabierta, deshacer);
     }
   }
 
@@ -260,6 +296,7 @@ class _Detalle extends ConsumerWidget {
               if (carga.estacion != null) _Dato(t.estacion, carga.estacion!),
             ],
             if (r.tipo == TipoRegistro.mantenimiento) _DetalleTaller(r.id),
+            if (r.tipo == TipoRegistro.falla) _DetalleFalla(r.id),
             if (r.totalM != null) _Dato(t.distanciaReal, Formato.km(r.totalM!)),
             if (r.lecturaM != null && r.lecturaM != r.totalM)
               _Dato(t.loQueMarcaba, Formato.km(r.lecturaM!)),
@@ -313,18 +350,67 @@ class _Detalle extends ConsumerWidget {
                     icon: const Icon(Icons.delete_outline),
                     label: Text(t.borrar),
                   ),
-                  if (Rutas.corregir(r) != null)
-                    FilledButton.tonalIcon(
-                      onPressed: () => Navigator.pop(context, _Accion.corregir),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(t.corregir),
-                    ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => Navigator.pop(context, _Accion.corregir),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: Text(t.corregir),
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DetalleFalla extends ConsumerWidget {
+  const _DetalleFalla(this.id);
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Textos.of(context);
+    final f = ref
+        .watch(fallasProvider)
+        .value
+        ?.where((f) => f.id == id)
+        .firstOrNull;
+    if (f == null) return const SizedBox.shrink();
+    final arreglo = ref
+        .watch(lineaProvider)
+        .value
+        ?.where((r) => r.id == f.reparacionId)
+        .firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Dato(t.gravedadFalla, textoGravedad(t, f.gravedad)),
+        if (f.parte case final p?) _Dato(t.parteDeMoto, textoParte(t, p)),
+        if (arreglo == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FilledButton.icon(
+              onPressed: () => Navigator.pop(context, _Accion.arreglar),
+              icon: const Icon(Icons.build_outlined),
+              label: Text(t.yaSeArreglo),
+            ),
+          )
+        else ...[
+          _Dato(
+            t.fallaArreglada,
+            t.fallaArregladaCon(
+              arreglo.titulo ?? arreglo.detalle ?? t.tipoMantenimiento,
+              Formato.fecha(arreglo.fecha),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _Accion.reabrir),
+            child: Text(t.siguePendiente),
+          ),
+        ],
+      ],
     );
   }
 }
