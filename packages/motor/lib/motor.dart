@@ -12,3 +12,4 @@ export 'src/intervalos.dart';
 export 'src/odometro.dart';
 export 'src/resultado.dart';
 export 'src/unidades.dart';
+export 'src/valoracion.dart';
