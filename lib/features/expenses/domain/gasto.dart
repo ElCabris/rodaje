@@ -1,0 +1,120 @@
+import 'package:motor/motor.dart';
+
+import '../../timeline/domain/registro.dart';
+
+final class CategoriaGasto {
+  const CategoriaGasto(this.codigo, this.nombre, this.grupo);
+  final String codigo;
+  final String nombre;
+  final GrupoCosto grupo;
+}
+
+/// Qué se está anotando. Cada tipo tiene su propio detalle, pero el dinero va
+/// siempre al mismo sitio.
+sealed class DetalleGasto {
+  const DetalleGasto();
+  TipoRegistro get tipo;
+}
+
+final class GastoGeneral extends DetalleGasto {
+  const GastoGeneral(this.categoria);
+
+  /// Código de la categoría. No puede ser una de [categoriasReservadas].
+  final String categoria;
+  @override
+  TipoRegistro get tipo => TipoRegistro.gasto;
+}
+
+final class Lavada extends DetalleGasto {
+  const Lavada(this.tipoLavado);
+  final String tipoLavado;
+  @override
+  TipoRegistro get tipo => TipoRegistro.lavada;
+}
+
+enum AplicadoA {
+  combustible('fuel'),
+  aceite('oil'),
+  refrigerante('coolant'),
+  otro('other');
+
+  const AplicadoA(this.codigo);
+  final String codigo;
+}
+
+final class Aditivo extends DetalleGasto {
+  const Aditivo(this.producto, this.aplicadoA, {this.cantidadMl});
+  final String producto;
+  final AplicadoA aplicadoA;
+  final int? cantidadMl;
+  @override
+  TipoRegistro get tipo => TipoRegistro.aditivo;
+}
+
+/// Tienen su propio formulario. Ofrecerlas como gasto suelto invitaría a
+/// anotar dos veces la misma tanqueada.
+const categoriasReservadas = {'fuel', 'wash', 'additive'};
+
+final class BorradorGasto {
+  const BorradorGasto({
+    required this.fecha,
+    required this.detalle,
+    this.importe,
+    this.lecturaM,
+    this.esReembolso = false,
+    this.recurrente = true,
+    this.cubre,
+    this.descripcion,
+    this.nota,
+  });
+
+  final Fecha fecha;
+  final DetalleGasto detalle;
+
+  /// Centésimas, siempre positivo; [esReembolso] decide el signo.
+  final int? importe;
+  final int? lecturaM;
+  final bool esReembolso;
+  final bool recurrente;
+
+  /// Periodo que cubre el pago, como el año de un SOAT.
+  final Periodo? cubre;
+  final String? descripcion;
+  final String? nota;
+
+  int? get importeConSigno =>
+      esReembolso && importe != null ? -importe! : importe;
+}
+
+enum FaltaEnGasto { importe, tipoDeLavado, producto, categoria }
+
+final class RevisionGasto {
+  const RevisionGasto({
+    required this.faltan,
+    required this.ubicacion,
+    required this.hallazgos,
+  });
+  final Set<FaltaEnGasto> faltan;
+  final Ubicacion ubicacion;
+  final List<Hallazgo> hallazgos;
+
+  bool get sePuedeGuardar => faltan.isEmpty && !hallazgos.any((h) => h.bloquea);
+  List<Hallazgo> get advertencias => [
+    for (final h in hallazgos)
+      if (!h.bloquea) h,
+  ];
+}
+
+abstract interface class RepositorioGastos {
+  /// Categorías que se pueden elegir en un gasto general.
+  Stream<List<CategoriaGasto>> observarCategorias();
+
+  /// Todo el dinero de la moto, incluidas las tanqueadas.
+  Stream<List<LineaCosto>> observarLineas(String motoId);
+
+  Future<String> guardar(
+    String motoId,
+    BorradorGasto borrador,
+    RevisionGasto revision,
+  );
+}
