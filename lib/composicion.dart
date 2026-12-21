@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';
@@ -424,6 +426,15 @@ final fotosProvider = Provider<Fotos>(
         AlmacenDeAdjuntos.junto(await ref.read(archivoBaseProvider.future)),
   ),
 );
+
+/// Guarda un archivo donde el usuario elija, con el selector del sistema: la
+/// app no necesita permisos de almacenamiento. `false` si cancela.
+final guardarArchivoProvider =
+    Provider<Future<bool> Function(String nombre, Uint8List bytes)>(
+      (_) =>
+          (nombre, bytes) async =>
+              await FilePicker.saveFile(fileName: nombre, bytes: bytes) != null,
+    );
 
 final respaldosProvider = Provider<Respaldos>(
   (ref) => RespaldosEnArchivo(

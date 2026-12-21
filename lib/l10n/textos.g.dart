@@ -3865,6 +3865,228 @@ abstract class Textos {
   /// **'Vender o compartir'**
   String get venderOCompartir;
 
+  /// No description provided for @exportarCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar a CSV'**
+  String get exportarCsv;
+
+  /// No description provided for @exportarCsvResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial, gastos o tanqueadas, para abrir en una hoja de cálculo'**
+  String get exportarCsvResumen;
+
+  /// No description provided for @csvDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo para cualquier hoja de cálculo: separado por comas y con punto decimal. Con los datos de {moto}.'**
+  String csvDetalle(String moto);
+
+  /// No description provided for @conjuntoHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el historial ({n})'**
+  String conjuntoHistorial(int n);
+
+  /// No description provided for @conjuntoGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos ({n})'**
+  String conjuntoGastos(int n);
+
+  /// No description provided for @conjuntoTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanqueadas ({n})'**
+  String conjuntoTanqueadas(int n);
+
+  /// No description provided for @queExportar.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué exportar'**
+  String get queExportar;
+
+  /// No description provided for @incluirNotas.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir las notas'**
+  String get incluirNotas;
+
+  /// No description provided for @incluirEstaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir las estaciones'**
+  String get incluirEstaciones;
+
+  /// No description provided for @privadasFuera.
+  ///
+  /// In es, this message translates to:
+  /// **'Son privadas: quedan fuera salvo que las incluyas.'**
+  String get privadasFuera;
+
+  /// No description provided for @vistaPrevia.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get vistaPrevia;
+
+  /// No description provided for @vistaPreviaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Así empieza el archivo, tal como se guardará.'**
+  String get vistaPreviaDetalle;
+
+  /// No description provided for @filasMas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Y 1 fila más.} other{Y {n} filas más.}}'**
+  String filasMas(int n);
+
+  /// No description provided for @exportar.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get exportar;
+
+  /// No description provided for @archivoGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo guardado'**
+  String get archivoGuardado;
+
+  /// No description provided for @si.
+  ///
+  /// In es, this message translates to:
+  /// **'sí'**
+  String get si;
+
+  /// No description provided for @no.
+  ///
+  /// In es, this message translates to:
+  /// **'no'**
+  String get no;
+
+  /// No description provided for @colFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get colFecha;
+
+  /// No description provided for @colTipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get colTipo;
+
+  /// No description provided for @colOdometro.
+  ///
+  /// In es, this message translates to:
+  /// **'Odómetro (km)'**
+  String get colOdometro;
+
+  /// No description provided for @colDistanciaTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia total (km)'**
+  String get colDistanciaTotal;
+
+  /// No description provided for @colTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get colTitulo;
+
+  /// No description provided for @colDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get colDetalle;
+
+  /// No description provided for @colImporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe (\$)'**
+  String get colImporte;
+
+  /// No description provided for @colCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get colCategoria;
+
+  /// No description provided for @colGrupo.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupo'**
+  String get colGrupo;
+
+  /// No description provided for @colRecurrente.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrente'**
+  String get colRecurrente;
+
+  /// No description provided for @colLlena.
+  ///
+  /// In es, this message translates to:
+  /// **'Llena'**
+  String get colLlena;
+
+  /// No description provided for @colLitros.
+  ///
+  /// In es, this message translates to:
+  /// **'Litros'**
+  String get colLitros;
+
+  /// No description provided for @colGalones.
+  ///
+  /// In es, this message translates to:
+  /// **'Galones'**
+  String get colGalones;
+
+  /// No description provided for @colPrecioUnitario.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio por unidad (\$)'**
+  String get colPrecioUnitario;
+
+  /// No description provided for @colUnidadPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidad del precio'**
+  String get colUnidadPrecio;
+
+  /// No description provided for @colTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total (\$)'**
+  String get colTotal;
+
+  /// No description provided for @colNivelDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel después (%)'**
+  String get colNivelDespues;
+
+  /// No description provided for @colFaltoAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltó anotar la anterior'**
+  String get colFaltoAnterior;
+
+  /// No description provided for @colNota.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get colNota;
+
+  /// No description provided for @colEstacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Estación'**
+  String get colEstacion;
+
   /// No description provided for @venderOCompartirResumen.
   ///
   /// In es, this message translates to:

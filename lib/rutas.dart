@@ -29,6 +29,7 @@ import 'features/settings/presentation/avisos_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
 import 'features/report/presentation/anuncio_pantalla.dart';
+import 'features/report/presentation/exportar_csv_pantalla.dart';
 import 'features/report/presentation/valoracion_pantalla.dart';
 import 'features/report/presentation/vender_pantalla.dart';
 import 'features/tips/presentation/consejos_pantalla.dart';
@@ -49,6 +50,7 @@ abstract final class Rutas {
   static const consejos = '/consejos';
   static const vender = '/vender';
   static const valoracion = '/valoracion';
+  static const exportarCsv = '/exportar-csv';
   static const _anuncio = '/anuncio';
   static const _consejo = '/consejo';
   static const _alerta = '/alerta';
@@ -205,6 +207,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
             AlertaPantalla(estado.uri.queryParameters['id'] ?? ''),
       ),
       GoRoute(path: Rutas.vender, builder: (_, _) => const VenderPantalla()),
+      GoRoute(
+        path: Rutas.exportarCsv,
+        builder: (_, _) => const ExportarCsvPantalla(),
+      ),
       GoRoute(
         path: Rutas.valoracion,
         builder: (_, _) => const ValoracionPantalla(),

@@ -2305,6 +2305,136 @@ class TextosEs extends Textos {
   String get venderOCompartir => 'Vender o compartir';
 
   @override
+  String get exportarCsv => 'Exportar a CSV';
+
+  @override
+  String get exportarCsvResumen =>
+      'Historial, gastos o tanqueadas, para abrir en una hoja de cálculo';
+
+  @override
+  String csvDetalle(String moto) {
+    return 'Un archivo para cualquier hoja de cálculo: separado por comas y con punto decimal. Con los datos de $moto.';
+  }
+
+  @override
+  String conjuntoHistorial(int n) {
+    return 'Todo el historial ($n)';
+  }
+
+  @override
+  String conjuntoGastos(int n) {
+    return 'Gastos ($n)';
+  }
+
+  @override
+  String conjuntoTanqueadas(int n) {
+    return 'Tanqueadas ($n)';
+  }
+
+  @override
+  String get queExportar => 'Qué exportar';
+
+  @override
+  String get incluirNotas => 'Incluir las notas';
+
+  @override
+  String get incluirEstaciones => 'Incluir las estaciones';
+
+  @override
+  String get privadasFuera =>
+      'Son privadas: quedan fuera salvo que las incluyas.';
+
+  @override
+  String get vistaPrevia => 'Vista previa';
+
+  @override
+  String get vistaPreviaDetalle =>
+      'Así empieza el archivo, tal como se guardará.';
+
+  @override
+  String filasMas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Y $n filas más.',
+      one: 'Y 1 fila más.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportar => 'Exportar';
+
+  @override
+  String get archivoGuardado => 'Archivo guardado';
+
+  @override
+  String get si => 'sí';
+
+  @override
+  String get no => 'no';
+
+  @override
+  String get colFecha => 'Fecha';
+
+  @override
+  String get colTipo => 'Tipo';
+
+  @override
+  String get colOdometro => 'Odómetro (km)';
+
+  @override
+  String get colDistanciaTotal => 'Distancia total (km)';
+
+  @override
+  String get colTitulo => 'Título';
+
+  @override
+  String get colDetalle => 'Detalle';
+
+  @override
+  String get colImporte => 'Importe (\$)';
+
+  @override
+  String get colCategoria => 'Categoría';
+
+  @override
+  String get colGrupo => 'Grupo';
+
+  @override
+  String get colRecurrente => 'Recurrente';
+
+  @override
+  String get colLlena => 'Llena';
+
+  @override
+  String get colLitros => 'Litros';
+
+  @override
+  String get colGalones => 'Galones';
+
+  @override
+  String get colPrecioUnitario => 'Precio por unidad (\$)';
+
+  @override
+  String get colUnidadPrecio => 'Unidad del precio';
+
+  @override
+  String get colTotal => 'Total (\$)';
+
+  @override
+  String get colNivelDespues => 'Nivel después (%)';
+
+  @override
+  String get colFaltoAnterior => 'Faltó anotar la anterior';
+
+  @override
+  String get colNota => 'Nota';
+
+  @override
+  String get colEstacion => 'Estación';
+
+  @override
   String get venderOCompartirResumen =>
       'Valoración, informe de venta y exportar tus datos';
 

@@ -31,6 +31,13 @@ class VenderPantalla extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Rutas.valoracion),
           ),
+          ListTile(
+            leading: const Icon(Icons.table_view_outlined),
+            title: Text(t.exportarCsv),
+            subtitle: Text(t.exportarCsvResumen),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Rutas.exportarCsv),
+          ),
         ],
       ),
     );
