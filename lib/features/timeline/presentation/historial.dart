@@ -6,8 +6,8 @@ import 'package:motor/motor.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../core/widgets/avisos.dart';
+import '../../../core/widgets/editor_fotos.dart';
 import '../../../core/widgets/hallazgos.dart';
-import '../../../core/widgets/miniatura.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
@@ -359,16 +359,9 @@ class _DetalleTaller extends ConsumerWidget {
         if (b.fotos.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (i, f) in b.fotos.indexed)
-                  Miniatura(
-                    ruta: ref.read(fotosProvider).ruta(f.sha256),
-                    etiqueta: t.fotoN(i + 1),
-                  ),
-              ],
+            child: GaleriaFotos(
+              origen: ref.read(fotosProvider),
+              fotos: b.fotos,
             ),
           ),
       ],

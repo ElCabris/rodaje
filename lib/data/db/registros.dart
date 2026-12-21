@@ -6,6 +6,7 @@ import 'package:motor/motor.dart';
 import 'package:uuid/data.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/fotos.dart';
 import '../../features/timeline/domain/registro.dart';
 import 'base.dart';
 import 'escritura.dart';
@@ -137,6 +138,70 @@ Future<String?> lugarLlamado(
     PlacesCompanion(id: Value(id), kind: Value(tipo), name: Value(limpio)),
   );
   return id;
+}
+
+/// Las fotos de un registro, en el orden en que se agregaron.
+Future<List<Foto>> fotosDe(BaseRodaje base, String registroId) async => [
+  for (final f
+      in await (base.select(base.attachments)
+            ..where((x) => x.entryId.equals(registroId) & x.deletedAt.isNull())
+            ..orderBy([(x) => OrderingTerm.asc(x.id)]))
+          .get())
+    Foto(
+      id: f.id,
+      sha256: f.sha256,
+      mime: f.mime,
+      bytes: f.bytes,
+      esFactura: f.kind == 'receipt',
+    ),
+];
+
+/// Deja las fotos de un registro como en [fotos].
+Future<void> guardarFotos(
+  Escritura e,
+  BaseRodaje base,
+  String registroId,
+  List<Foto> fotos,
+) async {
+  final tabla = base.attachments;
+  final antes = await fotosDe(base, registroId);
+  await borrarSobrantes(e, tabla, antes.map((f) => f.id), {
+    for (final f in fotos) f.id,
+  });
+  for (final f in fotos) {
+    final clase = AttachmentsCompanion(
+      kind: Value(f.esFactura ? 'receipt' : 'photo'),
+    );
+    await (f.id == null
+        ? e.insertar(
+            tabla,
+            clase.copyWith(
+              id: Value(nuevoId()),
+              entryId: Value(registroId),
+              sha256: Value(f.sha256),
+              mime: Value(f.mime),
+              bytes: Value(f.bytes),
+            ),
+          )
+        : e.actualizar(tabla, f.id!, clase, motivo: motivoCorreccion));
+  }
+}
+
+/// Borra lo de [antes] que ya no está y devuelve sus identificadores.
+Future<List<String>> borrarSobrantes<D>(
+  Escritura e,
+  TableInfo<Table, D> tabla,
+  Iterable<String?> antes,
+  Set<String?> quedan,
+) async {
+  final sobran = [
+    for (final id in antes)
+      if (id != null && !quedan.contains(id)) id,
+  ];
+  for (final id in sobran) {
+    await e.borrar(tabla, id, motivo: motivoCorreccion);
+  }
+  return sobran;
 }
 
 Future<void> _hacerSitio(

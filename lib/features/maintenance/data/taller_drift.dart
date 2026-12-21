@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:motor/motor.dart';
 
-import '../../../core/fotos.dart';
 import '../../../data/db/base.dart';
 import '../../../data/db/datos_de_moto.dart';
 import '../../../data/db/escritura.dart';
@@ -176,9 +175,12 @@ final class TallerDrift implements RepositorioTaller {
   ) async {
     final registro = Value(registroId);
 
-    await _quitar(e, _base.maintenanceTasks, antes.trabajos.map((t) => t.id), {
-      for (final t in b.trabajos) t.id,
-    });
+    await borrarSobrantes(
+      e,
+      _base.maintenanceTasks,
+      antes.trabajos.map((t) => t.id),
+      {for (final t in b.trabajos) t.id},
+    );
     for (final t in b.trabajos) {
       final fila = MaintenanceTasksCompanion(
         procedureId: Value(t.procedimientoId),
@@ -203,7 +205,7 @@ final class TallerDrift implements RepositorioTaller {
       )..where((u) => u.entryId.equals(registroId))).get())
         u.id: u.costLineId,
     };
-    final quitados = await _quitar(
+    final quitados = await borrarSobrantes(
       e,
       _base.partUsages,
       antes.repuestos.map((r) => r.id),
@@ -254,47 +256,7 @@ final class TallerDrift implements RepositorioTaller {
       categoria: _manoDeObra,
     );
 
-    await _quitar(e, _base.attachments, antes.fotos.map((f) => f.id), {
-      for (final f in b.fotos) f.id,
-    });
-    for (final f in b.fotos) {
-      final clase = Value(f.esFactura ? 'receipt' : 'photo');
-      await (f.id == null
-          ? e.insertar(
-              _base.attachments,
-              AttachmentsCompanion(
-                id: Value(nuevoId()),
-                entryId: registro,
-                sha256: Value(f.sha256),
-                mime: Value(f.mime),
-                bytes: Value(f.bytes),
-                kind: clase,
-              ),
-            )
-          : e.actualizar(
-              _base.attachments,
-              f.id!,
-              AttachmentsCompanion(kind: clase),
-              motivo: motivoCorreccion,
-            ));
-    }
-  }
-
-  /// Borra lo de [antes] que ya no está y devuelve sus identificadores.
-  Future<List<String>> _quitar<D>(
-    Escritura e,
-    TableInfo<Table, D> tabla,
-    Iterable<String?> antes,
-    Set<String?> quedan,
-  ) async {
-    final sobran = [
-      for (final id in antes)
-        if (id != null && !quedan.contains(id)) id,
-    ];
-    for (final id in sobran) {
-      await e.borrar(tabla, id, motivo: motivoCorreccion);
-    }
-    return sobran;
+    await guardarFotos(e, _base, registroId, b.fotos);
   }
 
   /// Crea, corrige o borra una línea de dinero. Devuelve cuál quedó.
@@ -375,11 +337,6 @@ final class TallerDrift implements RepositorioTaller {
               )
               ..orderBy([OrderingTerm.asc(_base.partUsages.id)]))
             .get();
-    final fotos =
-        await (_base.select(_base.attachments)
-              ..where((x) => x.entryId.equals(id) & x.deletedAt.isNull())
-              ..orderBy([(x) => OrderingTerm.asc(x.id)]))
-            .get();
     return BorradorIntervencion(
       fecha: Fecha.leer(r.occurredOn),
       tipo: TipoIntervencion.values.firstWhere((t) => t.codigo == d.kind),
@@ -394,16 +351,7 @@ final class TallerDrift implements RepositorioTaller {
             f.readTableOrNull(_base.costLines),
           ),
       ],
-      fotos: [
-        for (final f in fotos)
-          Foto(
-            id: f.id,
-            sha256: f.sha256,
-            mime: f.mime,
-            bytes: f.bytes,
-            esFactura: f.kind == 'receipt',
-          ),
-      ],
+      fotos: await fotosDe(_base, id),
       manoDeObra: (await _lineaManoDeObra(id))?.amountMinor,
       lecturaM: r.odometerM,
       taller: taller?.name,

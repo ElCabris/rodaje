@@ -8,8 +8,8 @@ import '../../../core/formato.dart';
 import '../../../core/fotos.dart';
 import '../../../core/widgets/avisos.dart';
 import '../../../core/widgets/campos.dart';
+import '../../../core/widgets/editor_fotos.dart';
 import '../../../core/widgets/hallazgos.dart';
-import '../../../core/widgets/miniatura.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_taller.dart';
 import '../../../rutas.dart';
@@ -54,7 +54,6 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
   var _fotos = <Foto>[];
   var _intentado = false;
   var _guardando = false;
-  var _agregandoFoto = false;
   ({Registro registro, BorradorIntervencion datos})? _actual;
 
   @override
@@ -211,36 +210,6 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
     );
   }
 
-  Future<void> _agregarFotos(Future<List<Foto>> Function(Fotos) pedir) async {
-    final t = Textos.of(context);
-    final avisos = ScaffoldMessenger.of(context);
-    setState(() => _agregandoFoto = true);
-    try {
-      final nuevas = await pedir(ref.read(fotosProvider));
-      if (!mounted) return;
-      setState(() {
-        for (final f in nuevas) {
-          // La misma foto dos veces no aporta nada.
-          if (_fotos.every((x) => x.sha256 != f.sha256)) {
-            _fotos = [..._fotos, f];
-          }
-        }
-      });
-    } on Object catch (e) {
-      avisos
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              e is FotoNoAdmitida ? t.fotoNoAdmitida : t.fotoFallida,
-            ),
-          ),
-        );
-    } finally {
-      if (mounted) setState(() => _agregandoFoto = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge(_controles),
@@ -346,43 +315,10 @@ class _IntervencionPantallaState extends ConsumerState<IntervencionPantalla> {
             t.totalTaller(Formato.dinero(total)),
             style: Theme.of(context).textTheme.titleMedium,
           ),
-        Text(t.fotos, style: titulos),
-        Text(t.fotosDetalle),
-        if (_fotos.isNotEmpty)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (i, f) in _fotos.indexed)
-                Miniatura(
-                  key: ValueKey(f.sha256),
-                  ruta: ref.read(fotosProvider).ruta(f.sha256),
-                  etiqueta: t.fotoN(i + 1),
-                  alQuitar: () =>
-                      setState(() => _fotos = [..._fotos]..removeAt(i)),
-                ),
-            ],
-          ),
-        if (_agregandoFoto) const LinearProgressIndicator(),
-        OverflowBar(
-          spacing: 8,
-          overflowSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: _agregandoFoto
-                  ? null
-                  : () => _agregarFotos((f) async => [?await f.tomar()]),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(t.tomarFoto),
-            ),
-            OutlinedButton.icon(
-              onPressed: _agregandoFoto
-                  ? null
-                  : () => _agregarFotos((f) => f.elegir()),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(t.elegirFotos),
-            ),
-          ],
+        EditorFotos(
+          origen: ref.read(fotosProvider),
+          fotos: _fotos,
+          alCambiar: (f) => setState(() => _fotos = f),
         ),
         ExpansionTile(
           title: Text(t.masTaller),
