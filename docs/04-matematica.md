@@ -93,7 +93,7 @@ fecha prevista = la menor entre la fecha límite y fecha de la última lectura +
 | Estado | Regla «el que ocurra primero» |
 |---|---|
 | `vencido` | Algún criterio por debajo de cero |
-| `próximo` | Algún criterio dentro de su margen de aviso (200 km / 15 días, editable) |
+| `próximo` | Algún criterio dentro de su margen de aviso (200 km / 15 días) |
 | `pendiente` | Todos fuera del margen |
 | `sin base` | Nunca se registró ni se declaró la última vez |
 
