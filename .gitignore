@@ -26,7 +26,7 @@ coverage/
 *.db
 *.db-shm
 *.db-wal
-*.rodaje
+*.bmoto
 
 # Python
 __pycache__/

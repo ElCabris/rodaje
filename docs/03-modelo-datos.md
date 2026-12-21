@@ -72,10 +72,25 @@ Corregir la lectura final de un tablero viejo desplaza todo lo posterior, sin ed
 ## Respaldo
 
 ```
-respaldo-2026-12-21.rodaje         (cifrado autenticado; clave por Argon2id)
-├─ manifest.json                   versión de formato y de esquema, conteos, SHA-256
+respaldo-2026-12-21.bmoto
+├─ manifest.json                   versión de formato y de esquema; filas y SHA-256 por tabla
 ├─ data/<tabla>.jsonl              una fila por línea, legible sin la app
-└─ attachments/<sha256>
+└─ attachments/<sha256>            desde la Fase 2, con los adjuntos
 ```
 
-Se restaura siempre en una base temporal que se migra y se verifica. Solo entonces el usuario elige **reemplazar** o **fusionar** (reglas en [06](06-validaciones.md#respaldos-y-sincronización)).
+Por dentro es un ZIP corriente. `app_settings` no se incluye: son preferencias de cada teléfono.
+
+**Cifrado.** Con contraseña, el ZIP va dentro de un sobre:
+
+| Bytes | Contenido |
+|---|---|
+| 6 | `BMOTO` y la versión del sobre (`0x01`) |
+| 4 | Longitud de la cabecera, `u32` big-endian |
+| n | Cabecera JSON: parámetros de Argon2id, sal (16), prefijo del nonce (19) y tamaño de trozo |
+| resto | Trozos de 64 KiB cifrados con XChaCha20-Poly1305, cada uno seguido de su MAC (16) |
+
+El nonce de cada trozo es el prefijo, su número (`u32` big-endian) y un byte que vale 1 solo en el último. La cabecera se autentica con todos. Así se detecta que falte, sobre o cambie de lugar cualquier parte. [`tool/abrir_respaldo.py`](../tool/abrir_respaldo.py) lo descifra sin usar código de la app.
+
+Sin contraseña, el SHA-256 detecta daños accidentales, pero no un cambio hecho a propósito.
+
+**Restaurar.** Siempre en una base temporal, donde se comprueban las reglas del esquema, `integrity_check`, las referencias y que cada tabla vuelva a dar el mismo SHA-256. Solo entonces el usuario confirma el reemplazo, y la base anterior queda junto a la nueva en `rodaje.db.antes-de-restaurar`. **Fusionar** llega con la sincronización (reglas en [06](06-validaciones.md#respaldos-y-sincronización)).
