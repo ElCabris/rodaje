@@ -1,6 +1,6 @@
 # 10. Resultados de la fase 2
 
-Ya se pueden registrar mantenimientos con sus repuestos, su costo y fotos de la factura, y saber qué le toca a cada moto. La fase sigue abierta: ver [lo que falta](#lo-que-todavía-no-hace).
+Ya se pueden registrar mantenimientos y fallas, con sus repuestos, su costo y fotos, y saber qué le toca a cada moto. Quedan abiertos algunos [límites conocidos](#lo-que-todavía-no-hace).
 
 ## Decisiones tomadas al construir
 
@@ -23,6 +23,15 @@ Ya se pueden registrar mantenimientos con sus repuestos, su costo y fotos de la 
 | Margen de aviso | 200 km o 15 días, y como mucho la cuarta parte del intervalo | Con 15 días de margen, algo semanal estaría siempre «próximo» |
 | Notificaciones | Al entrar en el margen, al tocar y cada semana si sigue vencido. Lo del mismo día va en una sola | Muchos avisos juntos se ignoran |
 | De qué motos | De todas las que están en uso; al tocar el aviso se cambia a esa moto | El teléfono no sabe cuál se usó hoy |
+
+| Mantenimientos que no aplican | Se ocultan según la transmisión y la alimentación de la ficha, o porque el usuario los apaga. Se siguen encontrando al buscarlos por su nombre | Una lista más corta sin que nada quede fuera de alcance |
+| Sin ese dato en la ficha | No se oculta nada | Esconder un mantenimiento por no saber es peor que mostrar uno de más |
+| Quién decide | Primero el usuario; después, lo que ya se hizo o tiene un plan; al final, la ficha | Si se lubricó la cadena, la moto tiene cadena |
+| Embrague | Se oculta con transmisión automática de scooter. En una semiautomática hay que apagarlo a mano si no se ajusta | La ficha no distingue ese caso, y suponerlo ocultaría un ajuste real |
+| Fallas | Quedan pendientes hasta enlazarlas con un mantenimiento, ya anotado o nuevo | Se ve qué se arregló y con qué |
+| Borrar la reparación de una falla | La falla vuelve a quedar pendiente, sin tocarla | El enlace se comprueba al leer |
+| Parte de la moto en una falla | Es opcional y dice dónde se nota | Quien la anota no tiene por qué saber la causa |
+| Fotos | En cualquier registro menos los de solo odómetro. Todas pasan por la misma limpieza y el mismo guardado | Una sola puerta que revisar |
 
 ## Qué se comprobó
 
@@ -63,9 +72,7 @@ Se suma a la [lista de la fase 1](09-fase-1.md#validación-en-un-teléfono-real)
 
 ## Lo que todavía no hace
 
-- **Fallas** (`incident_details`): registrar un problema y enlazarlo con su reparación.
-- **Fotos en otros registros**, como una tanqueada o un gasto.
-- **Ocultar lo que no aplica**: todas las motos ven, por ejemplo, la correa de transmisión. Falta preguntar el tipo de transmisión en la ficha.
+- **Dar por arreglada una falla sin anotar un mantenimiento.** Si desapareció sola, se puede anotar una revisión general con lo que se vio y enlazarla.
 - **Repuestos que se cambian demasiado seguido** y **mantenimientos omitidos** como alertas, que llegan con la fase 3.
 - **Recuperar una foto si Android cierra la app** mientras la cámara está abierta. Puede pasar en teléfonos con poca memoria: hay que volver a llenar el formulario.
 - **Respaldos muy grandes**: se arman en memoria. Con fotos de unos 300 KB, 60 fotos son 18 MB; falta medir cuántas admite un teléfono de gama baja.
