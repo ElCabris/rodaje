@@ -33,11 +33,69 @@ La app ya sirve para el uso diario: crear motos, registrar tanqueadas, gastos, l
 - **Gráfico de consumo**, `Fusionar` un respaldo y respaldar adjuntos, que llegan con sus fases.
 - **Avisar que hace tiempo no se respalda.** Nada lo recuerda todavía.
 
-## Pendiente en un dispositivo real
+## Validación en un teléfono real
 
-Se suma a la [lista de la fase 0](08-fase-0.md#pendiente-en-un-dispositivo-real).
+Hay que completarla antes de dar por definitivo el formato `.bmoto`: después, cualquier cambio obliga a seguir leyendo el formato anterior. Se suma a la [lista de la fase 0](08-fase-0.md#pendiente-en-un-dispositivo-real).
 
-- [ ] Ejecutar el flujo completo: `flutter test integration_test/flujo_completo_test.dart -d <dispositivo>`.
-- [ ] Guardar un respaldo en la memoria del teléfono y en una carpeta en la nube, y restaurarlo desde cada una con el selector del sistema.
+Usa un teléfono con la depuración USB activa. Conviene que sea de gama baja, que es el caso difícil. `<dispositivo>` es el identificador que muestra `adb devices`.
+
+### 1. Anotar el teléfono
+
+```
+adb -s <dispositivo> shell getprop ro.product.model
+adb -s <dispositivo> shell getprop ro.build.version.release
+adb -s <dispositivo> shell cat /proc/meminfo | head -1
+```
+
+### 2. Medir el cifrado y la restauración
+
+- [ ] Ejecutar la medición en modo profile. Crea una base ficticia de 2.000 registros en la carpeta temporal y no lee la tuya:
+
+  ```
+  flutter run --profile -t tool/medir_respaldo.dart -d <dispositivo>
+  ```
+
+- [ ] Esperar la línea `Listo.` y copiar las líneas `RESPALDO`. Cada tiempo es la mediana de tres intentos.
+- [ ] Salir con `q` y volver a instalar la app, porque la medición la reemplaza. Tus datos se conservan: `flutter install --release -d <dispositivo>`.
+
+| Dato | Meta | Resultado |
+|---|---|---|
+| Teléfono y versión de Android | — | |
+| Argon2id elegido | 19 MiB, t=2 o más | |
+| Crear con contraseña | Menos de 5 s | |
+| Comprobar y cargar con contraseña | Menos de 5 s | |
+
+Las metas son una propuesta, no una medida. Si no se cumplen, compara con los tiempos «sin contraseña»: la diferencia es el cifrado. Entonces hay que decidir si se baja `limiteMs` en `ParametrosKdf.elegir` o se pasa a una biblioteca nativa, antes de publicar.
+
+### 3. Probar el recorrido completo
+
+- [ ] `flutter test integration_test/flujo_completo_test.dart -d <dispositivo>`. **Borra los datos de la app instalada**: hazlo antes de usarla de verdad.
+- [ ] Guardar un respaldo en la memoria del teléfono y otro en una carpeta en la nube, y restaurar cada uno con el selector del sistema.
+- [ ] Abrir uno en el computador, sin la app: `python3 tool/abrir_respaldo.py respaldo.bmoto salida.zip`.
 - [ ] Medir cuánto tarda registrar una tanqueada. La meta son 15 segundos.
 - [ ] Recorrer Inicio, Tanqueada e Historial con TalkBack.
+
+### 4. Comprobar los permisos del APK
+
+- [ ] Compilar y comprobar la versión de publicación. La de depuración pide Internet para conectarse con las herramientas, así que no sirve para esto:
+
+  ```
+  flutter build apk --release
+  tool/verificar_permisos.sh build/app/outputs/flutter-apk/app-release.apk
+  ```
+
+  Solo debe aparecer `app.rodaje.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, que crea AndroidX para uso interno y no da acceso a nada.
+- [ ] Confirmarlo en el teléfono: `adb -s <dispositivo> shell dumpsys package app.rodaje | grep 'android.permission'` no debe mostrar `INTERNET`.
+
+## Antes del primer `git push`
+
+- [ ] **Revisar el correo de git.** Quedará público en cada commit:
+
+  ```
+  git config user.email
+  git log --format='%an <%ae>' | sort -u
+  ```
+
+  Si prefieres uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*. Los commits que ya existen conservan el anterior hasta reescribir el historial, y eso solo es sencillo antes de publicar.
+- [ ] **Confirmar `app.rodaje`** como identificador definitivo. Después de publicar la app no se puede cambiar sin perder a los usuarios y sus datos.
+- [ ] Comprobar que no se cuela información personal: `git ls-files | grep -E '\.(db|bmoto|jks|keystore)$|key\.properties|\.env'` no debe mostrar nada.
