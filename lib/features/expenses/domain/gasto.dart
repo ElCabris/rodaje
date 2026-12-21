@@ -84,6 +84,12 @@ final class BorradorGasto {
 
   int? get importeConSigno =>
       esReembolso && importe != null ? -importe! : importe;
+
+  /// Si los datos que se validan son los mismos. La nota no cuenta.
+  bool mismosDatos(BorradorGasto o) =>
+      fecha == o.fecha &&
+      lecturaM == o.lecturaM &&
+      importeConSigno == o.importeConSigno;
 }
 
 enum FaltaEnGasto { importe, tipoDeLavado, producto, categoria }
@@ -93,10 +99,14 @@ final class RevisionGasto {
     required this.faltan,
     required this.ubicacion,
     required this.hallazgos,
+    this.conservaMarca = false,
   });
   final Set<FaltaEnGasto> faltan;
   final Ubicacion ubicacion;
   final List<Hallazgo> hallazgos;
+
+  /// Al corregir solo el detalle, la marca «por revisar» queda como estaba.
+  final bool conservaMarca;
 
   bool get sePuedeGuardar => faltan.isEmpty && !hallazgos.any((h) => h.bloquea);
   List<Hallazgo> get advertencias => [
@@ -114,6 +124,16 @@ abstract interface class RepositorioGastos {
 
   Future<String> guardar(
     String motoId,
+    BorradorGasto borrador,
+    RevisionGasto revision,
+  );
+
+  /// Lo que se escribió en un gasto guardado, para corregirlo.
+  Future<BorradorGasto> leer(String id);
+
+  /// Corrige un gasto sin cambiar su tipo.
+  Future<Deshacer> editar(
+    String id,
     BorradorGasto borrador,
     RevisionGasto revision,
   );

@@ -57,6 +57,10 @@ final class CombustibleDrift implements RepositorioCombustible {
               totalM: f.read('total_m'),
               nivelDespuesPct: f.read('level_after_pct'),
               estacion: f.read('estacion'),
+              calculado: _calculados.entries
+                  .where((c) => c.value == f.read<String?>('derived_field'))
+                  .firstOrNull
+                  ?.key,
             ),
         ],
       );
@@ -67,10 +71,7 @@ final class CombustibleDrift implements RepositorioCombustible {
     BorradorTanqueada b,
     RevisionTanqueada revision,
   ) {
-    if (!revision.sePuedeGuardar) {
-      throw ArgumentError('Tanqueada: ${revision.hallazgos}');
-    }
-    final v = revision.valores!;
+    final v = _exigir(revision);
     return _escritor.transaccion((e) async {
       final id = await insertarRegistro(
         e,
@@ -79,21 +80,13 @@ final class CombustibleDrift implements RepositorioCombustible {
         tipo: TipoRegistro.tanqueada,
         fecha: b.fecha,
         ubicacion: revision.ubicacion,
+        hallazgos: revision.hallazgos,
         nota: b.nota,
         lugarId: await _estacion(e, b.estacion),
       );
       await e.insertar(
         _base.fuelFills,
-        FuelFillsCompanion(
-          entryId: Value(id),
-          fillKind: Value(b.completa ? 'full' : 'partial'),
-          volumeMl: Value(v.ml),
-          unitPriceMinor: Value(v.precioUnitario),
-          enteredUnit: Value(_unidades[b.unidad]!),
-          derivedField: Value(_calculados[v.calculado]),
-          missedBefore: Value(b.faltaAnterior ? 1 : 0),
-          levelAfterPct: Value(b.completa ? null : b.nivelDespuesPct),
-        ),
+        _carga(b, v).copyWith(entryId: Value(id)),
       );
       await e.insertar(
         _base.costLines,
@@ -106,6 +99,58 @@ final class CombustibleDrift implements RepositorioCombustible {
       );
       return id;
     });
+  }
+
+  static ValoresTanqueada _exigir(RevisionTanqueada revision) {
+    if (!revision.sePuedeGuardar) {
+      throw ArgumentError('Tanqueada: ${revision.hallazgos}');
+    }
+    return revision.valores!;
+  }
+
+  static FuelFillsCompanion _carga(BorradorTanqueada b, ValoresTanqueada v) =>
+      FuelFillsCompanion(
+        fillKind: Value(b.completa ? 'full' : 'partial'),
+        volumeMl: Value(v.ml),
+        unitPriceMinor: Value(v.precioUnitario),
+        enteredUnit: Value(_unidades[b.unidad]!),
+        derivedField: Value(_calculados[v.calculado]),
+        missedBefore: Value(b.faltaAnterior ? 1 : 0),
+        levelAfterPct: Value(b.completa ? null : b.nivelDespuesPct),
+      );
+
+  @override
+  Future<Deshacer> editar(
+    String id,
+    BorradorTanqueada b,
+    RevisionTanqueada revision,
+  ) async {
+    final v = _exigir(revision);
+    final (_, deshacer) = await _escritor.reversible((e) async {
+      await actualizarRegistro(
+        e,
+        _base,
+        id,
+        fecha: b.fecha,
+        ubicacion: revision.ubicacion,
+        hallazgos: revision.conservaMarca ? null : revision.hallazgos,
+        nota: Value(b.nota),
+        lugarId: Value(await _estacion(e, b.estacion)),
+      );
+      await e.actualizar(
+        _base.fuelFills,
+        id,
+        _carga(b, v),
+        motivo: motivoCorreccion,
+      );
+      await e.actualizar(
+        _base.costLines,
+        await lineaDeCosto(_base, id),
+        CostLinesCompanion(amountMinor: Value(v.total)),
+        motivo: motivoCorreccion,
+      );
+    });
+    return deshacer;
   }
 
   /// Reutiliza la estación si ya existe, sin distinguir mayúsculas.

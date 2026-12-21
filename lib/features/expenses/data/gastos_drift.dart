@@ -4,6 +4,7 @@ import 'package:motor/motor.dart';
 import '../../../data/db/base.dart';
 import '../../../data/db/escritura.dart';
 import '../../../data/db/registros.dart';
+import '../../timeline/domain/registro.dart';
 import '../domain/gasto.dart';
 
 const _grupos = {
@@ -77,62 +78,158 @@ final class GastosDrift implements RepositorioGastos {
     BorradorGasto b,
     RevisionGasto revision,
   ) {
-    if (!revision.sePuedeGuardar) {
-      throw ArgumentError('Gasto: ${revision.faltan} ${revision.hallazgos}');
-    }
-    final detalle = b.detalle;
+    _exigir(revision);
     return _escritor.transaccion((e) async {
       final id = await insertarRegistro(
         e,
         _base,
         motoId: motoId,
-        tipo: detalle.tipo,
+        tipo: b.detalle.tipo,
         fecha: b.fecha,
         ubicacion: revision.ubicacion,
+        hallazgos: revision.hallazgos,
         titulo: b.descripcion,
         nota: b.nota,
       );
-      final categoria = switch (detalle) {
-        GastoGeneral(:final categoria) => categoria,
-        Lavada() => 'wash',
-        Aditivo() => 'additive',
-      };
-      switch (detalle) {
+      switch (b.detalle) {
         case GastoGeneral():
           break;
-        case Lavada(:final tipoLavado):
+        case final Lavada d:
           await e.insertar(
             _base.washDetails,
-            WashDetailsCompanion(
-              entryId: Value(id),
-              washType: Value(tipoLavado.trim()),
-            ),
+            _lavada(d).copyWith(entryId: Value(id)),
           );
-        case Aditivo(:final producto, :final aplicadoA, :final cantidadMl):
+        case final Aditivo d:
           await e.insertar(
             _base.additiveDetails,
-            AdditiveDetailsCompanion(
-              entryId: Value(id),
-              product: Value(producto.trim()),
-              appliedTo: Value(aplicadoA.codigo),
-              quantityMl: Value(cantidadMl),
-            ),
+            _aditivo(d).copyWith(entryId: Value(id)),
           );
       }
       await e.insertar(
         _base.costLines,
-        CostLinesCompanion(
-          id: Value(nuevoId()),
-          entryId: Value(id),
-          categoryCode: Value(categoria),
-          amountMinor: Value(b.importeConSigno!),
-          isRefund: Value(b.esReembolso ? 1 : 0),
-          recurrence: Value(b.recurrente ? 'recurring' : 'extraordinary'),
-          accrualFrom: Value(b.cubre == null ? null : '${b.cubre!.desde}'),
-          accrualTo: Value(b.cubre == null ? null : '${b.cubre!.hasta}'),
-        ),
+        _costo(b).copyWith(id: Value(nuevoId()), entryId: Value(id)),
       );
       return id;
     });
   }
+
+  @override
+  Future<Deshacer> editar(
+    String id,
+    BorradorGasto b,
+    RevisionGasto revision,
+  ) async {
+    _exigir(revision);
+    final (_, deshacer) = await _escritor.reversible((e) async {
+      await actualizarRegistro(
+        e,
+        _base,
+        id,
+        fecha: b.fecha,
+        ubicacion: revision.ubicacion,
+        hallazgos: revision.conservaMarca ? null : revision.hallazgos,
+        titulo: Value(b.descripcion),
+        nota: Value(b.nota),
+      );
+      switch (b.detalle) {
+        case GastoGeneral():
+          break;
+        case final Lavada d:
+          await e.actualizar(
+            _base.washDetails,
+            id,
+            _lavada(d),
+            motivo: motivoCorreccion,
+          );
+        case final Aditivo d:
+          await e.actualizar(
+            _base.additiveDetails,
+            id,
+            _aditivo(d),
+            motivo: motivoCorreccion,
+          );
+      }
+      await e.actualizar(
+        _base.costLines,
+        await lineaDeCosto(_base, id),
+        _costo(b),
+        motivo: motivoCorreccion,
+      );
+    });
+    return deshacer;
+  }
+
+  @override
+  Future<BorradorGasto> leer(String id) async {
+    final r = await (_base.select(
+      _base.entries,
+    )..where((e) => e.id.equals(id))).getSingle();
+    final costo = await (_base.select(
+      _base.costLines,
+    )..where((c) => c.entryId.equals(id) & c.deletedAt.isNull())).getSingle();
+    final DetalleGasto detalle;
+    switch (TipoRegistro.deCodigo(r.kind)) {
+      case TipoRegistro.lavada:
+        final d = await (_base.select(
+          _base.washDetails,
+        )..where((x) => x.entryId.equals(id))).getSingle();
+        detalle = Lavada(d.washType);
+      case TipoRegistro.aditivo:
+        final d = await (_base.select(
+          _base.additiveDetails,
+        )..where((x) => x.entryId.equals(id))).getSingle();
+        detalle = Aditivo(
+          d.product,
+          AplicadoA.values.firstWhere((a) => a.codigo == d.appliedTo),
+          cantidadMl: d.quantityMl,
+        );
+      default:
+        detalle = GastoGeneral(costo.categoryCode);
+    }
+    return BorradorGasto(
+      fecha: Fecha.leer(r.occurredOn),
+      detalle: detalle,
+      importe: costo.amountMinor.abs(),
+      lecturaM: r.odometerM,
+      esReembolso: costo.isRefund == 1,
+      recurrente: costo.recurrence == 'recurring',
+      cubre: costo.accrualFrom == null
+          ? null
+          : Periodo(
+              Fecha.leer(costo.accrualFrom!),
+              Fecha.leer(costo.accrualTo!),
+            ),
+      descripcion: r.title,
+      nota: r.note,
+    );
+  }
+
+  static void _exigir(RevisionGasto revision) {
+    if (!revision.sePuedeGuardar) {
+      throw ArgumentError('Gasto: ${revision.faltan} ${revision.hallazgos}');
+    }
+  }
+
+  static WashDetailsCompanion _lavada(Lavada d) =>
+      WashDetailsCompanion(washType: Value(d.tipoLavado.trim()));
+
+  static AdditiveDetailsCompanion _aditivo(Aditivo d) =>
+      AdditiveDetailsCompanion(
+        product: Value(d.producto.trim()),
+        appliedTo: Value(d.aplicadoA.codigo),
+        quantityMl: Value(d.cantidadMl),
+      );
+
+  static CostLinesCompanion _costo(BorradorGasto b) => CostLinesCompanion(
+    categoryCode: Value(switch (b.detalle) {
+      GastoGeneral(:final categoria) => categoria,
+      Lavada() => 'wash',
+      Aditivo() => 'additive',
+    }),
+    amountMinor: Value(b.importeConSigno!),
+    isRefund: Value(b.esReembolso ? 1 : 0),
+    recurrence: Value(b.recurrente ? 'recurring' : 'extraordinary'),
+    accrualFrom: Value(b.cubre == null ? null : '${b.cubre!.desde}'),
+    accrualTo: Value(b.cubre == null ? null : '${b.cubre!.hasta}'),
+  );
 }

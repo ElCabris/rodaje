@@ -101,6 +101,7 @@ final class MotosDrift implements RepositorioMotos {
         motoId: id,
         tipo: TipoRegistro.lectura,
         fecha: fecha,
+        hallazgos: const [],
         ubicacion: Ubicacion(orden: 0, tableroId: tablero, lecturaM: lecturaM),
       );
     });

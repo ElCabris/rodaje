@@ -15,7 +15,7 @@ final class BitacoraDrift implements RepositorioBitacora {
   Stream<List<Registro>> observar(String motoId) => _base
       .customSelect(
         'SELECT t.id, t.kind, t.occurred_on, t.day_seq, t.segment_id, '
-        't.odometer_m, t.total_m, t.title, t.note, '
+        't.odometer_m, t.total_m, t.title, t.note, t.review_json, '
         '(SELECT sum(c.amount_minor) FROM cost_lines c '
         ' WHERE c.entry_id = t.id AND c.deleted_at IS NULL) AS importe, '
         'coalesce(w.wash_type, a.product, CASE WHEN t.kind = \'expense\' THEN '
@@ -52,6 +52,7 @@ final class BitacoraDrift implements RepositorioBitacora {
               detalle: f.read('detalle'),
               nota: f.read('note'),
               importe: f.read('importe'),
+              porRevisar: codigosDeJson(f.read('review_json')),
             ),
         ],
       );
@@ -77,6 +78,40 @@ final class BitacoraDrift implements RepositorioBitacora {
       tipo: TipoRegistro.lectura,
       fecha: fecha,
       ubicacion: ubicacion,
+      hallazgos: ubicacion.hallazgos,
     ),
   );
+
+  @override
+  Future<Deshacer> editarLectura(
+    String registroId, {
+    required Fecha fecha,
+    required Ubicacion ubicacion,
+  }) async {
+    if (ubicacion.bloqueada) throw ArgumentError('${ubicacion.hallazgos}');
+    final (_, deshacer) = await _escritor.reversible(
+      (e) => actualizarRegistro(
+        e,
+        _base,
+        registroId,
+        fecha: fecha,
+        ubicacion: ubicacion,
+        hallazgos: ubicacion.hallazgos,
+      ),
+    );
+    return deshacer;
+  }
+
+  @override
+  Future<Deshacer> marcarRevisado(String registroId) async {
+    final (_, deshacer) = await _escritor.reversible(
+      (e) => e.actualizar(
+        _base.entries,
+        registroId,
+        const EntriesCompanion(reviewJson: Value(null)),
+        motivo: 'revisado por el usuario',
+      ),
+    );
+    return deshacer;
+  }
 }

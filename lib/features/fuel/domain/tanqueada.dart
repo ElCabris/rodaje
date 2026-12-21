@@ -18,6 +18,7 @@ final class RegistroTanqueada {
     this.totalM,
     this.nivelDespuesPct,
     this.estacion,
+    this.calculado,
   });
 
   final String id;
@@ -37,6 +38,29 @@ final class RegistroTanqueada {
   final int? totalM;
   final int? nivelDespuesPct;
   final String? estacion;
+
+  /// El valor que no escribió el usuario, sino la app.
+  final CampoTanqueada? calculado;
+}
+
+/// Lo que se escribió para guardar [t], sin el valor que calculó la app.
+BorradorTanqueada borradorDe(RegistroTanqueada t, {String? nota}) {
+  final calculado = t.calculado ?? CampoTanqueada.precio;
+  return BorradorTanqueada(
+    fecha: t.fecha,
+    completa: t.completa,
+    lecturaM: t.lecturaM,
+    ml: calculado == CampoTanqueada.cantidad ? null : t.ml,
+    precioUnitario: calculado == CampoTanqueada.precio
+        ? null
+        : t.precioUnitario,
+    total: calculado == CampoTanqueada.total ? null : t.total,
+    unidad: t.unidad,
+    faltaAnterior: t.faltaAnterior,
+    nivelDespuesPct: t.nivelDespuesPct,
+    estacion: t.estacion,
+    nota: nota,
+  );
 }
 
 /// Lo que el usuario lleva escrito en el formulario.
@@ -66,6 +90,17 @@ final class BorradorTanqueada {
   final int? nivelDespuesPct;
   final String? estacion;
   final String? nota;
+
+  /// Si los datos que se validan son los mismos. La nota o la estación no
+  /// cuentan.
+  bool mismosDatos(BorradorTanqueada o) =>
+      fecha == o.fecha &&
+      completa == o.completa &&
+      lecturaM == o.lecturaM &&
+      ml == o.ml &&
+      precioUnitario == o.precioUnitario &&
+      total == o.total &&
+      unidad == o.unidad;
 }
 
 /// Resultado de revisar un borrador, antes de guardarlo.
@@ -74,12 +109,17 @@ final class RevisionTanqueada {
     required this.valores,
     required this.ubicacion,
     required this.hallazgos,
+    this.conservaMarca = false,
   });
 
   /// `null` mientras falten dos de los tres valores.
   final ValoresTanqueada? valores;
   final Ubicacion ubicacion;
   final List<Hallazgo> hallazgos;
+
+  /// Al corregir solo la nota o la estación, lo ya confirmado no se pregunta
+  /// otra vez y la marca «por revisar» queda como estaba.
+  final bool conservaMarca;
 
   bool get sePuedeGuardar =>
       valores != null && !hallazgos.any((h) => h.bloquea);
@@ -95,6 +135,13 @@ abstract interface class RepositorioCombustible {
   /// Guarda registro, tanqueada y costo en una sola transacción.
   Future<String> guardar(
     String motoId,
+    BorradorTanqueada borrador,
+    RevisionTanqueada revision,
+  );
+
+  /// Corrige una tanqueada guardada. Los tanques vecinos se recalculan al leer.
+  Future<Deshacer> editar(
+    String id,
     BorradorTanqueada borrador,
     RevisionTanqueada revision,
   );

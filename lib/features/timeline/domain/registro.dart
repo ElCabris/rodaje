@@ -32,6 +32,7 @@ final class Registro {
     this.detalle,
     this.nota,
     this.importe,
+    this.porRevisar = const [],
   });
 
   final String id;
@@ -57,7 +58,13 @@ final class Registro {
 
   /// Centésimas; `null` si el registro no lleva dinero.
   final int? importe;
+
+  /// Advertencias que se confirmaron al guardar y siguen sin revisar.
+  final List<Codigo> porRevisar;
 }
+
+/// Deshace un cambio recién hecho.
+typedef Deshacer = Future<void> Function();
 
 /// Un tablero y la fecha en que se instaló.
 final class Tablero {
@@ -80,6 +87,16 @@ abstract interface class RepositorioBitacora {
     required Fecha fecha,
     required Ubicacion ubicacion,
   });
+
+  /// Corrige una lectura. Todo lo que depende de ella se recalcula al leer.
+  Future<Deshacer> editarLectura(
+    String registroId, {
+    required Fecha fecha,
+    required Ubicacion ubicacion,
+  });
+
+  /// Quita la marca «por revisar» sin cambiar el dato.
+  Future<Deshacer> marcarRevisado(String registroId);
 }
 
 /// Dónde queda un registro nuevo y qué se encontró al ponerlo ahí.

@@ -7,19 +7,30 @@ const _paso = 1000;
 /// Busca el sitio de un registro nuevo en la línea de tiempo y lo valida contra
 /// sus vecinos, sin importar de qué tipo sean.
 ///
-/// [linea] viene ordenada y [tableros], por secuencia.
+/// [linea] viene ordenada y [tableros], por secuencia. Para corregir un registro
+/// que ya está en ella se pasa en [actual]: no se compara consigo mismo y, si no
+/// cambian su fecha ni su lectura, conserva su sitio.
 Ubicacion ubicar({
   required Fecha fecha,
   required int? lecturaM,
   required List<Registro> linea,
   required List<Tablero> tableros,
   bool esTanqueadaCompleta = false,
+  Registro? actual,
 }) {
+  final previos = linea
+      .where((r) => r.fecha == fecha)
+      .takeWhile((r) => r.id != actual?.id)
+      .length;
+  if (actual != null) linea = [...linea.where((r) => r.id != actual.id)];
+  final quieto =
+      actual != null && actual.fecha == fecha && actual.lecturaM == lecturaM;
   final delDia = [
     for (final r in linea)
       if (r.fecha == fecha) r,
   ];
   if (lecturaM == null) {
+    if (quieto) return Ubicacion(orden: actual.orden);
     final (orden, renumerar) = _ordenEn(delDia, delDia.length);
     return Ubicacion(orden: orden, renumerar: renumerar);
   }
@@ -28,13 +39,19 @@ Ubicacion ubicar({
   Ubicacion? mejor;
   // El día de un cambio sirven los dos tableros: gana el que menos objeciones
   // tenga y, a igualdad, el nuevo.
-  for (final tablero in _vigentesEn(fecha, tableros).reversed) {
+  final candidatos = quieto
+      ? tableros.where((t) => t.tramo.id == actual.tableroId)
+      : _vigentesEn(fecha, tableros).reversed;
+  for (final tablero in candidatos) {
     final tramo = tablero.tramo;
     final total = odometro.total(tramo.id, lecturaM);
-    final indice =
-        delDia.lastIndexWhere((r) => r.totalM != null && r.totalM! <= total) +
-        1;
-    final (orden, renumerar) = _ordenEn(delDia, indice);
+    final indice = quieto
+        ? previos
+        : delDia.lastIndexWhere((r) => r.totalM != null && r.totalM! <= total) +
+              1;
+    final (orden, renumerar) = quieto
+        ? (actual.orden, const <String, int>{})
+        : _ordenEn(delDia, indice);
 
     final anterior = [
       ...linea.where((r) => r.fecha < fecha),
