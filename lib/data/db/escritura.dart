@@ -84,7 +84,17 @@ final class Escritor {
       );
       switch (l.op) {
         case 'insert' || 'restore':
-          await e.borrar(tabla, l.rowId, motivo: motivoDeshacer);
+          await (Escritura._sinBorradoLogico(tabla) ? e.quitar : e.borrar)(
+            tabla,
+            l.rowId,
+            motivo: motivoDeshacer,
+          );
+        case 'delete' when l.afterJson == null:
+          await e._insertar(tabla, {
+            for (final MapEntry(:key, :value)
+                in (jsonDecode(l.beforeJson!) as Map<String, Object?>).entries)
+              key: Variable<Object>(value),
+          }, motivoDeshacer);
         case 'delete':
           await e.restaurar(tabla, l.rowId, motivo: motivoDeshacer);
         default:
@@ -112,13 +122,26 @@ final class Escritura {
     Insertable<D> fila, {
     String? motivo,
   }) async {
+    await _insertar(tabla, fila.toColumns(true), motivo);
+  }
+
+  Future<void> _insertar<D>(
+    TableInfo<Table, D> tabla,
+    Map<String, Expression<Object>> valores,
+    String? motivo,
+  ) async {
     _exigirAbierta();
     final hlc = _reloj.siguiente();
-    final columnas = {
-      ...fila.toColumns(true),
-      ..._metadatos(tabla, hlc, creando: true),
-    };
-    await _base.into(tabla).insert(RawValuesInsertable<D>(columnas));
+    final columnas = {...valores, ..._metadatos(tabla, hlc, creando: true)};
+    // Al deshacer no se conoce el tipo de fila de la tabla: por eso no se usa
+    // `into`, que lo exige.
+    await _base.customInsert(
+      'INSERT INTO "${tabla.actualTableName}" '
+      '(${columnas.keys.map((c) => '"$c"').join(', ')}) '
+      'VALUES (${List.filled(columnas.length, '?').join(', ')})',
+      variables: [for (final v in columnas.values) _variable(v)],
+      updates: {tabla},
+    );
     final id = _idDe(tabla, columnas);
     _creados.add('${tabla.actualTableName}/$id');
     await _anotar(
@@ -188,6 +211,35 @@ final class Escritura {
     'delete',
     motivo,
   );
+
+  /// Para las tablas sin `deleted_at`, como la evidencia de una alerta: borra
+  /// la fila de verdad. Queda anotada con su contenido y se puede deshacer.
+  Future<void> quitar<D>(
+    TableInfo<Table, D> tabla,
+    String id, {
+    String? motivo,
+  }) async {
+    _exigirAbierta();
+    if (!_sinBorradoLogico(tabla)) {
+      throw ArgumentError('${tabla.actualTableName} se borra con borrar()');
+    }
+    final antes = await _leer(tabla, id);
+    if (antes == null) {
+      throw StateError('No existe $id en ${tabla.actualTableName}');
+    }
+    final hlc = _reloj.siguiente();
+    await _base.customUpdate(
+      'DELETE FROM "${tabla.actualTableName}" WHERE ${_filtro(tabla)}',
+      variables: [for (final p in id.split('|')) Variable<String>(p)],
+      updates: {tabla},
+      updateKind: UpdateKind.delete,
+    );
+    await _anotar(tabla, id, 'delete', hlc, antes: antes, motivo: motivo);
+    await _tocarRegistro(tabla, id, hlc);
+  }
+
+  static bool _sinBorradoLogico<D>(TableInfo<Table, D> tabla) =>
+      !tabla.columnsByName.containsKey('deleted_at');
 
   Future<void> restaurar<D>(
     TableInfo<Table, D> tabla,

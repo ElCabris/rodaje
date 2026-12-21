@@ -205,6 +205,73 @@ void main() {
     expect((await registro()).last.rowId, 'a1|r1');
   });
 
+  group('quitar', () {
+    const evidencia = AnomalyEvidenceCompanion(
+      anomalyId: Value('a1'),
+      entryId: Value('r1'),
+      role: Value('observed'),
+    );
+    setUp(() async {
+      await crearMoto();
+      await crearLavada();
+      await escritor.transaccion(
+        (e) => e.insertar(
+          base.anomalies,
+          const AnomaliesCompanion(
+            id: Value('a1'),
+            vehicleId: Value('v1'),
+            ruleCode: Value('consumo.pico'),
+            ruleVersion: Value(1),
+            fingerprint: Value('consumo.pico:r1'),
+            level: Value('info'),
+            computedJson: Value('{}'),
+          ),
+        ),
+      );
+    });
+    Future<List<AnomalyEvidenceData>> filas() =>
+        base.select(base.anomalyEvidence).get();
+
+    test('borra de verdad, anota lo que había y se deshace', () async {
+      await escritor.transaccion(
+        (e) => e.insertar(base.anomalyEvidence, evidencia),
+      );
+      final (_, deshacer) = await escritor.reversible(
+        (e) => e.quitar(base.anomalyEvidence, 'a1|r1', motivo: 'ya no aplica'),
+      );
+      expect(await filas(), isEmpty);
+      final l = (await registro()).last;
+      expect(
+        (l.op, l.rowId, l.reason, l.afterJson),
+        ('delete', 'a1|r1', 'ya no aplica', null),
+      );
+      expect(json(l.beforeJson)['role'], 'observed');
+
+      await deshacer();
+      expect((await filas()).single.role, 'observed');
+      expect((await registro()).last.op, 'insert');
+    });
+
+    test('deshacer un alta también la quita', () async {
+      final (_, deshacer) = await escritor.reversible(
+        (e) => e.insertar(base.anomalyEvidence, evidencia),
+      );
+      await deshacer();
+      expect(await filas(), isEmpty);
+    });
+
+    test('lo que tiene borrado lógico no se quita', () async {
+      await expectLater(
+        escritor.transaccion((e) => e.quitar(base.entries, 'r1')),
+        throwsArgumentError,
+      );
+      await expectLater(
+        escritor.transaccion((e) => e.quitar(base.anomalyEvidence, 'a1|x')),
+        throwsStateError,
+      );
+    });
+  });
+
   test('las versiones crecen aunque la hora retroceda y se reabra', () async {
     await crearMoto();
     ahora = DateTime.utc(2020);
