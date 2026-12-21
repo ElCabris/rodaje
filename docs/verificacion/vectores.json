@@ -120,5 +120,285 @@
   "observado": 3.95,
   "z": 5.3379,
   "delta": 0.2135
+ },
+ "odometro": {
+  "tramos": [
+   {
+    "id": "s1",
+    "seq": 1,
+    "inicio_m": 10000000,
+    "fin_m": 10560000,
+    "apertura_m": 10000000,
+    "salto_m": 0,
+    "salto": "none"
+   },
+   {
+    "id": "s2",
+    "seq": 2,
+    "inicio_m": 0,
+    "fin_m": 99990000,
+    "apertura_m": null,
+    "salto_m": 0,
+    "salto": "none"
+   },
+   {
+    "id": "s3",
+    "seq": 3,
+    "inicio_m": 0,
+    "fin_m": null,
+    "apertura_m": null,
+    "salto_m": 10000,
+    "salto": "estimated"
+   }
+  ],
+  "lecturas": [
+   {
+    "tramo": "s1",
+    "lectura_m": 10500000,
+    "total_m": 10500000
+   },
+   {
+    "tramo": "s2",
+    "lectura_m": 145000,
+    "total_m": 10705000
+   },
+   {
+    "tramo": "s3",
+    "lectura_m": 5000,
+    "total_m": 110565000
+   }
+  ],
+  "interpolacion": {
+   "puntos": [
+    [
+     "2026-03-24",
+     10500000
+    ],
+    [
+     "2026-04-02",
+     10705000
+    ]
+   ],
+   "fecha": "2026-04-01",
+   "total_m": 10682222.2222
+  }
+ },
+ "intervalos": {
+  "plan": {
+   "intervalo_m": 3000000,
+   "meses": 6,
+   "aviso_m": 200000,
+   "aviso_dias": 15
+  },
+  "ultima": {
+   "total_m": 10000000,
+   "fecha": "2026-03-01"
+  },
+  "casos": [
+   {
+    "total_m": 10500000,
+    "hoy": "2026-04-01",
+    "combinar": "first",
+    "estado": "pendiente",
+    "restante_m": 2500000,
+    "restante_dias": 153
+   },
+   {
+    "total_m": 10500000,
+    "hoy": "2026-04-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 2500000,
+    "restante_dias": 153
+   },
+   {
+    "total_m": 12850000,
+    "hoy": "2026-06-01",
+    "combinar": "first",
+    "estado": "proximo",
+    "restante_m": 150000,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 12850000,
+    "hoy": "2026-06-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 150000,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 12800000,
+    "hoy": "2026-06-01",
+    "combinar": "first",
+    "estado": "proximo",
+    "restante_m": 200000,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 12800000,
+    "hoy": "2026-06-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 200000,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 13000000,
+    "hoy": "2026-06-01",
+    "combinar": "first",
+    "estado": "proximo",
+    "restante_m": 0,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 13000000,
+    "hoy": "2026-06-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 0,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 13000001,
+    "hoy": "2026-06-01",
+    "combinar": "first",
+    "estado": "vencido",
+    "restante_m": -1,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 13000001,
+    "hoy": "2026-06-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": -1,
+    "restante_dias": 92
+   },
+   {
+    "total_m": 12000000,
+    "hoy": "2026-09-01",
+    "combinar": "first",
+    "estado": "proximo",
+    "restante_m": 1000000,
+    "restante_dias": 0
+   },
+   {
+    "total_m": 12000000,
+    "hoy": "2026-09-01",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 1000000,
+    "restante_dias": 0
+   },
+   {
+    "total_m": 12000000,
+    "hoy": "2026-09-02",
+    "combinar": "first",
+    "estado": "vencido",
+    "restante_m": 1000000,
+    "restante_dias": -1
+   },
+   {
+    "total_m": 12000000,
+    "hoy": "2026-09-02",
+    "combinar": "last",
+    "estado": "pendiente",
+    "restante_m": 1000000,
+    "restante_dias": -1
+   },
+   {
+    "total_m": 13100000,
+    "hoy": "2026-09-05",
+    "combinar": "first",
+    "estado": "vencido",
+    "restante_m": -100000,
+    "restante_dias": -4
+   },
+   {
+    "total_m": 13100000,
+    "hoy": "2026-09-05",
+    "combinar": "last",
+    "estado": "vencido",
+    "restante_m": -100000,
+    "restante_dias": -4
+   }
+  ],
+  "meses": [
+   [
+    "2026-08-31",
+    6,
+    "2027-02-28"
+   ],
+   [
+    "2024-02-29",
+    12,
+    "2025-02-28"
+   ],
+   [
+    "2026-01-31",
+    1,
+    "2026-02-28"
+   ],
+   [
+    "2026-11-15",
+    14,
+    "2028-01-15"
+   ]
+  ]
+ },
+ "estadistica": {
+  "mann_kendall_p": [
+   [
+    6,
+    13,
+    0.0083333333
+   ],
+   [
+    8,
+    16,
+    0.0305059524
+   ],
+   [
+    8,
+    18,
+    0.0155753968
+   ],
+   [
+    10,
+    25,
+    0.0143047288
+   ]
+  ],
+  "binomial": [
+   [
+    2,
+    10000,
+    4,
+    3000,
+    0.0283435703
+   ],
+   [
+    0,
+    10000,
+    3,
+    3000,
+    0.0122894857
+   ],
+   [
+    5,
+    10000,
+    3,
+    3000,
+    0.274270314
+   ]
+  ]
+ },
+ "tco": {
+  "compra": 8000000,
+  "valor_actual": 6200000,
+  "gastos": 3150000,
+  "km": 9000,
+  "por_km": 550.0
  }
 }

@@ -214,5 +214,24 @@ check("advertencia falsa < 1 % con variación de hasta 8 %", SIM["variación nor
     "combustible": {"tanque_ml": 12000, "tanqueadas": F, "ventanas": W, "cola": tail, "promedio_km_gal": round(prom, 4)},
     "prorrateo": {"importe_minor": soat, "desde": str(a), "hasta": str(b), "meses_desde": "2026-03", "partes_minor": meses},
     "anomalia": {"base_l100": BASE, "observado": 3.95, "z": round(z, 4), "delta": round(dlt, 4)},
+    "odometro": {
+        "tramos": [dict(id="s1", seq=1, inicio_m=10_000_000, fin_m=10_560_000, apertura_m=10_000_000, salto_m=0, salto="none"),
+                   dict(id="s2", seq=2, inicio_m=0, fin_m=99_990_000, apertura_m=None, salto_m=0, salto="none"),
+                   dict(id="s3", seq=3, inicio_m=0, fin_m=None, apertura_m=None, salto_m=10_000, salto="estimated")],
+        "lecturas": [dict(tramo="s1", lectura_m=10_500_000, total_m=T["e1"]), dict(tramo="s2", lectura_m=145_000, total_m=T["e2"]),
+                     dict(tramo="s3", lectura_m=5_000, total_m=T["e3"])],
+        "interpolacion": {"puntos": [[str(d), m] for d, m in R], "fecha": "2026-04-01", "total_m": round(odo_at(R, date(2026, 4, 1)), 4)}},
+    "intervalos": {
+        "plan": {"intervalo_m": P["iv_m"], "meses": P["months"], "aviso_m": P["lead_m"], "aviso_dias": P["lead_d"]},
+        "ultima": {"total_m": P["last_m"], "fecha": str(P["last_on"])},
+        "casos": [dict(total_m=m, hoy=str(h), combinar=c, **dict(zip(("estado", "restante_m", "restante_dias"), plan_state(m, h, combine=c, **P))))
+                  for m, h in ((10_500_000, date(2026, 4, 1)), (12_850_000, date(2026, 6, 1)), (12_800_000, date(2026, 6, 1)), (13_000_000, date(2026, 6, 1)),
+                               (13_000_001, date(2026, 6, 1)), (12_000_000, date(2026, 9, 1)), (12_000_000, date(2026, 9, 2)), (13_100_000, date(2026, 9, 5)))
+                  for c in ("first", "last")],
+        "meses": [[str(d), n, str(add_months(d, n))] for d, n in ((date(2026, 8, 31), 6), (date(2024, 2, 29), 12), (date(2026, 1, 31), 1), (date(2026, 11, 15), 14))]},
+    "estadistica": {
+        "mann_kendall_p": [[n, s, round(mk_p(n)[s], 10)] for n, s in ((6, 13), (8, 16), (8, 18), (10, 25))],
+        "binomial": [[k0, e0, k1, e1, round(binom_tail(k0, e0, k1, e1), 10)] for k0, e0, k1, e1 in ((2, 10_000, 4, 3_000), (0, 10_000, 3, 3_000), (5, 10_000, 3, 3_000))]},
+    "tco": {"compra": compra, "valor_actual": valor_hoy, "gastos": gastos, "km": km, "por_km": (compra - valor_hoy + gastos) / km},
 }, ensure_ascii=False, indent=1) + "\n")
 print(f"\n{OK} comprobaciones superadas; vectores.json escrito")
