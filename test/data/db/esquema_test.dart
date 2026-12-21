@@ -80,13 +80,18 @@ void main() {
       expect(creada[objeto], esperada[objeto], reason: objeto);
     }
 
-    const semilla = 'SELECT * FROM expense_categories ORDER BY code';
-    expect(cruda.select(semilla).rows, documentada.select(semilla).rows);
-    expect(cruda.select(semilla), hasLength(16));
+    for (final (tabla, cuantas) in [
+      ('expense_categories', 16),
+      ('procedures', 35),
+    ]) {
+      final semilla = 'SELECT * FROM $tabla ORDER BY 1';
+      expect(cruda.select(semilla).rows, documentada.select(semilla).rows);
+      expect(cruda.select(semilla), hasLength(cuantas));
+    }
   });
 
-  test('la base recién creada está en la versión 1 y es íntegra', () {
-    expect(cruda.userVersion, 1);
+  test('la base recién creada está en la versión actual y es íntegra', () {
+    expect(cruda.userVersion, versionEsquema);
     expect(cruda.select('PRAGMA integrity_check').single.values, ['ok']);
     expect(cruda.select('PRAGMA foreign_key_check'), isEmpty);
     expect(cruda.select('PRAGMA foreign_keys').single.values, [1]);

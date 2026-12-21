@@ -98,4 +98,4 @@ Las metas son una propuesta, no una medida. Si no se cumplen, compara con los ti
 
   Si prefieres uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*. Los commits que ya existen conservan el anterior hasta reescribir el historial, y eso solo es sencillo antes de publicar.
 - [ ] **Confirmar `app.rodaje`** como identificador definitivo. Después de publicar la app no se puede cambiar sin perder a los usuarios y sus datos.
-- [ ] Comprobar que no se cuela información personal: `git ls-files | grep -E '\.(db|bmoto|jks|keystore)$|key\.properties|\.env'` no debe mostrar nada.
+- [ ] Comprobar que no se cuela información personal: `git ls-files | grep -E '\.(db|bmoto|jks|keystore)$|key\.properties|\.env'` solo debe mostrar los respaldos ficticios de `test/data/respaldo/publicados/`.

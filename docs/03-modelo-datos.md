@@ -68,6 +68,12 @@ Corregir la lectura final de un tablero viejo desplaza todo lo posterior, sin ed
 4. Después de migrar se ejecutan `PRAGMA foreign_key_check` e `integrity_check`, y se comparan los conteos por tabla.
 5. Los cambios incompatibles van en dos versiones: primero se añade y se copia, luego se retira.
 6. Una app antigua no abre una base más nueva: lo explica y no toca el archivo.
+7. Un respaldo antiguo se carga en una base con su propio esquema y se migra igual que una instalada. Hay uno auténtico de cada versión en `test/data/respaldo/publicados/`.
+
+| Versión | Cambio |
+|---|---|
+| 1 | Esquema inicial |
+| 2 | `entries.review_json`, la marca «por revisar», y la lista de procedimientos del taller |
 
 ## Respaldo
 

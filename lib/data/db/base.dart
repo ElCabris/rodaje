@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 
 import 'integridad.dart';
+import 'semillas.dart';
 
 part 'base.g.dart';
 
 /// Versión del esquema. Al subirla: `drift_dev schema dump` y un paso nuevo en
 /// [BaseRodaje._migrar]. Un paso publicado no se edita.
-const int versionEsquema = 1;
+const int versionEsquema = 2;
 
 @DriftDatabase(
   include: {
@@ -29,6 +30,7 @@ class BaseRodaje extends _$BaseRodaje {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => transaction(() async {
       await m.createAll();
+      await customStatement(procedimientosV2);
       await comprobarIntegridad(this);
     }),
     // La comprobación va dentro de la transacción: si algo queda mal, la
@@ -43,6 +45,22 @@ class BaseRodaje extends _$BaseRodaje {
   );
 
   Future<void> _migrar(Migrator m, int desde, int hasta) async {
-    throw UnsupportedError('No hay migración de la versión $desde a la $hasta');
+    for (var version = desde; version < hasta; version++) {
+      switch (version) {
+        case 1:
+          await _de1a2();
+        default:
+          throw UnsupportedError('No hay migración desde la versión $version');
+      }
+    }
+  }
+
+  /// La marca «por revisar» y los procedimientos incluidos.
+  Future<void> _de1a2() async {
+    await customStatement(
+      'ALTER TABLE entries ADD COLUMN '
+      'review_json TEXT CHECK (json_valid(review_json))',
+    );
+    await customStatement(procedimientosV2);
   }
 }

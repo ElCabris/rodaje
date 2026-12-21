@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -52,13 +53,15 @@ Future<BaseRodaje> abrirBase(File archivo, {ClaveBase? clave}) async {
   if (archivo.existsSync() && archivo.lengthSync() > 0) {
     prepararArchivo(archivo, clave: clave);
   }
+  return BaseRodaje(conectar(archivo, clave));
+}
+
+QueryExecutor conectar(File archivo, ClaveBase? clave) {
   // Solo viaja texto al isolate; `ClaveBase` se queda aquí.
   final hex = clave?.hex;
-  return BaseRodaje(
-    NativeDatabase.createInBackground(
-      archivo,
-      setup: (db) => configurarConexion(db, hex),
-    ),
+  return NativeDatabase.createInBackground(
+    archivo,
+    setup: (db) => configurarConexion(db, hex),
   );
 }
 

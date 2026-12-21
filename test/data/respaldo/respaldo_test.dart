@@ -334,12 +334,26 @@ void main() {
   });
 
   test('restaura todas las versiones publicadas del esquema', () async {
-    final publicadas = Directory('drift_schemas').listSync().length;
+    final archivos = {
+      for (final f in Directory('test/data/respaldo/publicados').listSync())
+        p.basenameWithoutExtension(f.path): f as File,
+    };
     expect(
-      publicadas,
-      1,
-      reason: 'crea la base antigua en prepararRestauracion y prueba cada una',
+      archivos.keys.toSet(),
+      {for (var v = 1; v < versionEsquema; v++) 'esquema_v$v'},
+      reason: 'guarda uno creado con la app de cada versión',
     );
+    for (final f in archivos.values) {
+      final lista = await preparar(f.readAsBytesSync());
+      expect(lista.resumen.motos, ['La Negra']);
+      expect(lista.resumen.registros, 2);
+      await reemplazarBase(lista, actual: base, archivo: archivo);
+      base = await abrirBase(archivo);
+      expect(await base.select(base.procedures).get(), hasLength(35));
+      expect(enCarpeta(), {'rodaje.db', 'rodaje.db.antes-de-restaurar'});
+      // Migrado y guardado de nuevo, ya es un respaldo de la versión actual.
+      (await preparar(await respaldar())).descartar();
+    }
   });
 
   test('el nombre lleva la fecha', () {

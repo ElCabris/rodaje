@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../db/apertura.dart';
 import '../db/base.dart';
+import '../db/base_antigua.dart';
 import '../db/integridad.dart';
 import '../../features/settings/domain/respaldo.dart';
 import 'paquete.dart';
@@ -61,27 +62,62 @@ Future<Paquete> _abrir(Uint8List archivo, String? contrasena) async {
 }
 
 /// Los ajustes son de cada teléfono: no se respaldan ni se restauran.
-List<TableInfo<Table, Object?>> _tablasDeDatos(BaseRodaje base) => [
-  for (final t in base.allTables)
-    if (t.actualTableName != base.appSettings.actualTableName) t,
-];
+const _ajustes = 'app_settings';
+
+typedef _Tabla = ({List<String> columnas, List<String> clave});
+
+/// Tablas de datos según la propia base: sirve para cualquier versión.
+Future<Map<String, _Tabla>> _tablasDeDatos(GeneratedDatabase base) async {
+  final filas = await base
+      .customSelect(
+        'SELECT t.name AS tabla, c.name AS columna, c.pk AS clave '
+        'FROM sqlite_master t, pragma_table_info(t.name) c '
+        "WHERE t.type = 'table' AND t.name NOT LIKE 'sqlite_%' "
+        'AND t.name <> ? ORDER BY t.name, c.cid',
+        variables: [const Variable(_ajustes)],
+      )
+      .get();
+  final columnas = <String, List<String>>{};
+  final claves = <String, Map<int, String>>{};
+  for (final f in filas) {
+    final tabla = f.read<String>('tabla'), columna = f.read<String>('columna');
+    (columnas[tabla] ??= []).add(columna);
+    final orden = f.read<int>('clave');
+    if (orden > 0) (claves[tabla] ??= {})[orden] = columna;
+  }
+  return {
+    for (final MapEntry(key: tabla, :value) in columnas.entries)
+      tabla: (
+        columnas: value,
+        clave: [
+          for (final k in claves[tabla]!.keys.toList()..sort())
+            claves[tabla]![k]!,
+        ],
+      ),
+  };
+}
+
+String _lista(List<String> nombres) => nombres.map((n) => '"$n"').join(', ');
 
 /// Una sola transacción, para que ninguna escritura quede a medias en la copia.
-Future<Map<String, TablaVolcada>> _volcar(BaseRodaje base) => base.transaction(
-  () async => {
-    for (final t in _tablasDeDatos(base))
-      t.actualTableName: TablaVolcada([
-        for (final f
-            in await base
-                .customSelect(
-                  'SELECT * FROM "${t.actualTableName}" ORDER BY '
-                  '${[for (final c in t.$primaryKey) '"${c.name}"'].join(', ')}',
-                )
-                .get())
-          f.data,
-      ]),
-  },
-);
+Future<Map<String, TablaVolcada>> _volcar(GeneratedDatabase base) =>
+    base.transaction(
+      () async => {
+        for (final MapEntry(key: nombre, value: t) in (await _tablasDeDatos(
+          base,
+        )).entries)
+          nombre: TablaVolcada([
+            for (final f
+                in await base
+                    .customSelect(
+                      'SELECT ${_lista(t.columnas)} FROM "$nombre" '
+                      'ORDER BY ${_lista(t.clave)}',
+                    )
+                    .get())
+              f.data,
+          ]),
+      },
+    );
 
 /// La base temporal con un respaldo ya comprobado.
 final class RestauracionEnArchivo implements RestauracionLista {
@@ -105,26 +141,27 @@ Future<RestauracionEnArchivo> prepararRestauracion(
 }) async {
   final paquete = await Isolate.run(() => _abrir(archivo, contrasena));
   if (paquete.esquema > versionEsquema) throw const RespaldoMasNuevo();
-  if (paquete.esquema < versionEsquema) {
-    // Con el esquema 2 habrá que crear aquí la base antigua y migrarla. La
-    // prueba «restaura todas las versiones publicadas» falla hasta entonces.
-    throw RespaldoDanado('esquema ${paquete.esquema} sin migración');
+  final esAntiguo = esquemasAnteriores.containsKey(paquete.esquema);
+  if (!esAntiguo && paquete.esquema != versionEsquema) {
+    throw RespaldoDanado('no existe el esquema ${paquete.esquema}');
   }
 
   // En la misma carpeta, para que el reemplazo sea un cambio de nombre.
   final temporal = File('${destino.path}.restaurando');
   _limpiar(temporal);
   try {
-    final base = await abrirBase(temporal, clave: clave);
+    if (esAntiguo) {
+      await _llenar(
+        BaseAntigua(conectar(temporal, clave), paquete.esquema),
+        paquete,
+      );
+    } else {
+      await _llenar(BaseRodaje(conectar(temporal, clave)), paquete);
+    }
+    // Al abrirla se migra si hace falta, con las mismas comprobaciones que una
+    // base instalada.
+    final base = BaseRodaje(conectar(temporal, clave));
     try {
-      await _cargar(base, paquete);
-      await comprobarIntegridad(base);
-      final cargado = await _volcar(base);
-      for (final MapEntry(key: nombre, value: t) in paquete.tablas.entries) {
-        if (cargado[nombre]!.sha256 != t.sha256) {
-          throw RespaldoDanado('la tabla $nombre cambió al cargarla');
-        }
-      }
       return RestauracionEnArchivo._(temporal, await _resumir(base, paquete));
     } finally {
       await base.close();
@@ -150,8 +187,25 @@ bool _incumpleRegla(Object error) {
       causa.resultCode == SqlError.SQLITE_CONSTRAINT;
 }
 
-Future<void> _cargar(BaseRodaje base, Paquete paquete) async {
-  final tablas = {for (final t in _tablasDeDatos(base)) t.actualTableName: t};
+/// Carga el respaldo en una base recién creada, comprueba que quedó igual y la
+/// cierra.
+Future<void> _llenar(GeneratedDatabase base, Paquete paquete) async {
+  try {
+    await _cargar(base, paquete);
+    await comprobarIntegridad(base);
+    final cargado = await _volcar(base);
+    for (final MapEntry(key: nombre, value: t) in paquete.tablas.entries) {
+      if (cargado[nombre]!.sha256 != t.sha256) {
+        throw RespaldoDanado('la tabla $nombre cambió al cargarla');
+      }
+    }
+  } finally {
+    await base.close();
+  }
+}
+
+Future<void> _cargar(GeneratedDatabase base, Paquete paquete) async {
+  final tablas = await _tablasDeDatos(base);
   if (!paquete.tablas.keys.toSet().containsAll(tablas.keys) ||
       paquete.tablas.length != tablas.length) {
     throw const RespaldoDanado('no tiene las tablas esperadas');
@@ -159,15 +213,15 @@ Future<void> _cargar(BaseRodaje base, Paquete paquete) async {
   await base.transaction(() async {
     // Las referencias se comprueban al confirmar, no fila a fila.
     await base.customStatement('PRAGMA defer_foreign_keys = ON');
-    for (final t in tablas.values) {
-      // La base nueva trae categorías de fábrica; mandan las del respaldo.
-      await base.customStatement('DELETE FROM "${t.actualTableName}"');
+    for (final nombre in tablas.keys) {
+      // La base nueva trae datos de fábrica; mandan los del respaldo.
+      await base.customStatement('DELETE FROM "$nombre"');
     }
     for (final MapEntry(key: nombre, value: t) in tablas.entries) {
       // Los nombres salen del esquema, nunca del archivo.
-      final columnas = [for (final c in t.$columns) c.name];
+      final columnas = t.columnas;
       final sql =
-          'INSERT INTO "$nombre" (${columnas.map((c) => '"$c"').join(', ')}) '
+          'INSERT INTO "$nombre" (${_lista(columnas)}) '
           'VALUES (${List.filled(columnas.length, '?').join(', ')})';
       for (final fila in paquete.tablas[nombre]!.filas) {
         if (fila.length != columnas.length ||

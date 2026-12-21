@@ -112,13 +112,17 @@ void main() {
     for (final (nombre, k) in [('en claro', null), ('cifrada', clave)]) {
       test('$nombre: la copia es completa y se puede abrir', () async {
         await crearConUnaMoto(clave: k);
-        final copia = prepararArchivo(archivo, clave: k, versionApp: 2)!;
-        expect(copia.path, endsWith('.v1.copia'));
+        final copia = prepararArchivo(
+          archivo,
+          clave: k,
+          versionApp: versionEsquema + 1,
+        )!;
+        expect(copia.path, endsWith('.v$versionEsquema.copia'));
 
         final db = sqlite3.open(copia.path);
         addTearDown(db.close);
         configurarConexion(db, k?.hex);
-        expect(db.userVersion, 1);
+        expect(db.userVersion, versionEsquema);
         expect(db.select('SELECT nickname FROM vehicles').single.values, [
           secreto,
         ]);
@@ -129,7 +133,7 @@ void main() {
 
     test('una copia fallida no reemplaza la anterior', () async {
       await crearConUnaMoto();
-      final copia = prepararArchivo(archivo, versionApp: 2)!;
+      final copia = prepararArchivo(archivo, versionApp: versionEsquema + 1)!;
       final buena = copia.readAsBytesSync();
 
       final db = abrirCruda();

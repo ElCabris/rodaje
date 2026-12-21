@@ -3111,6 +3111,17 @@ class Entries extends Table with TableInfo<Entries, Entry> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _reviewJsonMeta = const VerificationMeta(
+    'reviewJson',
+  );
+  late final GeneratedColumn<String> reviewJson = GeneratedColumn<String>(
+    'review_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (json_valid(review_json))',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3130,6 +3141,7 @@ class Entries extends Table with TableInfo<Entries, Entry> {
     deletedAt,
     hlc,
     deviceId,
+    reviewJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3264,6 +3276,12 @@ class Entries extends Table with TableInfo<Entries, Entry> {
     } else if (isInserting) {
       context.missing(_deviceIdMeta);
     }
+    if (data.containsKey('review_json')) {
+      context.handle(
+        _reviewJsonMeta,
+        reviewJson.isAcceptableOrUnknown(data['review_json']!, _reviewJsonMeta),
+      );
+    }
     return context;
   }
 
@@ -3341,6 +3359,10 @@ class Entries extends Table with TableInfo<Entries, Entry> {
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       )!,
+      reviewJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_json'],
+      ),
     );
   }
 
@@ -3384,6 +3406,7 @@ class Entry extends DataClass implements Insertable<Entry> {
   final int? deletedAt;
   final String hlc;
   final String deviceId;
+  final String? reviewJson;
   const Entry({
     required this.id,
     required this.vehicleId,
@@ -3402,6 +3425,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     this.deletedAt,
     required this.hlc,
     required this.deviceId,
+    this.reviewJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3437,6 +3461,9 @@ class Entry extends DataClass implements Insertable<Entry> {
     }
     map['hlc'] = Variable<String>(hlc);
     map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || reviewJson != null) {
+      map['review_json'] = Variable<String>(reviewJson);
+    }
     return map;
   }
 
@@ -3471,6 +3498,9 @@ class Entry extends DataClass implements Insertable<Entry> {
           : Value(deletedAt),
       hlc: Value(hlc),
       deviceId: Value(deviceId),
+      reviewJson: reviewJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewJson),
     );
   }
 
@@ -3497,6 +3527,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       deletedAt: serializer.fromJson<int?>(json['deleted_at']),
       hlc: serializer.fromJson<String>(json['hlc']),
       deviceId: serializer.fromJson<String>(json['device_id']),
+      reviewJson: serializer.fromJson<String?>(json['review_json']),
     );
   }
   @override
@@ -3520,6 +3551,7 @@ class Entry extends DataClass implements Insertable<Entry> {
       'deleted_at': serializer.toJson<int?>(deletedAt),
       'hlc': serializer.toJson<String>(hlc),
       'device_id': serializer.toJson<String>(deviceId),
+      'review_json': serializer.toJson<String?>(reviewJson),
     };
   }
 
@@ -3541,6 +3573,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     Value<int?> deletedAt = const Value.absent(),
     String? hlc,
     String? deviceId,
+    Value<String?> reviewJson = const Value.absent(),
   }) => Entry(
     id: id ?? this.id,
     vehicleId: vehicleId ?? this.vehicleId,
@@ -3559,6 +3592,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     hlc: hlc ?? this.hlc,
     deviceId: deviceId ?? this.deviceId,
+    reviewJson: reviewJson.present ? reviewJson.value : this.reviewJson,
   );
   Entry copyWithCompanion(EntriesCompanion data) {
     return Entry(
@@ -3585,6 +3619,9 @@ class Entry extends DataClass implements Insertable<Entry> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       hlc: data.hlc.present ? data.hlc.value : this.hlc,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      reviewJson: data.reviewJson.present
+          ? data.reviewJson.value
+          : this.reviewJson,
     );
   }
 
@@ -3607,7 +3644,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('hlc: $hlc, ')
-          ..write('deviceId: $deviceId')
+          ..write('deviceId: $deviceId, ')
+          ..write('reviewJson: $reviewJson')
           ..write(')'))
         .toString();
   }
@@ -3631,6 +3669,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     deletedAt,
     hlc,
     deviceId,
+    reviewJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -3652,7 +3691,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.hlc == this.hlc &&
-          other.deviceId == this.deviceId);
+          other.deviceId == this.deviceId &&
+          other.reviewJson == this.reviewJson);
 }
 
 class EntriesCompanion extends UpdateCompanion<Entry> {
@@ -3673,6 +3713,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<int?> deletedAt;
   final Value<String> hlc;
   final Value<String> deviceId;
+  final Value<String?> reviewJson;
   final Value<int> rowid;
   const EntriesCompanion({
     this.id = const Value.absent(),
@@ -3692,6 +3733,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.deletedAt = const Value.absent(),
     this.hlc = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.reviewJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EntriesCompanion.insert({
@@ -3712,6 +3754,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.deletedAt = const Value.absent(),
     required String hlc,
     required String deviceId,
+    this.reviewJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        vehicleId = Value(vehicleId),
@@ -3739,6 +3782,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<int>? deletedAt,
     Expression<String>? hlc,
     Expression<String>? deviceId,
+    Expression<String>? reviewJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3759,6 +3803,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (hlc != null) 'hlc': hlc,
       if (deviceId != null) 'device_id': deviceId,
+      if (reviewJson != null) 'review_json': reviewJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3781,6 +3826,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<int?>? deletedAt,
     Value<String>? hlc,
     Value<String>? deviceId,
+    Value<String?>? reviewJson,
     Value<int>? rowid,
   }) {
     return EntriesCompanion(
@@ -3801,6 +3847,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       deletedAt: deletedAt ?? this.deletedAt,
       hlc: hlc ?? this.hlc,
       deviceId: deviceId ?? this.deviceId,
+      reviewJson: reviewJson ?? this.reviewJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3859,6 +3906,9 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (deviceId.present) {
       map['device_id'] = Variable<String>(deviceId.value);
     }
+    if (reviewJson.present) {
+      map['review_json'] = Variable<String>(reviewJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3885,6 +3935,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
           ..write('deletedAt: $deletedAt, ')
           ..write('hlc: $hlc, ')
           ..write('deviceId: $deviceId, ')
+          ..write('reviewJson: $reviewJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3909,6 +3960,7 @@ class VTimelineData extends DataClass {
   final int? deletedAt;
   final String hlc;
   final String deviceId;
+  final String? reviewJson;
   final int? segmentSeq;
   final int? totalM;
   const VTimelineData({
@@ -3929,6 +3981,7 @@ class VTimelineData extends DataClass {
     this.deletedAt,
     required this.hlc,
     required this.deviceId,
+    this.reviewJson,
     this.segmentSeq,
     this.totalM,
   });
@@ -3955,6 +4008,7 @@ class VTimelineData extends DataClass {
       deletedAt: serializer.fromJson<int?>(json['deleted_at']),
       hlc: serializer.fromJson<String>(json['hlc']),
       deviceId: serializer.fromJson<String>(json['device_id']),
+      reviewJson: serializer.fromJson<String?>(json['review_json']),
       segmentSeq: serializer.fromJson<int?>(json['segment_seq']),
       totalM: serializer.fromJson<int?>(json['total_m']),
     );
@@ -3980,6 +4034,7 @@ class VTimelineData extends DataClass {
       'deleted_at': serializer.toJson<int?>(deletedAt),
       'hlc': serializer.toJson<String>(hlc),
       'device_id': serializer.toJson<String>(deviceId),
+      'review_json': serializer.toJson<String?>(reviewJson),
       'segment_seq': serializer.toJson<int?>(segmentSeq),
       'total_m': serializer.toJson<int?>(totalM),
     };
@@ -4003,6 +4058,7 @@ class VTimelineData extends DataClass {
     Value<int?> deletedAt = const Value.absent(),
     String? hlc,
     String? deviceId,
+    Value<String?> reviewJson = const Value.absent(),
     Value<int?> segmentSeq = const Value.absent(),
     Value<int?> totalM = const Value.absent(),
   }) => VTimelineData(
@@ -4023,6 +4079,7 @@ class VTimelineData extends DataClass {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     hlc: hlc ?? this.hlc,
     deviceId: deviceId ?? this.deviceId,
+    reviewJson: reviewJson.present ? reviewJson.value : this.reviewJson,
     segmentSeq: segmentSeq.present ? segmentSeq.value : this.segmentSeq,
     totalM: totalM.present ? totalM.value : this.totalM,
   );
@@ -4046,6 +4103,7 @@ class VTimelineData extends DataClass {
           ..write('deletedAt: $deletedAt, ')
           ..write('hlc: $hlc, ')
           ..write('deviceId: $deviceId, ')
+          ..write('reviewJson: $reviewJson, ')
           ..write('segmentSeq: $segmentSeq, ')
           ..write('totalM: $totalM')
           ..write(')'))
@@ -4071,6 +4129,7 @@ class VTimelineData extends DataClass {
     deletedAt,
     hlc,
     deviceId,
+    reviewJson,
     segmentSeq,
     totalM,
   );
@@ -4095,6 +4154,7 @@ class VTimelineData extends DataClass {
           other.deletedAt == this.deletedAt &&
           other.hlc == this.hlc &&
           other.deviceId == this.deviceId &&
+          other.reviewJson == this.reviewJson &&
           other.segmentSeq == this.segmentSeq &&
           other.totalM == this.totalM);
 }
@@ -4124,6 +4184,7 @@ class VTimeline extends ViewInfo<VTimeline, VTimelineData>
     deletedAt,
     hlc,
     deviceId,
+    reviewJson,
     segmentSeq,
     totalM,
   ];
@@ -4210,6 +4271,10 @@ class VTimeline extends ViewInfo<VTimeline, VTimelineData>
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       )!,
+      reviewJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_json'],
+      ),
       segmentSeq: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}segment_seq'],
@@ -4321,6 +4386,12 @@ class VTimeline extends ViewInfo<VTimeline, VTimelineData>
     'device_id',
     aliasedName,
     false,
+    type: DriftSqlType.string,
+  );
+  late final GeneratedColumn<String> reviewJson = GeneratedColumn<String>(
+    'review_json',
+    aliasedName,
+    true,
     type: DriftSqlType.string,
   );
   late final GeneratedColumn<int> segmentSeq = GeneratedColumn<int>(
@@ -18421,6 +18492,7 @@ typedef $EntriesCreateCompanionBuilder =
       Value<int?> deletedAt,
       required String hlc,
       required String deviceId,
+      Value<String?> reviewJson,
       Value<int> rowid,
     });
 typedef $EntriesUpdateCompanionBuilder =
@@ -18442,6 +18514,7 @@ typedef $EntriesUpdateCompanionBuilder =
       Value<int?> deletedAt,
       Value<String> hlc,
       Value<String> deviceId,
+      Value<String?> reviewJson,
       Value<int> rowid,
     });
 
@@ -18751,6 +18824,11 @@ class $EntriesFilterComposer extends Composer<_$BaseRodaje, Entries> {
 
   ColumnFilters<String> get deviceId => $composableBuilder(
     column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewJson => $composableBuilder(
+    column: $table.reviewJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19127,6 +19205,11 @@ class $EntriesOrderingComposer extends Composer<_$BaseRodaje, Entries> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reviewJson => $composableBuilder(
+    column: $table.reviewJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $VehiclesOrderingComposer get vehicleId {
     final $VehiclesOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19252,6 +19335,11 @@ class $EntriesAnnotationComposer extends Composer<_$BaseRodaje, Entries> {
 
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewJson => $composableBuilder(
+    column: $table.reviewJson,
+    builder: (column) => column,
+  );
 
   $VehiclesAnnotationComposer get vehicleId {
     final $VehiclesAnnotationComposer composer = $composerBuilder(
@@ -19606,6 +19694,7 @@ class $EntriesTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> hlc = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
+                Value<String?> reviewJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
                 id: id,
@@ -19625,6 +19714,7 @@ class $EntriesTableManager
                 deletedAt: deletedAt,
                 hlc: hlc,
                 deviceId: deviceId,
+                reviewJson: reviewJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19646,6 +19736,7 @@ class $EntriesTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String hlc,
                 required String deviceId,
+                Value<String?> reviewJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
                 id: id,
@@ -19665,6 +19756,7 @@ class $EntriesTableManager
                 deletedAt: deletedAt,
                 hlc: hlc,
                 deviceId: deviceId,
+                reviewJson: reviewJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

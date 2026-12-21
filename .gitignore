@@ -37,3 +37,5 @@ __pycache__/
 *.iml
 .DS_Store
 *.swp
+# Respaldos ficticios de cada versión publicada, para probar que se leen.
+!test/data/respaldo/publicados/*.bmoto
