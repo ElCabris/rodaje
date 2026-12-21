@@ -132,10 +132,17 @@ List<Hallazgo> validarPosicion(
   if (_demasiadoRapido(anterior, candidato) ||
       _demasiadoRapido(candidato, siguiente)) {
     h.add(
-      const Hallazgo(
+      Hallazgo(
         Codigo.l3,
         Gravedad.advierte,
-        arreglos: [Arreglo.corregirLectura, Arreglo.corregirFecha],
+        arreglos: [
+          Arreglo.corregirLectura,
+          Arreglo.corregirFecha,
+          // Una lectura mucho menor el mismo día se ordena antes que las demás,
+          // pero lo más probable es que venga de un tablero nuevo.
+          if (siguiente?.fecha == candidato.fecha)
+            Arreglo.registrarCambioDeTablero,
+        ],
       ),
     );
   }

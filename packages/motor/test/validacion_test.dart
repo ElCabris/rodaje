@@ -97,6 +97,17 @@ void main() {
       expect(validarPosicion(p(1, 1), siguiente: p(2, 9000)), hasLength(1));
     });
 
+    test('L3: una lectura mínima el mismo día sugiere un tablero nuevo', () {
+      final h = validarPosicion(p(10, 145), siguiente: p(10, 10000)).single;
+      expect(h.codigo, Codigo.l3);
+      expect(h.arreglos, contains(Arreglo.registrarCambioDeTablero));
+      final otroDia = validarPosicion(p(9, 145), siguiente: p(10, 10000));
+      expect(
+        otroDia.single.arreglos,
+        isNot(contains(Arreglo.registrarCambioDeTablero)),
+      );
+    });
+
     test('T3: cerca del máximo se ofrece la vuelta del contador', () {
       final h = validarPosicion(
         p(10, 40),
