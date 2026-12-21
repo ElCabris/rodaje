@@ -183,14 +183,14 @@ CREATE TABLE procedures (
   id TEXT PRIMARY KEY,
   code TEXT NOT NULL,                                 -- 'engine_oil', 'air_filter'...
   name TEXT NOT NULL,
-  action TEXT NOT NULL CHECK (action IN ('inspect','clean','adjust','lubricate','replace')),
+  "action" TEXT NOT NULL CHECK ("action" IN ('inspect','clean','adjust','lubricate','replace')),
   applies_when TEXT,                                  -- p. ej. final_drive=chain
   is_safety INTEGER NOT NULL DEFAULT 0 CHECK (is_safety IN (0,1)), -- frenos, llantas, dirección, cadena
   is_builtin INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0,1)),
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
   hlc TEXT NOT NULL, device_id TEXT NOT NULL
 ) STRICT;
-CREATE UNIQUE INDEX ux_procedure ON procedures(code, action) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX ux_procedure ON procedures(code, "action") WHERE deleted_at IS NULL;
 
 CREATE TABLE maintenance_tasks (
   id TEXT PRIMARY KEY,
@@ -323,7 +323,7 @@ CREATE TABLE sync_conflicts (
   created_at INTEGER NOT NULL
 ) STRICT;
 
-CREATE TABLE app_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL CHECK (json_valid(value_json))) STRICT;
+CREATE TABLE app_settings ("key" TEXT PRIMARY KEY, value_json TEXT NOT NULL CHECK (json_valid(value_json))) STRICT;
 
 -- ───────────── Vistas: distancia real acumulada ─────────────
 
@@ -338,7 +338,7 @@ FROM odometer_segments WHERE deleted_at IS NULL;
 
 CREATE VIEW v_timeline AS
 SELECT e.*, b.seq AS segment_seq, b.base_total_m + (e.odometer_m - b.start_reading_m) AS total_m
-FROM entries e LEFT JOIN v_segment_base b ON b.segment_id = e.segment_id
+FROM entries AS e LEFT JOIN v_segment_base AS b ON b.segment_id = e.segment_id
 WHERE e.deleted_at IS NULL;
 
 -- ───────────── Datos semilla del sistema (no son datos de uso) ─────────────
