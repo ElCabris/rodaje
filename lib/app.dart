@@ -1,27 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/tema.dart';
+import 'l10n/textos.g.dart';
+import 'rutas.dart';
 
-class RodajeApp extends StatelessWidget {
+class RodajeApp extends ConsumerWidget {
   const RodajeApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
     title: 'Rodaje',
     theme: temaClaro,
     darkTheme: temaOscuro,
-    home: const Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Rodaje está en construcción.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      ),
-    ),
+    localizationsDelegates: Textos.localizationsDelegates,
+    supportedLocales: Textos.supportedLocales,
+    routerConfig: ref.watch(rutasProvider),
   );
 }

@@ -1,0 +1,89 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
+import 'package:rodaje/app.dart';
+import 'package:rodaje/composicion.dart';
+import 'package:rodaje/data/db/base.dart';
+
+/// El «hoy» de las pruebas de pantalla.
+final hoyDePrueba = Fecha(2026, 4, 20);
+
+/// La app completa sobre una base en memoria.
+final class AppDePrueba {
+  AppDePrueba._(this.tester, this.base);
+
+  static Future<AppDePrueba> abrir(
+    WidgetTester tester, {
+    List<Override> cambios = const [],
+    Exception? fallo,
+    double escala = 1,
+  }) async {
+    // Un teléfono corriente, para que los cortes de texto salgan aquí.
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    tester.platformDispatcher.textScaleFactorTestValue = escala;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final base = BaseRodaje(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    // Abrir la base usa trabajo asíncrono real, que el reloj falso no avanza.
+    final entorno = await tester.runAsync(() => Entorno.abrir(base));
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          entornoProvider.overrideWith((ref) {
+            ref.onDispose(base.close);
+            if (fallo != null) throw fallo;
+            return entorno!;
+          }),
+          hoyProvider.overrideWithValue(() => hoyDePrueba),
+          ...cambios,
+        ],
+        child: const RodajeApp(),
+      ),
+    );
+    // La base cierra con el árbol, antes de que se busquen relojes pendientes.
+    addTearDown(() => tester.pumpWidget(const SizedBox()));
+    await tester.pumpAndSettle();
+    return AppDePrueba._(tester, base);
+  }
+
+  final WidgetTester tester;
+  final BaseRodaje base;
+
+  Future<void> escribir(String etiqueta, String texto) async {
+    final campo = find.widgetWithText(TextField, etiqueta);
+    await tester.ensureVisible(campo);
+    await tester.enterText(campo, texto);
+    await tester.pump();
+  }
+
+  Future<void> tocar(Object que) async {
+    final f = que is Finder ? que : find.text('$que');
+    await tester.ensureVisible(f.first);
+    await tester.pumpAndSettle();
+    await tester.tap(f.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> crearMoto({
+    String apodo = 'La Negra',
+    String km = '10.000',
+  }) async {
+    await escribir('Nombre', apodo);
+    await escribir('Marca', 'Ficticia');
+    await escribir('Modelo', 'Uno');
+    await escribir('Odómetro actual', km);
+    await tocar('Guardar');
+  }
+}

@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../composicion.dart';
+import '../../../core/formato.dart';
+import '../../../l10n/textos.g.dart';
+import '../../../rutas.dart';
+
+class MotoPantalla extends ConsumerWidget {
+  const MotoPantalla({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Textos.of(context);
+    final moto = ref.watch(motoActivaProvider).value;
+    if (moto == null) return const SizedBox.shrink();
+    final tableros = ref.watch(tablerosProvider).value ?? const [];
+    final datos = [
+      '${moto.marca} ${moto.modelo}',
+      if (moto.anio != null) '${moto.anio}',
+      if (moto.cilindrajeCc != null) '${moto.cilindrajeCc} cc',
+    ];
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.two_wheeler),
+          title: Text(moto.apodo),
+          subtitle: Text(
+            '${datos.join(' · ')}\n${t.tanque}: '
+            '${moto.capacidadMl == null ? t.sinDato : Formato.galones(moto.capacidadMl!)}',
+          ),
+          isThreeLine: true,
+          trailing: IconButton(
+            tooltip: t.editarFicha,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => context.push(Rutas.editarMoto),
+          ),
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.speed),
+          title: Text(t.cambieElTablero),
+          subtitle: Text(t.cambieElTableroDetalle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Rutas.cambioTablero),
+        ),
+        if (tableros.length > 1) ...[
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              t.tableros,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          for (final x in tableros.reversed)
+            ListTile(
+              title: Text(
+                '${t.tableroN(x.tramo.seq)}, '
+                '${t.tableroDesde(Formato.fecha(x.desde))}',
+              ),
+              subtitle: Text(switch (x.tramo.lecturaFinalM) {
+                null => t.tableroEnUso(Formato.km(x.tramo.lecturaInicialM)),
+                final fin => t.tableroRetirado(
+                  Formato.km(x.tramo.lecturaInicialM),
+                  Formato.km(fin),
+                ),
+              }),
+            ),
+        ],
+      ],
+    );
+  }
+}

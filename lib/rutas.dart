@@ -1,0 +1,93 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'armazon.dart';
+import 'composicion.dart';
+import 'features/dashboard/presentation/inicio.dart';
+import 'features/garage/presentation/cambio_tablero_pantalla.dart';
+import 'features/garage/presentation/ficha_moto_pantalla.dart';
+import 'features/garage/presentation/moto_pantalla.dart';
+
+abstract final class Rutas {
+  static const inicio = '/';
+  static const moto = '/moto';
+  static const cargando = '/cargando';
+  static const error = '/error';
+  static const bienvenida = '/bienvenida';
+  static const nuevaMoto = '/nueva-moto';
+  static const editarMoto = '/editar-moto';
+  static const cambioTablero = '/cambio-tablero';
+}
+
+/// Dónde debe estar la app en cada etapa. `null` si puede quedarse.
+String? _desvio(Etapa etapa, String ruta) {
+  final destino = switch (etapa) {
+    Etapa.cargando => Rutas.cargando,
+    Etapa.error => Rutas.error,
+    Etapa.sinMoto => Rutas.bienvenida,
+    Etapa.lista => null,
+  };
+  const deArranque = {Rutas.cargando, Rutas.error, Rutas.bienvenida};
+  if (destino == null) return deArranque.contains(ruta) ? Rutas.inicio : null;
+  return ruta == destino ? null : destino;
+}
+
+final rutasProvider = Provider<GoRouter>((ref) {
+  final etapa = ValueNotifier(ref.read(etapaProvider));
+  ref.listen(etapaProvider, (_, nueva) => etapa.value = nueva);
+
+  final rutas = GoRouter(
+    refreshListenable: etapa,
+    redirect: (_, estado) => _desvio(etapa.value, estado.matchedLocation),
+    routes: [
+      GoRoute(
+        path: Rutas.cargando,
+        builder: (_, _) => const PantallaCargando(),
+      ),
+      GoRoute(path: Rutas.error, builder: (_, _) => const PantallaError()),
+      GoRoute(
+        path: Rutas.bienvenida,
+        builder: (_, _) => const FichaMotoPantalla(esPrimera: true),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, rama) => Armazon(rama: rama),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Rutas.inicio, builder: (_, _) => const Inicio()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Rutas.moto,
+                builder: (_, _) => const MotoPantalla(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Rutas.nuevaMoto,
+        builder: (_, _) => const FichaMotoPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.editarMoto,
+        builder: (_, _) => Consumer(
+          builder: (_, ref, _) =>
+              FichaMotoPantalla(moto: ref.read(motoActivaProvider).value),
+        ),
+      ),
+      GoRoute(
+        path: Rutas.cambioTablero,
+        builder: (_, _) => const CambioTableroPantalla(),
+      ),
+    ],
+  );
+  ref.onDispose(() {
+    rutas.dispose();
+    etapa.dispose();
+  });
+  return rutas;
+});

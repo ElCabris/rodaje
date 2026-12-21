@@ -1,0 +1,95 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:motor/motor.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import 'data/db/ajustes.dart';
+import 'data/db/apertura.dart';
+import 'data/db/base.dart';
+import 'data/db/escritura.dart';
+import 'data/db/registros.dart';
+import 'features/garage/data/motos_drift.dart';
+import 'features/garage/domain/moto.dart';
+import 'features/timeline/data/bitacora_drift.dart';
+import 'features/timeline/domain/registro.dart';
+
+/// Único sitio donde las pantallas se encuentran con la base de datos. Ellas
+/// solo conocen las interfaces de `domain`.
+
+final archivoBaseProvider = FutureProvider<File>((_) async {
+  final carpeta = await getApplicationSupportDirectory();
+  return File(p.join(carpeta.path, 'rodaje.db'));
+});
+
+/// La base abierta y lo que cuelga de ella. Tras restaurar un respaldo se
+/// invalida, y todo lo demás se vuelve a leer.
+final entornoProvider = FutureProvider<Entorno>((ref) async {
+  final entorno = await Entorno.abrir(
+    await abrirBase(await ref.watch(archivoBaseProvider.future)),
+  );
+  ref.onDispose(entorno.base.close);
+  return entorno;
+});
+
+final class Entorno {
+  Entorno._(this.base, Escritor escritor)
+    : motos = MotosDrift(base, escritor),
+      bitacora = BitacoraDrift(base, escritor);
+
+  static Future<Entorno> abrir(BaseRodaje base) async {
+    final ajustes = Ajustes(base);
+    var dispositivo = await ajustes.leer(Ajustes.dispositivo);
+    if (dispositivo == null) {
+      dispositivo = nuevoId();
+      await ajustes.guardar(Ajustes.dispositivo, dispositivo);
+    }
+    return Entorno._(
+      base,
+      await Escritor.crear(base, dispositivo: dispositivo),
+    );
+  }
+
+  final BaseRodaje base;
+  final RepositorioMotos motos;
+  final RepositorioBitacora bitacora;
+}
+
+final hoyProvider = Provider<Fecha Function()>(
+  (_) =>
+      () => Fecha.deInstante(DateTime.now()),
+);
+
+final motosProvider = StreamProvider<List<Moto>>((ref) async* {
+  yield* (await ref.watch(entornoProvider.future)).motos.observar();
+});
+
+final motoActivaProvider = StreamProvider<Moto?>((ref) async* {
+  yield* (await ref.watch(entornoProvider.future)).motos.observarActiva();
+});
+
+final _idActivaProvider = Provider<String?>(
+  (ref) => ref.watch(motoActivaProvider.select((m) => m.value?.id)),
+);
+
+/// Datos de la moto activa. Al cambiar de moto se vuelven a consultar.
+StreamProvider<List<T>> _deLaActiva<T>(
+  Stream<List<T>> Function(Entorno e, String motoId) consulta,
+) => StreamProvider<List<T>>((ref) async* {
+  final id = ref.watch(_idActivaProvider);
+  final entorno = await ref.watch(entornoProvider.future);
+  if (id != null) yield* consulta(entorno, id);
+});
+
+final tablerosProvider = _deLaActiva((e, id) => e.motos.observarTableros(id));
+final lineaProvider = _deLaActiva((e, id) => e.bitacora.observar(id));
+
+enum Etapa { cargando, error, sinMoto, lista }
+
+final etapaProvider = Provider<Etapa>((ref) {
+  final moto = ref.watch(motoActivaProvider);
+  if (ref.watch(entornoProvider).hasError || moto.hasError) return Etapa.error;
+  if (!moto.hasValue) return Etapa.cargando;
+  return moto.value == null ? Etapa.sinMoto : Etapa.lista;
+});
