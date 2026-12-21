@@ -61,7 +61,7 @@ class Armazon extends ConsumerWidget {
           NavigationDestination(
             icon: const Icon(Icons.insights_outlined),
             selectedIcon: const Icon(Icons.insights),
-            label: t.navConsumo,
+            label: t.navAnalisis,
           ),
           NavigationDestination(
             icon: const Icon(Icons.two_wheeler_outlined),

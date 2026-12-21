@@ -53,6 +53,12 @@ void main() {
       r'Costo por km|$ 254|operativo de abril 2026, con datos incompletos',
     );
     expect(tarjeta(tester, 'Acumulado'), contains('desde el 20 abr 2026'));
+    await app.esperarAviso();
+    await app.tocar('Costo por km');
+    expect(find.text('1 abr 2026 a 25 abr 2026'), findsOneWidget);
+    expect(find.text(r'$ 254 /km'), findsNWidgets(2));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
     app.hoy = Fecha(2026, 5, 2);
     await app.tocar('Moto');

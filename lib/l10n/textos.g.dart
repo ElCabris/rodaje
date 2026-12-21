@@ -129,6 +129,12 @@ abstract class Textos {
   /// **'Registrar'**
   String get navRegistrar;
 
+  /// No description provided for @navAnalisis.
+  ///
+  /// In es, this message translates to:
+  /// **'Análisis'**
+  String get navAnalisis;
+
   /// No description provided for @navConsumo.
   ///
   /// In es, this message translates to:
@@ -1634,6 +1640,396 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Arregla la falla: {sintoma}'**
   String arreglaFalla(String sintoma);
+
+  /// No description provided for @porKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{importe} /km'**
+  String porKm(String importe);
+
+  /// No description provided for @grupoCombustible.
+  ///
+  /// In es, this message translates to:
+  /// **'Combustible'**
+  String get grupoCombustible;
+
+  /// No description provided for @grupoMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento'**
+  String get grupoMantenimiento;
+
+  /// No description provided for @grupoOperacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Operación'**
+  String get grupoOperacion;
+
+  /// No description provided for @grupoPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'SOAT, impuestos, accesorios…'**
+  String get grupoPropiedad;
+
+  /// No description provided for @rangoMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get rangoMes;
+
+  /// No description provided for @rangoTrimestre.
+  ///
+  /// In es, this message translates to:
+  /// **'Trimestre'**
+  String get rangoTrimestre;
+
+  /// No description provided for @rangoAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get rangoAnio;
+
+  /// No description provided for @rangoTodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get rangoTodo;
+
+  /// No description provided for @entreFechas.
+  ///
+  /// In es, this message translates to:
+  /// **'{desde} a {hasta}'**
+  String entreFechas(String desde, String hasta);
+
+  /// No description provided for @periodoAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo anterior'**
+  String get periodoAnterior;
+
+  /// No description provided for @periodoSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo siguiente'**
+  String get periodoSiguiente;
+
+  /// No description provided for @baseCaja.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get baseCaja;
+
+  /// No description provided for @baseCausado.
+  ///
+  /// In es, this message translates to:
+  /// **'Causado'**
+  String get baseCausado;
+
+  /// No description provided for @baseCajaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que pagaste en esas fechas.'**
+  String get baseCajaDetalle;
+
+  /// No description provided for @baseCausadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que le corresponde a esas fechas: un SOAT se reparte entre los meses que cubre.'**
+  String get baseCausadoDetalle;
+
+  /// No description provided for @rodastePoco.
+  ///
+  /// In es, this message translates to:
+  /// **'Rodaste muy poco para calcular el costo por km.'**
+  String get rodastePoco;
+
+  /// No description provided for @faltanLecturas.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan lecturas del odómetro en estas fechas.'**
+  String get faltanLecturas;
+
+  /// No description provided for @operativoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{total} en {distancia} · {n, plural, =1{1 pago} other{{n} pagos}}'**
+  String operativoDe(String total, String distancia, int n);
+
+  /// No description provided for @soloMedido.
+  ///
+  /// In es, this message translates to:
+  /// **'Medido de {fechas}, donde hay lecturas del odómetro.'**
+  String soloMedido(String fechas);
+
+  /// No description provided for @totalOperativo.
+  ///
+  /// In es, this message translates to:
+  /// **'En total: {total}'**
+  String totalOperativo(String total);
+
+  /// No description provided for @sinContar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contar: {que}'**
+  String sinContar(String que);
+
+  /// No description provided for @propiedadAparte.
+  ///
+  /// In es, this message translates to:
+  /// **'Tener la moto'**
+  String get propiedadAparte;
+
+  /// No description provided for @propiedadAparteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Va aparte: no suma en el costo de arriba.'**
+  String get propiedadAparteDetalle;
+
+  /// No description provided for @queSeCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se cuenta'**
+  String get queSeCuenta;
+
+  /// No description provided for @recurrentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Recurrentes'**
+  String get recurrentes;
+
+  /// No description provided for @extraordinarios.
+  ///
+  /// In es, this message translates to:
+  /// **'Extraordinarios'**
+  String get extraordinarios;
+
+  /// No description provided for @compararCon.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparar con'**
+  String get compararCon;
+
+  /// No description provided for @contraAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'El periodo anterior'**
+  String get contraAnterior;
+
+  /// No description provided for @contraAnioPasado.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace un año'**
+  String get contraAnioPasado;
+
+  /// No description provided for @sinPeriodoAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'Entonces todavía no anotabas nada.'**
+  String get sinPeriodoAnterior;
+
+  /// No description provided for @mismosDias.
+  ///
+  /// In es, this message translates to:
+  /// **'Los mismos días: {fechas}'**
+  String mismosDias(String fechas);
+
+  /// No description provided for @noSeCompara.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede comparar. {motivo}'**
+  String noSeCompara(String motivo);
+
+  /// No description provided for @casiIgual.
+  ///
+  /// In es, this message translates to:
+  /// **'Casi igual por km'**
+  String get casiIgual;
+
+  /// No description provided for @masPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct} más por km'**
+  String masPorKm(String pct);
+
+  /// No description provided for @menosPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct} menos por km'**
+  String menosPorKm(String pct);
+
+  /// No description provided for @diferenciaPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{importe} por km'**
+  String diferenciaPorKm(String importe);
+
+  /// No description provided for @queElAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'{delta} frente a los mismos días del trimestre anterior'**
+  String queElAnterior(String delta);
+
+  /// No description provided for @noEsTendencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la diferencia entre dos periodos. Con dos no se puede decir que algo mejora o empeora.'**
+  String get noEsTendencia;
+
+  /// No description provided for @costoTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo total de propiedad'**
+  String get costoTotal;
+
+  /// No description provided for @costoTotalDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que perdió de valor más todo lo gastado'**
+  String get costoTotalDetalle;
+
+  /// No description provided for @sinDepreciacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin depreciación: solo lo que has anotado'**
+  String get sinDepreciacion;
+
+  /// No description provided for @conDepreciacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Con lo que perdió de valor'**
+  String get conDepreciacion;
+
+  /// No description provided for @faltaPrecioDeCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta lo que te costó la moto y lo que vale hoy.'**
+  String get faltaPrecioDeCompra;
+
+  /// No description provided for @faltaValorActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta lo que vale la moto hoy.'**
+  String get faltaValorActual;
+
+  /// No description provided for @faltaOdometroDeCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el odómetro que marcaba al comprarla, o no cuadra con tus registros.'**
+  String get faltaOdometroDeCompra;
+
+  /// No description provided for @agregarCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar la compra'**
+  String get agregarCompra;
+
+  /// No description provided for @cambiarCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar la compra o el valor'**
+  String get cambiarCompra;
+
+  /// No description provided for @loQuePerdio.
+  ///
+  /// In es, this message translates to:
+  /// **'Perdió de valor'**
+  String get loQuePerdio;
+
+  /// No description provided for @gastosAnotados.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos anotados'**
+  String get gastosAnotados;
+
+  /// No description provided for @total.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @rodadoDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Rodado desde el {fecha}'**
+  String rodadoDesde(String fecha);
+
+  /// No description provided for @compraNoSeSuma.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de compra no se suma aparte: lo que perdió de valor ya es la parte de la compra que gastaste.'**
+  String get compraNoSeSuma;
+
+  /// No description provided for @faltanGastosAntes.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezaste a anotar el {fecha}: los gastos de antes no están.'**
+  String faltanGastosAntes(String fecha);
+
+  /// No description provided for @compraYValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra y valor'**
+  String get compraYValor;
+
+  /// No description provided for @compraYValorResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Para saber cuánto cuesta tenerla'**
+  String get compraYValorResumen;
+
+  /// No description provided for @compraYValorDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo es opcional. Sirve para el costo total de propiedad.'**
+  String get compraYValorDetalle;
+
+  /// No description provided for @precioDeCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio de compra'**
+  String get precioDeCompra;
+
+  /// No description provided for @precioDeCompraAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'No la anotes también como gasto: se contaría dos veces.'**
+  String get precioDeCompraAyuda;
+
+  /// No description provided for @fechaDeCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de compra'**
+  String get fechaDeCompra;
+
+  /// No description provided for @odometroDeCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'Odómetro al comprarla'**
+  String get odometroDeCompra;
+
+  /// No description provided for @odometroDeCompraAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'0 si era nueva'**
+  String get odometroDeCompraAyuda;
+
+  /// No description provided for @valorActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale hoy'**
+  String get valorActual;
+
+  /// No description provided for @valorActualAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que crees que te darían por ella. Rodaje no lo estima.'**
+  String get valorActualAyuda;
+
+  /// No description provided for @valorActualDel.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale hoy, según lo que dijiste el {fecha}'**
+  String valorActualDel(String fecha);
 
   /// No description provided for @tipoIntervencion.
   ///

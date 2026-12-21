@@ -15,6 +15,7 @@ import 'data/db/apertura.dart';
 import 'data/db/base.dart';
 import 'data/db/escritura.dart';
 import 'data/db/registros.dart';
+import 'features/analysis/domain/propiedad.dart';
 import 'features/expenses/data/gastos_drift.dart';
 import 'features/expenses/domain/gasto.dart';
 import 'features/expenses/domain/resumen_gastos.dart';
@@ -154,6 +155,30 @@ final categoriasProvider = StreamProvider<List<CategoriaGasto>>((ref) async* {
 });
 
 final lineasCostoProvider = _deLaActiva((e, id) => e.gastos.observarLineas(id));
+
+final valorProvider = StreamProvider<ValorDeMoto>((ref) async* {
+  final id = ref.watch(_idActivaProvider);
+  final entorno = await ref.watch(entornoProvider.future);
+  if (id != null) yield* entorno.motos.observarValor(id);
+});
+
+/// Costo total de propiedad de la moto activa. `null` mientras se cargan los
+/// datos.
+final propiedadProvider = Provider<AnalisisPropiedad?>((ref) {
+  final valor = ref.watch(valorProvider).value;
+  final lineas = ref.watch(lineasCostoProvider).value;
+  final linea = ref.watch(lineaProvider).value;
+  final tableros = ref.watch(tablerosProvider).value;
+  if (valor == null || lineas == null || linea == null || tableros == null) {
+    return null;
+  }
+  return analizarPropiedad(
+    valor: valor,
+    lineas: lineas,
+    linea: linea,
+    tableros: tableros,
+  );
+});
 
 /// El mes en curso. `null` mientras se cargan los datos.
 final resumenDelMesProvider = Provider<ResumenGastos?>((ref) {

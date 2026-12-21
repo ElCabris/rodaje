@@ -29,6 +29,9 @@ class TextosEs extends Textos {
   String get navRegistrar => 'Registrar';
 
   @override
+  String get navAnalisis => 'Análisis';
+
+  @override
   String get navConsumo => 'Consumo';
 
   @override
@@ -912,6 +915,246 @@ class TextosEs extends Textos {
   @override
   String arreglaFalla(String sintoma) {
     return 'Arregla la falla: $sintoma';
+  }
+
+  @override
+  String porKm(String importe) {
+    return '$importe /km';
+  }
+
+  @override
+  String get grupoCombustible => 'Combustible';
+
+  @override
+  String get grupoMantenimiento => 'Mantenimiento';
+
+  @override
+  String get grupoOperacion => 'Operación';
+
+  @override
+  String get grupoPropiedad => 'SOAT, impuestos, accesorios…';
+
+  @override
+  String get rangoMes => 'Mes';
+
+  @override
+  String get rangoTrimestre => 'Trimestre';
+
+  @override
+  String get rangoAnio => 'Año';
+
+  @override
+  String get rangoTodo => 'Todo';
+
+  @override
+  String entreFechas(String desde, String hasta) {
+    return '$desde a $hasta';
+  }
+
+  @override
+  String get periodoAnterior => 'Periodo anterior';
+
+  @override
+  String get periodoSiguiente => 'Periodo siguiente';
+
+  @override
+  String get baseCaja => 'Caja';
+
+  @override
+  String get baseCausado => 'Causado';
+
+  @override
+  String get baseCajaDetalle => 'Lo que pagaste en esas fechas.';
+
+  @override
+  String get baseCausadoDetalle =>
+      'Lo que le corresponde a esas fechas: un SOAT se reparte entre los meses que cubre.';
+
+  @override
+  String get rodastePoco => 'Rodaste muy poco para calcular el costo por km.';
+
+  @override
+  String get faltanLecturas => 'Faltan lecturas del odómetro en estas fechas.';
+
+  @override
+  String operativoDe(String total, String distancia, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pagos',
+      one: '1 pago',
+    );
+    return '$total en $distancia · $_temp0';
+  }
+
+  @override
+  String soloMedido(String fechas) {
+    return 'Medido de $fechas, donde hay lecturas del odómetro.';
+  }
+
+  @override
+  String totalOperativo(String total) {
+    return 'En total: $total';
+  }
+
+  @override
+  String sinContar(String que) {
+    return 'Sin contar: $que';
+  }
+
+  @override
+  String get propiedadAparte => 'Tener la moto';
+
+  @override
+  String get propiedadAparteDetalle =>
+      'Va aparte: no suma en el costo de arriba.';
+
+  @override
+  String get queSeCuenta => 'Qué se cuenta';
+
+  @override
+  String get recurrentes => 'Recurrentes';
+
+  @override
+  String get extraordinarios => 'Extraordinarios';
+
+  @override
+  String get compararCon => 'Comparar con';
+
+  @override
+  String get contraAnterior => 'El periodo anterior';
+
+  @override
+  String get contraAnioPasado => 'Hace un año';
+
+  @override
+  String get sinPeriodoAnterior => 'Entonces todavía no anotabas nada.';
+
+  @override
+  String mismosDias(String fechas) {
+    return 'Los mismos días: $fechas';
+  }
+
+  @override
+  String noSeCompara(String motivo) {
+    return 'No se puede comparar. $motivo';
+  }
+
+  @override
+  String get casiIgual => 'Casi igual por km';
+
+  @override
+  String masPorKm(String pct) {
+    return '$pct más por km';
+  }
+
+  @override
+  String menosPorKm(String pct) {
+    return '$pct menos por km';
+  }
+
+  @override
+  String diferenciaPorKm(String importe) {
+    return '$importe por km';
+  }
+
+  @override
+  String queElAnterior(String delta) {
+    return '$delta frente a los mismos días del trimestre anterior';
+  }
+
+  @override
+  String get noEsTendencia =>
+      'Es la diferencia entre dos periodos. Con dos no se puede decir que algo mejora o empeora.';
+
+  @override
+  String get costoTotal => 'Costo total de propiedad';
+
+  @override
+  String get costoTotalDetalle => 'Lo que perdió de valor más todo lo gastado';
+
+  @override
+  String get sinDepreciacion => 'Sin depreciación: solo lo que has anotado';
+
+  @override
+  String get conDepreciacion => 'Con lo que perdió de valor';
+
+  @override
+  String get faltaPrecioDeCompra =>
+      'Falta lo que te costó la moto y lo que vale hoy.';
+
+  @override
+  String get faltaValorActual => 'Falta lo que vale la moto hoy.';
+
+  @override
+  String get faltaOdometroDeCompra =>
+      'Falta el odómetro que marcaba al comprarla, o no cuadra con tus registros.';
+
+  @override
+  String get agregarCompra => 'Agregar la compra';
+
+  @override
+  String get cambiarCompra => 'Cambiar la compra o el valor';
+
+  @override
+  String get loQuePerdio => 'Perdió de valor';
+
+  @override
+  String get gastosAnotados => 'Gastos anotados';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String rodadoDesde(String fecha) {
+    return 'Rodado desde el $fecha';
+  }
+
+  @override
+  String get compraNoSeSuma =>
+      'El precio de compra no se suma aparte: lo que perdió de valor ya es la parte de la compra que gastaste.';
+
+  @override
+  String faltanGastosAntes(String fecha) {
+    return 'Empezaste a anotar el $fecha: los gastos de antes no están.';
+  }
+
+  @override
+  String get compraYValor => 'Compra y valor';
+
+  @override
+  String get compraYValorResumen => 'Para saber cuánto cuesta tenerla';
+
+  @override
+  String get compraYValorDetalle =>
+      'Todo es opcional. Sirve para el costo total de propiedad.';
+
+  @override
+  String get precioDeCompra => 'Precio de compra';
+
+  @override
+  String get precioDeCompraAyuda =>
+      'No la anotes también como gasto: se contaría dos veces.';
+
+  @override
+  String get fechaDeCompra => 'Fecha de compra';
+
+  @override
+  String get odometroDeCompra => 'Odómetro al comprarla';
+
+  @override
+  String get odometroDeCompraAyuda => '0 si era nueva';
+
+  @override
+  String get valorActual => 'Vale hoy';
+
+  @override
+  String get valorActualAyuda =>
+      'Lo que crees que te darían por ella. Rodaje no lo estima.';
+
+  @override
+  String valorActualDel(String fecha) {
+    return 'Vale hoy, según lo que dijiste el $fecha';
   }
 
   @override

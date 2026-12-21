@@ -191,6 +191,7 @@ class Inicio extends ConsumerWidget {
           : g.costoPorKm.calidad == Calidad.definitiva
           ? t.costoPorKmDetalle(mes)
           : t.costoPorKmBaja(mes),
+      ruta: Rutas.costoKmDelMes,
     );
   }
 }
@@ -201,7 +202,7 @@ class _Tarjeta extends StatelessWidget {
     required this.titulo,
     required this.valor,
     required this.detalle,
-    this.ruta,
+    required this.ruta,
   });
 
   final IconData icono;
@@ -210,7 +211,7 @@ class _Tarjeta extends StatelessWidget {
   /// `null` si todavía no se puede calcular; [detalle] dice qué falta.
   final String? valor;
   final String detalle;
-  final String? ruta;
+  final String ruta;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -225,8 +226,10 @@ class _Tarjeta extends StatelessWidget {
           Text(detalle),
         ],
       ),
-      trailing: ruta == null ? null : const Icon(Icons.chevron_right),
-      onTap: ruta == null ? null : () => context.go(ruta!),
+      trailing: const Icon(Icons.chevron_right),
+      // El historial es una pestaña; lo demás se abre encima.
+      onTap: () =>
+          ruta == Rutas.historial ? context.go(ruta) : context.push(ruta),
     ),
   );
 }

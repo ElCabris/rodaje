@@ -46,6 +46,7 @@ void main() {
     await app.tocar('Guardar');
     expect(find.text('116,0 km/gal en 290 km'), findsOneWidget);
 
+    await app.tocar('Análisis');
     await app.tocar('Consumo');
     expect(find.text('1 tanque válido'), findsOneWidget);
     await app.tocar(find.byType(ExpansionTile));
@@ -58,6 +59,7 @@ void main() {
     await llenar(app, '10.000', '33.600', precio: '16.000');
     app.hoy = Fecha(2026, 4, 25);
     await llenar(app, '10.290', '40.000');
+    await app.tocar('Análisis');
     await app.tocar('Consumo');
     expect(find.textContaining('falta la capacidad'), findsOneWidget);
     expect(find.textContaining('muy poco combustible'), findsNothing);
@@ -117,6 +119,7 @@ void main() {
     await app.crearMoto();
     await llenar(app, '10.000', '33.600', precio: '16.000');
     await app.tocar('Deshacer');
+    await app.tocar('Análisis');
     await app.tocar('Consumo');
     expect(find.textContaining('Registra un tanque lleno'), findsOneWidget);
   });
@@ -143,6 +146,7 @@ void main() {
     await app.tocar('Borrar');
     expect(find.text('¿Esta tanqueada ocurrió?'), findsOneWidget);
     await app.tocar('Sí, pero el dato no sirve');
+    await app.tocar('Análisis');
     await app.tocar('Consumo');
     expect(find.text('Sin cálculo'), findsOneWidget);
     expect(find.textContaining('olvidaste registrar'), findsOneWidget);
@@ -157,8 +161,12 @@ void main() {
     await llenar(app, '10.000', '33.600', precio: '16.000');
     app.hoy = Fecha(2026, 4, 25);
     await llenar(app, '10.290', '40.000');
+    await app.tocar('Análisis');
+    await app.bajarHasta('Consumo');
     await app.tocar('Consumo');
     await app.tocar(find.byType(ExpansionTile));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await app.tocar('Historial');
     await app.tocar('Tanqueada');
     expect(tester.takeException(), isNull);

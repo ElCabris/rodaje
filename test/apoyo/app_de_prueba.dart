@@ -34,6 +34,12 @@ class Manejo {
     await tester.pumpAndSettle();
   }
 
+  /// Deja vencer el aviso con «Deshacer», que tapa la parte de abajo.
+  Future<void> esperarAviso() async {
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+  }
+
   /// Baja por la lista de la pantalla que se ve hasta [texto].
   Future<void> bajarHasta(String texto) async {
     await tester.scrollUntilVisible(
@@ -41,6 +47,12 @@ class Manejo {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// Vuelve al principio de la lista de la pantalla que se ve.
+  Future<void> subir() async {
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 5000));
     await tester.pumpAndSettle();
   }
 

@@ -1,9 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import 'armazon.dart';
 import 'composicion.dart';
+import 'features/analysis/presentation/analisis_pantalla.dart';
+import 'features/analysis/presentation/costo_km_pantalla.dart';
+import 'features/analysis/presentation/propiedad_pantalla.dart';
 import 'features/dashboard/presentation/inicio.dart';
 import 'features/expenses/presentation/gasto_pantalla.dart';
 import 'features/fuel/presentation/consumo_pantalla.dart';
@@ -11,6 +15,7 @@ import 'features/fuel/presentation/tanqueada_pantalla.dart';
 import 'features/garage/presentation/cambio_tablero_pantalla.dart';
 import 'features/garage/presentation/ficha_moto_pantalla.dart';
 import 'features/garage/presentation/moto_pantalla.dart';
+import 'features/garage/presentation/valor_pantalla.dart';
 import 'features/maintenance/presentation/elegir_trabajos.dart';
 import 'features/maintenance/presentation/falla_pantalla.dart';
 import 'features/maintenance/presentation/intervencion_pantalla.dart';
@@ -27,8 +32,13 @@ import 'features/timeline/presentation/lectura_pantalla.dart';
 abstract final class Rutas {
   static const inicio = '/';
   static const historial = '/historial';
-  static const consumo = '/consumo';
+  static const analisis = '/analisis';
   static const moto = '/moto';
+  static const consumo = '/consumo';
+  static const costoKm = '/costo-km';
+  static const costoKmDelMes = '$costoKm?rango=mes';
+  static const propiedad = '/propiedad';
+  static const valor = '/valor';
   static const cargando = '/cargando';
   static const error = '/error';
   static const bienvenida = '/bienvenida';
@@ -135,8 +145,8 @@ final rutasProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Rutas.consumo,
-                builder: (_, _) => const ConsumoPantalla(),
+                path: Rutas.analisis,
+                builder: (_, _) => const AnalisisPantalla(),
               ),
             ],
           ),
@@ -149,6 +159,29 @@ final rutasProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(path: Rutas.consumo, builder: (_, _) => const ConsumoPantalla()),
+      GoRoute(
+        path: Rutas.costoKm,
+        builder: (_, estado) => CostoKmPantalla(
+          rango:
+              Rango.values.asNameMap()[estado.uri.queryParameters['rango']] ??
+              Rango.trimestre,
+        ),
+      ),
+      GoRoute(
+        path: Rutas.propiedad,
+        builder: (_, _) => const PropiedadPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.valor,
+        builder: (_, _) => Consumer(
+          // Espera los datos, pero después no pisa lo que se escribe.
+          builder: (_, ref, _) => switch (ref.watch(valorProvider).value) {
+            null => const PantallaCargando(),
+            final valor => ValorPantalla(valor),
+          },
+        ),
       ),
       GoRoute(
         path: Rutas.nuevaMoto,

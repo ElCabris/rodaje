@@ -38,7 +38,20 @@ class ConsumoPantalla extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Textos.of(context);
     final c = ref.watch(consumoProvider);
-    if (c == null) return const Center(child: CircularProgressIndicator());
+    return Scaffold(
+      appBar: AppBar(title: Text(t.navConsumo)),
+      body: c == null
+          ? const Center(child: CircularProgressIndicator())
+          : _contenido(context, ref, t, c),
+    );
+  }
+
+  Widget _contenido(
+    BuildContext context,
+    WidgetRef ref,
+    Textos t,
+    ConsumoDeMoto c,
+  ) {
     final cargas = {
       for (final x
           in ref.watch(tanqueadasProvider).value ?? <RegistroTanqueada>[])
