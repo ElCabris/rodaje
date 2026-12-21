@@ -57,6 +57,8 @@ En `vehicle_specs` va también lo que el usuario decide sobre su moto, porque es
 | `spec_key` | Contenido |
 |---|---|
 | `fuel.tank_capacity_ml`, `fuel.reserve_ml` | Capacidad y reserva del tanque |
+| `purchase.odometer_m` | Lo que marcaba el tablero al comprarla. La fecha y el precio están en `vehicles` |
+| `value.current_minor` | Lo que vale hoy según el usuario; `valid_from` es el día en que lo dijo |
 | `procedure.<id>` | `shown` u `hidden`: mostrar u ocultar ese mantenimiento. Sin fila, decide la ficha según `procedures.applies_when` |
 
 **Orden total y explícito.** La línea de tiempo se ordena por `(occurred_on, day_seq, id)`. La hora es opcional y sirve para proponer `day_seq`, que el usuario puede cambiar.

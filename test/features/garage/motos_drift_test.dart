@@ -95,6 +95,50 @@ void main() {
     },
   );
 
+  test('el valor guarda la compra, lo que vale y cuándo se dijo', () async {
+    final id = await crear();
+    Future<ValorDeMoto> valor() => motos.observarValor(id).first;
+    expect((await valor()).precio, isNull);
+    await motos.guardarValor(
+      id,
+      ValorDeMoto(
+        compradaEl: Fecha(2024, 5, 3),
+        precio: aCentesimas(8000000),
+        lecturaCompraM: kmAMetros(12),
+        actual: aCentesimas(6200000),
+        actualEl: Fecha(2026, 3, 1),
+      ),
+    );
+    var v = await valor();
+    expect((v.compradaEl, v.precio), (Fecha(2024, 5, 3), 800000000));
+    expect((v.lecturaCompraM, v.actual), (12000, 620000000));
+
+    // Corregir la compra no cambia la fecha del avalúo; cambiar el valor, sí.
+    ValorDeMoto con({required int precio, required int actual}) => ValorDeMoto(
+      compradaEl: v.compradaEl,
+      precio: precio,
+      lecturaCompraM: v.lecturaCompraM,
+      actual: actual,
+      actualEl: Fecha(2026, 9, 1),
+    );
+    await motos.guardarValor(id, con(precio: 1, actual: v.actual!));
+    expect((await valor()).actualEl, Fecha(2026, 3, 1));
+    final deshacer = await motos.guardarValor(id, con(precio: 1, actual: 5));
+    v = await valor();
+    expect((v.actual, v.actualEl), (5, Fecha(2026, 9, 1)));
+    await deshacer();
+    v = await valor();
+    expect((v.actual, v.actualEl), (620000000, Fecha(2026, 3, 1)));
+
+    await motos.guardarValor(id, const ValorDeMoto());
+    v = await valor();
+    expect((v.precio, v.actual, v.lecturaCompraM), (null, null, null));
+    expect(
+      () => motos.guardarValor(id, const ValorDeMoto(actual: -1)),
+      throwsArgumentError,
+    );
+  });
+
   test('cambiar el tablero mueve registros y conserva la distancia', () async {
     final id = await crear();
     Future<PlanCambioTablero> plan(int fin) async => planearCambioDeTablero(

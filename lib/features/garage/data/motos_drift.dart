@@ -13,6 +13,9 @@ import '../domain/moto.dart';
 const _capacidad = 'fuel.tank_capacity_ml';
 const _reserva = 'fuel.reserve_ml';
 
+const _valorActual = 'value.current_minor';
+const _lecturaCompra = 'purchase.odometer_m';
+
 const _saltos = {
   EstadoSalto.ninguno: 'none',
   EstadoSalto.estimado: 'estimated',
@@ -128,6 +131,80 @@ final class MotosDrift implements RepositorioMotos {
       );
       await _guardarVolumenes(e, motoId, ficha, hoy);
     });
+  }
+
+  @override
+  Stream<ValorDeMoto> observarValor(String motoId) =>
+      _valor(motoId).watchSingle();
+
+  Selectable<ValorDeMoto> _valor(String motoId) => _base
+      .customSelect(
+        'SELECT v.acquired_on, v.purchase_price_minor, '
+        'a.value_num AS actual, a.valid_from AS actual_el, '
+        'l.value_num AS lectura FROM vehicles v '
+        '${_unida('a', _valorActual)} ${_unida('l', _lecturaCompra)} '
+        'WHERE v.id = ?',
+        variables: [Variable(motoId)],
+        readsFrom: {_base.vehicles, _base.vehicleSpecs},
+      )
+      .map((f) {
+        Fecha? fecha(String columna) => switch (f.read<String?>(columna)) {
+          null => null,
+          final x => Fecha.leer(x),
+        };
+        return ValorDeMoto(
+          compradaEl: fecha('acquired_on'),
+          precio: f.read('purchase_price_minor'),
+          lecturaCompraM: f.read<double?>('lectura')?.round(),
+          actual: f.read<double?>('actual')?.round(),
+          actualEl: fecha('actual_el'),
+        );
+      });
+
+  static String _unida(String alias, String clave) =>
+      'LEFT JOIN vehicle_specs $alias ON $alias.vehicle_id = v.id '
+      "AND $alias.spec_key = '$clave' AND $alias.valid_to IS NULL "
+      'AND $alias.deleted_at IS NULL';
+
+  @override
+  Future<Deshacer> guardarValor(String motoId, ValorDeMoto v) async {
+    final importes = [v.precio, v.lecturaCompraM, v.actual].nonNulls;
+    if (importes.any((x) => x < 0)) throw ArgumentError('Valor negativo');
+    final hoy = v.actualEl ?? Fecha.deInstante(DateTime.now());
+    final (_, deshacer) = await _escritor.reversible((e) async {
+      final antes = await _valor(motoId).getSingle();
+      await e.actualizar(
+        _base.vehicles,
+        motoId,
+        VehiclesCompanion(
+          acquiredOn: Value(v.compradaEl?.toString()),
+          purchasePriceMinor: Value(v.precio),
+        ),
+        motivo: 'valor de la moto',
+      );
+      await guardarDato(
+        e,
+        _base,
+        motoId: motoId,
+        clave: _lecturaCompra,
+        valor: v.lecturaCompraM,
+        desde: v.compradaEl ?? hoy,
+        unidad: 'm',
+      );
+      if (antes.actual != v.actual) {
+        await guardarDato(
+          e,
+          _base,
+          motoId: motoId,
+          clave: _valorActual,
+          valor: v.actual,
+          desde: hoy,
+          unidad: 'minor',
+          nuevaFecha: true,
+        );
+      }
+    });
+    return deshacer;
   }
 
   void _exigirValida(FichaMoto f) {

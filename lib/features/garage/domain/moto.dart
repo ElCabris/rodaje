@@ -99,6 +99,30 @@ final class FichaMoto {
   };
 }
 
+/// Lo que costó la moto y lo que vale hoy, según el usuario. La app no lo
+/// estima.
+final class ValorDeMoto {
+  const ValorDeMoto({
+    this.compradaEl,
+    this.precio,
+    this.lecturaCompraM,
+    this.actual,
+    this.actualEl,
+  });
+
+  final Fecha? compradaEl;
+
+  /// Centésimas.
+  final int? precio;
+
+  /// Lo que marcaba el tablero al comprarla.
+  final int? lecturaCompraM;
+  final int? actual;
+
+  /// Cuándo se declaró [actual].
+  final Fecha? actualEl;
+}
+
 enum CampoFicha { apodo, marca, modelo, anio, cilindraje, capacidad, reserva }
 
 abstract interface class RepositorioMotos {
@@ -114,6 +138,12 @@ abstract interface class RepositorioMotos {
     required int lecturaM,
     required Fecha fecha,
   });
+
+  Stream<ValorDeMoto> observarValor(String motoId);
+
+  /// Guarda lo que costó y lo que vale. [ValorDeMoto.actualEl] solo cambia si
+  /// cambia el valor.
+  Future<Deshacer> guardarValor(String motoId, ValorDeMoto valor);
 
   /// Corrige datos mal escritos. No es un cambio físico de la moto.
   Future<void> corregir(String motoId, FichaMoto ficha);
