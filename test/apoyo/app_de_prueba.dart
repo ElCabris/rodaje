@@ -9,9 +9,47 @@ import 'package:rodaje/app.dart';
 import 'package:rodaje/composicion.dart';
 import 'package:rodaje/data/db/base.dart';
 
+/// Maneja la app como lo haría una persona: por lo que se lee en pantalla.
+class Manejo {
+  Manejo(this.tester);
+  final WidgetTester tester;
+
+  Future<void> escribir(String etiqueta, String texto) async {
+    // El último es el del diálogo, si hay uno abierto.
+    final campo = find.widgetWithText(TextField, etiqueta).last;
+    await tester.ensureVisible(campo);
+    await tester.enterText(campo, texto);
+    await tester.pump();
+  }
+
+  Future<void> tocar(Object que) async {
+    final f = que is Finder ? que : find.text('$que');
+    await tester.ensureVisible(f.first);
+    await tester.pumpAndSettle();
+    await tester.tap(f.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> crearMoto({
+    String apodo = 'La Negra',
+    String km = '10.000',
+    String? litros,
+  }) async {
+    await escribir('Nombre', apodo);
+    await escribir('Marca', 'Ficticia');
+    await escribir('Modelo', 'Uno');
+    await escribir('Odómetro actual', km);
+    if (litros != null) {
+      await tocar('Más datos');
+      await escribir('Capacidad del tanque', litros);
+    }
+    await tocar('Guardar');
+  }
+}
+
 /// La app completa sobre una base en memoria.
-final class AppDePrueba {
-  AppDePrueba._(this.tester, this.base);
+final class AppDePrueba extends Manejo {
+  AppDePrueba._(super.tester, this.base);
 
   static Future<AppDePrueba> abrir(
     WidgetTester tester, {
@@ -58,41 +96,8 @@ final class AppDePrueba {
     return app;
   }
 
-  final WidgetTester tester;
   final BaseRodaje base;
 
   /// El «hoy» de la app. Se puede adelantar durante la prueba.
   Fecha hoy = Fecha(2026, 4, 20);
-
-  Future<void> escribir(String etiqueta, String texto) async {
-    // El último es el del diálogo, si hay uno abierto.
-    final campo = find.widgetWithText(TextField, etiqueta).last;
-    await tester.ensureVisible(campo);
-    await tester.enterText(campo, texto);
-    await tester.pump();
-  }
-
-  Future<void> tocar(Object que) async {
-    final f = que is Finder ? que : find.text('$que');
-    await tester.ensureVisible(f.first);
-    await tester.pumpAndSettle();
-    await tester.tap(f.first);
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> crearMoto({
-    String apodo = 'La Negra',
-    String km = '10.000',
-    String? litros,
-  }) async {
-    await escribir('Nombre', apodo);
-    await escribir('Marca', 'Ficticia');
-    await escribir('Modelo', 'Uno');
-    await escribir('Odómetro actual', km);
-    if (litros != null) {
-      await tocar('Más datos');
-      await escribir('Capacidad del tanque', litros);
-    }
-    await tocar('Guardar');
-  }
 }

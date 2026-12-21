@@ -15,6 +15,8 @@ final class RespaldosEnArchivo implements Respaldos {
     required this.base,
     required this.archivo,
     required this.alReemplazar,
+    this.guardar = _guardarConSelector,
+    this.elegir = _elegirConSelector,
   });
 
   final Future<BaseRodaje> Function() base;
@@ -23,18 +25,17 @@ final class RespaldosEnArchivo implements Respaldos {
   /// La base que estaba abierta ya no sirve y hay que abrirla de nuevo.
   final void Function() alReemplazar;
 
-  @override
-  Future<bool> exportar({String? contrasena}) async {
-    final bytes = await crearRespaldo(await base(), contrasena: contrasena);
-    final destino = await FilePicker.saveFile(
-      fileName: nombreRespaldo(DateTime.now()),
-      bytes: bytes,
-    );
-    return destino != null;
-  }
+  /// Dónde se guarda y de dónde se lee lo decide el usuario en el selector del
+  /// sistema, así que la app no necesita permisos de almacenamiento.
+  final Future<bool> Function(String nombre, Uint8List bytes) guardar;
+  final Future<Uint8List?> Function() elegir;
 
-  @override
-  Future<Uint8List?> elegirArchivo() async {
+  static Future<bool> _guardarConSelector(
+    String nombre,
+    Uint8List bytes,
+  ) async => await FilePicker.saveFile(fileName: nombre, bytes: bytes) != null;
+
+  static Future<Uint8List?> _elegirConSelector() async {
     // Android no conoce la extensión .bmoto y no sabría filtrarla.
     final elegidos = await FilePicker.pickFiles();
     if (elegidos.isEmpty) return null;
@@ -42,6 +43,15 @@ final class RespaldosEnArchivo implements Respaldos {
     if ((await elegido.length() ?? 0) > _maximo) throw const NoEsRespaldo();
     return elegido.readAsBytes();
   }
+
+  @override
+  Future<bool> exportar({String? contrasena}) async => guardar(
+    nombreRespaldo(DateTime.now()),
+    await crearRespaldo(await base(), contrasena: contrasena),
+  );
+
+  @override
+  Future<Uint8List?> elegirArchivo() => elegir();
 
   @override
   Future<RestauracionLista> preparar(
