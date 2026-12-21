@@ -73,6 +73,7 @@ final class SituacionPlan {
     this.restanteDias,
     this.fechaLimite,
     this.fechaPrevista,
+    this.fechaAviso,
     this.exceso = 0,
     this.ultima,
   });
@@ -84,8 +85,11 @@ final class SituacionPlan {
   final int? restanteDias;
   final Fecha? fechaLimite;
 
-  /// Cuándo avisar. Convierte los km restantes en días según el ritmo de uso.
+  /// Cuándo tocará. Convierte los km restantes en días según el ritmo de uso.
   final Fecha? fechaPrevista;
+
+  /// Cuándo entrará en su margen de aviso, calculado igual.
+  final Fecha? fechaAviso;
 
   /// Cuánto se excedió, como fracción del intervalo. 0 si no ha vencido.
   final double exceso;
@@ -116,11 +120,16 @@ int _comparar(Realizacion a, Realizacion b) {
 
 /// Situación de [plan] hoy. Un intervalo cuenta desde lo que se hizo, no desde
 /// lo que estaba planeado.
+///
+/// [fechaLectura] es el día en que el odómetro marcaba [totalActualM]. Los km
+/// que faltan se proyectan desde ahí: hacerlo desde hoy aplazaría la fecha
+/// prevista un día por cada día sin lecturas.
 SituacionPlan evaluarPlan(
   Plan plan, {
   required Realizacion? ultima,
   required int? totalActualM,
   required Fecha hoy,
+  Fecha? fechaLectura,
   double? ritmoMPorDia,
 }) {
   final porDistancia =
@@ -158,6 +167,15 @@ SituacionPlan evaluarPlan(
   ];
   final vencido = cumple(vencidos);
 
+  Fecha? cuando({int antesM = 0, int antesDias = 0}) => _proyectar(
+    hoy: hoy,
+    lectura: fechaLectura ?? hoy,
+    restanteM: restanteM == null ? null : restanteM - antesM,
+    limite: limite?.masDias(-antesDias),
+    ritmo: ritmoMPorDia,
+    todos: todos,
+  );
+
   return SituacionPlan(
     estado: vencido
         ? EstadoPlan.vencido
@@ -167,22 +185,27 @@ SituacionPlan evaluarPlan(
     restanteM: restanteM,
     restanteDias: restanteDias,
     fechaLimite: limite,
-    fechaPrevista: _prevista(hoy, restanteM, limite, ritmoMPorDia, todos),
+    fechaPrevista: cuando(),
+    fechaAviso: cuando(antesM: plan.avisoM, antesDias: plan.avisoDias),
     exceso: vencido ? excesos.reduce(todos ? math.min : math.max) : 0,
     ultima: ultima,
   );
 }
 
-Fecha? _prevista(
-  Fecha hoy,
-  int? restanteM,
-  Fecha? limite,
-  double? ritmo,
-  bool todos,
-) {
-  final porDistancia = restanteM == null || ritmo == null || ritmo <= 0
-      ? null
-      : hoy.masDias(math.max(0, (restanteM / ritmo).floor()));
+Fecha? _proyectar({
+  required Fecha hoy,
+  required Fecha lectura,
+  required int? restanteM,
+  required Fecha? limite,
+  required double? ritmo,
+  required bool todos,
+}) {
+  Fecha? porDistancia;
+  if (restanteM != null && ritmo != null && ritmo > 0) {
+    final dia = lectura.masDias((restanteM / ritmo).floor());
+    // Mientras el odómetro no lo confirme, no se puede decir que ya pasó.
+    porDistancia = dia < hoy ? hoy : dia;
+  }
   // Con `todos` y un ritmo desconocido no se sabe cuándo se cumplirá la
   // distancia; anunciar solo la fecha límite sería engañoso.
   if (todos && restanteM != null && porDistancia == null) return null;

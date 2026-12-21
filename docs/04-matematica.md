@@ -87,7 +87,7 @@ La resta de acumulados garantiza que las partes sumen el importe exacto. Un segu
 ```
 km restantes   = T_última + intervalo_km − T_actual
 fecha límite   = fecha_última + intervalo  (31 ago + 6 meses = 28 feb)
-fecha prevista = la menor entre la fecha límite y hoy + km restantes / (km/día)
+fecha prevista = la menor entre la fecha límite y fecha de la última lectura + km restantes / (km/día)
 ```
 
 | Estado | Regla «el que ocurra primero» |
@@ -100,7 +100,9 @@ fecha prevista = la menor entre la fecha límite y hoy + km restantes / (km/día
 Con la regla `last` los criterios deben cumplirse todos. `sin base` se añade a los tres estados pedidos porque sin punto de partida cualquier vencimiento sería inventado; la app pregunta «¿cuándo se hizo por última vez?».
 
 - **Reprogramación:** cuenta desde lo realizado, no desde lo planeado. Inspeccionar no reinicia el plan de *reemplazar*, porque son procedimientos distintos.
-- **Avisos por km:** el teléfono no conoce el odómetro. Se notifica en la **fecha prevista** y, si pasan 14 días sin lecturas, se pide actualizar el kilometraje.
+- **Avisos por km:** el teléfono no conoce el odómetro. Se notifica al entrar en el margen, en la **fecha prevista** y, si sigue vencido, cada semana. Si pasan 14 días sin lecturas, se pide actualizar el kilometraje.
+- **La proyección parte de la última lectura**, no de hoy: si no, cada día sin lecturas la aplazaría un día. Nunca da una fecha pasada, porque sin el odómetro no se puede afirmar que ya venció.
+- **Margen en intervalos cortos:** como mucho, la cuarta parte del intervalo. Con 15 días de margen, algo semanal estaría siempre «próximo».
 - **Valores por defecto:** la lista de procedimientos viene incluida; las cifras, solo con fuente citada. Si no hay paquete para el modelo, la app pide copiarlas del manual.
 
 ## 4.5 Anomalías
