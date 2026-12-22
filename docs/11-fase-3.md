@@ -50,6 +50,6 @@ Se suma a las listas de las fases [1](09-fase-1.md#validación-en-un-teléfono-r
 ## Lo que todavía no hace
 
 - **Gráfico de consumo**, con las alertas marcadas sobre él.
-- **Valoración para la venta** ([4.6](04-matematica.md#46-valoración-para-la-venta)): llega con la fase 4. Mientras tanto, el valor de hoy lo escribe el usuario.
+- **Valoración para la venta** ([4.6](04-matematica.md#46-valoración-para-la-venta)): llegó con la [fase 4](12-fase-4.md). El valor de hoy, para el costo total, lo sigue escribiendo el usuario.
 - **Alertas de las demás motos**: se calculan y se guardan al elegir cada una.
 - **Proyección del mes**: está en el motor, pero todavía no se muestra.
