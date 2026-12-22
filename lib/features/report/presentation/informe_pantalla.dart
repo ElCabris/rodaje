@@ -138,6 +138,11 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
             ),
           ),
           seccion(
+            SeccionInforme.documentos,
+            t.seccionDocumentos,
+            t.resumenDocumentos,
+          ),
+          seccion(
             SeccionInforme.valoracion,
             t.seccionValoracion,
             rango == null

@@ -5778,6 +5778,48 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Venció el {fecha}. Si ya lo renovaste, anótalo.'**
   String avisoDocVencido(String fecha);
+
+  /// No description provided for @seccionDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos y multas'**
+  String get seccionDocumentos;
+
+  /// No description provided for @resumenDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigencias y si hay multas pendientes, sin números de póliza ni de comparendo'**
+  String get resumenDocumentos;
+
+  /// No description provided for @informeDocumentosDeclarado.
+  ///
+  /// In es, this message translates to:
+  /// **'Declarado por el propietario: Rodaje no consulta a ninguna entidad. No incluye números de póliza, de certificado ni de comparendo.'**
+  String get informeDocumentosDeclarado;
+
+  /// No description provided for @informeMultasPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Multas pendientes'**
+  String get informeMultasPendientes;
+
+  /// No description provided for @informeMultasN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Ninguna declarada} =1{Sí, 1 declarada} other{Sí, {n} declaradas}}'**
+  String informeMultasN(int n);
+
+  /// No description provided for @informeDocHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'{estado}, hasta el {fecha}'**
+  String informeDocHasta(String estado, String fecha);
+
+  /// No description provided for @informeDocSinDeclarar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin vigencia declarada'**
+  String get informeDocSinDeclarar;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

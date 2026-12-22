@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
+import 'package:rodaje/features/documents/domain/documentos.dart';
 import 'package:rodaje/features/garage/domain/moto.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
@@ -109,38 +110,81 @@ void main() {
     tipo: TipoRegistro.mantenimiento,
   );
 
-  InformeVenta armar(SeleccionInforme s) => armarInforme(
-    DatosInforme(
-      moto: moto,
-      linea: linea,
-      tableros: const [],
-      fallas: [
-        Falla(
-          id: 'f1',
-          fecha: Fecha(2026, 10, 1),
-          sintoma: 'Ruido al frenar',
-          gravedad: GravedadFalla.moderada,
-          parte: ParteDeMoto.frenos,
-        ),
-        Falla(
-          id: 'f2',
-          fecha: Fecha(2026, 4, 1),
-          sintoma: 'Ya arreglada',
-          gravedad: GravedadFalla.leve,
-          reparacionId: 'r2',
-        ),
-      ],
-      agenda: agenda,
-      lineas: lineas,
-      valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
-      anuncios: anuncios,
-      ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
-      fotos: [foto('a', 9), foto('b', 5)],
-    ),
-    s,
+  final legal = situacionLegal(
+    [
+      Documento(
+        id: 'd1',
+        motoId: 'm',
+        tipo: 'soat',
+        desde: Fecha(2026, 3, 1),
+        vence: Fecha(2027, 2, 28),
+        entidad: 'ASEGURADORA-PRIVADA',
+        referencia: 'POLIZA-PRIVADA',
+        nota: 'NOTA-DOC-PRIVADA',
+      ),
+      Documento(
+        id: 'd2',
+        motoId: 'm',
+        tipo: codigoDocumentoPropio,
+        nombrePropio: 'Permiso ficticio',
+        desde: Fecha(2026, 1, 1),
+      ),
+    ],
+    [
+      Multa(
+        id: 'x1',
+        motoId: 'm',
+        fecha: Fecha(2026, 8, 1),
+        estado: EstadoMulta.pendiente,
+        motivo: 'MOTIVO-PRIVADO',
+        referencia: 'COMPARENDO-PRIVADO',
+        valor: 60427500,
+      ),
+      Multa(
+        id: 'x2',
+        motoId: 'm',
+        fecha: Fecha(2026, 2, 1),
+        estado: EstadoMulta.anulada,
+      ),
+    ],
+    perfil: perfilColombia,
     hoy: hoy,
-    bytes: {'b' * 64: Uint8List(4)},
   );
+
+  InformeVenta armar(SeleccionInforme s, {bool conLegal = true}) =>
+      armarInforme(
+        DatosInforme(
+          moto: moto,
+          linea: linea,
+          tableros: const [],
+          fallas: [
+            Falla(
+              id: 'f1',
+              fecha: Fecha(2026, 10, 1),
+              sintoma: 'Ruido al frenar',
+              gravedad: GravedadFalla.moderada,
+              parte: ParteDeMoto.frenos,
+            ),
+            Falla(
+              id: 'f2',
+              fecha: Fecha(2026, 4, 1),
+              sintoma: 'Ya arreglada',
+              gravedad: GravedadFalla.leve,
+              reparacionId: 'r2',
+            ),
+          ],
+          agenda: agenda,
+          lineas: lineas,
+          valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
+          anuncios: anuncios,
+          ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
+          fotos: [foto('a', 9), foto('b', 5)],
+          legal: conLegal ? legal : null,
+        ),
+        s,
+        hoy: hoy,
+        bytes: {'b' * 64: Uint8List(4)},
+      );
 
   test('pedir las fotos sin elegir ninguna es omitirlas', () {
     final i = armar(const SeleccionInforme().alternar(SeccionInforme.fotos));
@@ -154,10 +198,14 @@ void main() {
     expect(i.fotos!.single.bytes, isNull);
   });
 
-  test('por defecto: sin lo financiero ni las fotos, y lo dice', () {
+  test('por defecto: sin lo financiero, los documentos ni las fotos', () {
     final i = armar(const SeleccionInforme());
-    expect(i.omitidas, [SeccionInforme.financiero, SeccionInforme.fotos]);
-    expect((i.financiero, i.fotos), (null, null));
+    expect(i.omitidas, [
+      SeccionInforme.financiero,
+      SeccionInforme.documentos,
+      SeccionInforme.fotos,
+    ]);
+    expect((i.financiero, i.documentos, i.fotos), (null, null, null));
     final g = i.general!;
     expect(
       (g.marca, g.modelo, g.anio, g.cilindrajeCc),
@@ -204,10 +252,10 @@ void main() {
 
   test('las notas y lo financiero solo si se piden', () {
     final i = armar(
-      SeleccionInforme(
-        conNotas: true,
-        fotos: {'b' * 64, 'z' * 64},
-      ).alternar(SeccionInforme.financiero).alternar(SeccionInforme.fotos),
+      SeleccionInforme(conNotas: true, fotos: {'b' * 64, 'z' * 64})
+          .alternar(SeccionInforme.financiero)
+          .alternar(SeccionInforme.documentos)
+          .alternar(SeccionInforme.fotos),
     );
     expect(i.mantenimiento!.last.nota, 'NOTA-PRIVADA');
     expect(
@@ -221,5 +269,31 @@ void main() {
     );
     expect(i.fotos!.single.bytes, hasLength(4));
     expect(i.omitidas, isEmpty);
+  });
+
+  test('los documentos: estado y vencimiento, y cuántas multas pendientes', () {
+    final d = armar(
+      const SeleccionInforme().alternar(SeccionInforme.documentos),
+    ).documentos!;
+    expect(d.documentos, [
+      (
+        nombre: 'SOAT',
+        estado: EstadoVigencia.vigente,
+        vence: Fecha(2027, 2, 28),
+      ),
+      (nombre: 'Tecnomecánica', estado: EstadoVigencia.sinBase, vence: null),
+      (nombre: 'Permiso ficticio', estado: EstadoVigencia.sinBase, vence: null),
+    ]);
+    // La anulada no cuenta; el valor y el número no viajan.
+    expect(d.multasPendientes, 1);
+  });
+
+  test('sin la situación cargada, los documentos salen como omitidos', () {
+    final i = armar(
+      const SeleccionInforme().alternar(SeccionInforme.documentos),
+      conLegal: false,
+    );
+    expect(i.documentos, isNull);
+    expect(i.omitidas, contains(SeccionInforme.documentos));
   });
 }

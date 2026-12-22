@@ -92,7 +92,9 @@ void main() {
       find.text('Ningún anuncio vigente. Faltan 3 para estimar un rango.'),
       findsOneWidget,
     );
+    await app.bajarHasta('Agregar anuncio');
     expect(find.text('Agregar anuncio'), findsOneWidget);
+    await app.subir();
 
     await app.tocar('Reparaciones pendientes');
     expect(
@@ -102,6 +104,15 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Los documentos se piden a propósito.
+    expect(
+      find.text(
+        'Vigencias y si hay multas pendientes, sin números de póliza ni de '
+        'comparendo\nEl PDF dirá que omitiste esta sección.',
+      ),
+      findsOneWidget,
+    );
+    await app.tocar('Documentos y multas');
 
     await app.bajarHasta('Fotos y facturas');
     expect(
@@ -137,6 +148,8 @@ void main() {
     );
     expect(s, contains('Cambio de bobina'));
     expect(s, contains('Mantenimiento del 20 abr 2026'));
+    expect(s, contains('SOAT Sin vigencia declarada'));
+    expect(s, contains('Multas pendientes Ninguna declarada'));
     expect(s, isNot(contains('Ruido al frenar')));
     expect(s, isNot(contains('Esta foto no se pudo incluir.')));
     for (final privado in [
@@ -197,8 +210,8 @@ void main() {
     expect(
       textoDelPdf(guardados.values.single),
       contains(
-        'El propietario no incluyó: historial financiero, fotos y '
-        'facturas.',
+        'El propietario no incluyó: historial financiero, documentos y '
+        'multas, fotos y facturas.',
       ),
     );
   });

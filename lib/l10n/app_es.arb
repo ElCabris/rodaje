@@ -1124,5 +1124,14 @@
   "avisoDocVence": "{dias, plural, =0{Vence hoy} =1{Vence mañana} other{Vence en {dias} días, el {fecha}}}",
   "@avisoDocVence": {"placeholders": {"dias": {"type": "int"}, "fecha": {"type": "String"}}},
   "avisoDocVencido": "Venció el {fecha}. Si ya lo renovaste, anótalo.",
-  "@avisoDocVencido": {"placeholders": {"fecha": {"type": "String"}}}
+  "@avisoDocVencido": {"placeholders": {"fecha": {"type": "String"}}},
+  "seccionDocumentos": "Documentos y multas",
+  "resumenDocumentos": "Vigencias y si hay multas pendientes, sin números de póliza ni de comparendo",
+  "informeDocumentosDeclarado": "Declarado por el propietario: Rodaje no consulta a ninguna entidad. No incluye números de póliza, de certificado ni de comparendo.",
+  "informeMultasPendientes": "Multas pendientes",
+  "informeMultasN": "{n, plural, =0{Ninguna declarada} =1{Sí, 1 declarada} other{Sí, {n} declaradas}}",
+  "@informeMultasN": {"placeholders": {"n": {"type": "int"}}},
+  "informeDocHasta": "{estado}, hasta el {fecha}",
+  "@informeDocHasta": {"placeholders": {"estado": {"type": "String"}, "fecha": {"type": "String"}}},
+  "informeDocSinDeclarar": "Sin vigencia declarada"
 }

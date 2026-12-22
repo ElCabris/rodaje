@@ -3569,4 +3569,38 @@ class TextosEs extends Textos {
   String avisoDocVencido(String fecha) {
     return 'Venció el $fecha. Si ya lo renovaste, anótalo.';
   }
+
+  @override
+  String get seccionDocumentos => 'Documentos y multas';
+
+  @override
+  String get resumenDocumentos =>
+      'Vigencias y si hay multas pendientes, sin números de póliza ni de comparendo';
+
+  @override
+  String get informeDocumentosDeclarado =>
+      'Declarado por el propietario: Rodaje no consulta a ninguna entidad. No incluye números de póliza, de certificado ni de comparendo.';
+
+  @override
+  String get informeMultasPendientes => 'Multas pendientes';
+
+  @override
+  String informeMultasN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Sí, $n declaradas',
+      one: 'Sí, 1 declarada',
+      zero: 'Ninguna declarada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String informeDocHasta(String estado, String fecha) {
+    return '$estado, hasta el $fecha';
+  }
+
+  @override
+  String get informeDocSinDeclarar => 'Sin vigencia declarada';
 }

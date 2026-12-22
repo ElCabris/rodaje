@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/formato.dart';
 import '../../features/report/domain/informe.dart';
+import '../../l10n/textos_documentos.dart';
 import '../../l10n/textos.g.dart';
 import '../../l10n/textos_analisis.dart';
 import '../../l10n/textos_moto.dart';
@@ -101,6 +102,7 @@ Future<Uint8List> generarInformePdf(
               ),
               SeccionInforme.financiero => p.financiero(i.financiero!),
               SeccionInforme.pendientes => p.pendientes(i.pendientes!),
+              SeccionInforme.documentos => p.documentos(i.documentos!),
               SeccionInforme.valoracion => p.valoracion(i.valoracion!),
               SeccionInforme.fotos => p.fotos(i.fotos!),
             },
@@ -189,11 +191,28 @@ final class _Piezas {
     border: pw.TableBorder.all(color: PdfColors.grey400, width: .5),
   );
 
+  /// Solo el estado y hasta cuándo: ni números, ni entidades, ni valores.
+  List<pw.Widget> documentos(DocumentosInforme d) => [
+    for (final x in d.documentos)
+      renglon(x.nombre, switch ((x.estado, x.vence)) {
+        (EstadoVigencia.sinBase, _) => t.informeDocSinDeclarar,
+        (final e, final vence?) => t.informeDocHasta(
+          textoEstadoVigencia(t, e),
+          Formato.fecha(vence),
+        ),
+        (final e, null) => textoEstadoVigencia(t, e),
+      }),
+    renglon(t.informeMultasPendientes, t.informeMultasN(d.multasPendientes)),
+    pw.SizedBox(height: 6),
+    texto(t.informeDocumentosDeclarado, tamano: 9, gris: true),
+  ];
+
   String seccion(SeccionInforme s) => switch (s) {
     SeccionInforme.general => t.seccionGeneral,
     SeccionInforme.mantenimiento => t.seccionMantenimiento,
     SeccionInforme.financiero => t.seccionFinanciero,
     SeccionInforme.pendientes => t.seccionPendientes,
+    SeccionInforme.documentos => t.seccionDocumentos,
     SeccionInforme.valoracion => t.seccionValoracion,
     SeccionInforme.fotos => t.seccionFotos,
   };

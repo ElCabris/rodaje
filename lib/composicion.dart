@@ -310,6 +310,7 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
   final fotos = listo(ref.watch(fotosParaInformeProvider));
   final agendas = ref.watch(agendasProvider);
   final valoracion = ref.watch(valoracionProvider);
+  final legal = ref.watch(situacionLegalProvider);
   if (moto == null ||
       linea == null ||
       tableros == null ||
@@ -319,7 +320,8 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
       ajustes == null ||
       fotos == null ||
       agendas == null ||
-      valoracion == null) {
+      valoracion == null ||
+      legal == null) {
     return null;
   }
   return DatosInforme(
@@ -333,6 +335,7 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
     anuncios: anuncios,
     ajustes: ajustes,
     fotos: fotos,
+    legal: legal,
   );
 });
 

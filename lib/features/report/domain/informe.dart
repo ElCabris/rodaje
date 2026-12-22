@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:motor/motor.dart';
 
+import '../../documents/domain/documentos.dart';
 import '../../garage/domain/moto.dart';
 import '../../maintenance/domain/falla.dart';
 import '../../maintenance/domain/intervencion.dart' show Procedimiento;
@@ -16,11 +17,13 @@ enum SeccionInforme {
   mantenimiento,
   financiero,
   pendientes,
+  documentos,
   valoracion,
   fotos,
 }
 
-/// Como en el diseño: lo financiero y las fotos se eligen a propósito.
+/// Como en el diseño: lo financiero y las fotos se eligen a propósito. Los
+/// documentos y multas también: son declarados por el propietario.
 const seccionesPorDefecto = {
   SeccionInforme.general,
   SeccionInforme.mantenimiento,
@@ -101,6 +104,7 @@ final class InformeVenta {
     this.mantenimiento,
     this.financiero,
     this.pendientes,
+    this.documentos,
     this.valoracion,
     this.fotos,
   });
@@ -115,6 +119,7 @@ final class InformeVenta {
   final List<FilaMantenimiento>? mantenimiento;
   final List<AnioFinanciero>? financiero;
   final PendientesInforme? pendientes;
+  final DocumentosInforme? documentos;
   final ValoracionInforme? valoracion;
   final List<FotoInforme>? fotos;
 }
@@ -186,6 +191,18 @@ final class PendientesInforme {
   final List<FallaInforme> fallas;
   final List<PlanVencido> planes;
   bool get vacio => fallas.isEmpty && planes.isEmpty;
+}
+
+/// Lo que declara el propietario de sus documentos y multas. Sin números de
+/// póliza, de certificado ni de comparendo, sin entidades ni valores.
+final class DocumentosInforme {
+  const DocumentosInforme({
+    required this.documentos,
+    required this.multasPendientes,
+  });
+
+  final List<({String nombre, EstadoVigencia estado, Fecha? vence})> documentos;
+  final int multasPendientes;
 }
 
 final class FallaInforme {
@@ -272,6 +289,7 @@ final class DatosInforme {
     required this.anuncios,
     required this.ajustes,
     required this.fotos,
+    this.legal,
   });
 
   final Moto moto;
@@ -284,6 +302,9 @@ final class DatosInforme {
   final List<Anuncio> anuncios;
   final List<Ajuste> ajustes;
   final List<FotoDeMoto> fotos;
+
+  /// Documentos y multas, con lo privado: el informe solo toma el estado.
+  final SituacionLegal? legal;
 
   /// Las fotos elegidas que siguen existiendo, en el orden de [fotos].
   List<FotoDeMoto> elegidas(SeleccionInforme s) => [
@@ -303,12 +324,13 @@ InformeVenta armarInforme(
   Map<String, Uint8List> bytes = const {},
 }) {
   final DatosInforme(:moto, :linea, :tableros, :fallas, :agenda) = d;
-  final DatosInforme(:lineas, :valoracion, :anuncios, :ajustes) = d;
+  final DatosInforme(:lineas, :valoracion, :anuncios, :ajustes, :legal) = d;
   final elegidas = d.elegidas(seleccion);
   // Pedir fotos sin elegir ninguna es no incluirlas.
   bool incluye(SeccionInforme s) =>
       seleccion.secciones.contains(s) &&
-      (s != SeccionInforme.fotos || elegidas.isNotEmpty);
+      (s != SeccionInforme.fotos || elegidas.isNotEmpty) &&
+      (s != SeccionInforme.documentos || legal != null);
   final mantenimientos = [
     for (final r in linea.reversed)
       if (r.tipo == TipoRegistro.mantenimiento) r,
@@ -399,6 +421,21 @@ InformeVenta armarInforme(
                     },
                   ),
             ],
+          ),
+    documentos: !incluye(SeccionInforme.documentos)
+        ? null
+        : DocumentosInforme(
+            documentos: [
+              for (final (tipo, v) in legal!.obligatorios)
+                (nombre: tipo.nombre, estado: v.estado, vence: v.vence),
+              for (final p in legal.propios)
+                (
+                  nombre: p.nombre,
+                  estado: p.vigencia.estado,
+                  vence: p.vigencia.vence,
+                ),
+            ],
+            multasPendientes: legal.multas.pendientes,
           ),
     valoracion: !incluye(SeccionInforme.valoracion)
         ? null

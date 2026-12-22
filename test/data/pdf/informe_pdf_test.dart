@@ -87,6 +87,28 @@ void main() {
             hasta: Fecha(2026, 12, 11),
             invertido: const {GrupoCosto.mantenimiento: 12000000},
           ),
+    documentos: omitidas.contains(SeccionInforme.documentos)
+        ? null
+        : DocumentosInforme(
+            documentos: [
+              (
+                nombre: 'SOAT',
+                estado: EstadoVigencia.proximo,
+                vence: Fecha(2027, 1, 10),
+              ),
+              (
+                nombre: 'Tecnomecánica',
+                estado: EstadoVigencia.sinBase,
+                vence: null,
+              ),
+              (
+                nombre: 'Permiso ficticio',
+                estado: EstadoVigencia.vencido,
+                vence: null,
+              ),
+            ],
+            multasPendientes: 2,
+          ),
     fotos: omitidas.contains(SeccionInforme.fotos)
         ? null
         : [
@@ -149,6 +171,20 @@ void main() {
     expect(s, isNot(contains('omitió')));
   });
 
+  test('los documentos, declarados y sin números', () async {
+    final s = await texto(completo());
+    for (final esperado in [
+      'Documentos y multas',
+      'SOAT Por vencer, hasta el 10 ene 2027',
+      'Tecnomecánica Sin vigencia declarada',
+      'Permiso ficticio Vencido',
+      'Multas pendientes Sí, 2 declaradas',
+      'Declarado por el propietario: Rodaje no consulta a ninguna entidad.',
+    ]) {
+      expect(s, contains(esperado));
+    }
+  });
+
   test('nombra cada sección omitida en el aviso y en su lugar', () async {
     final s = await texto(
       completo(
@@ -183,6 +219,10 @@ void main() {
         mantenimiento: const [],
         financiero: const [],
         pendientes: const PendientesInforme([], []),
+        documentos: const DocumentosInforme(
+          documentos: [],
+          multasPendientes: 0,
+        ),
         fotos: const [],
       ),
     );
@@ -191,6 +231,7 @@ void main() {
     expect(s, contains('No hay mantenimientos anotados.'));
     expect(s, contains('No hay reparaciones pendientes anotadas.'));
     expect(s, contains('Todavía no hay gastos anotados.'));
+    expect(s, contains('Multas pendientes Ninguna declarada'));
   });
 
   test('la nota sale solo si el modelo la trae', () async {

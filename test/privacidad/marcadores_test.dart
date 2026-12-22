@@ -13,6 +13,7 @@ import 'package:rodaje/composicion.dart';
 import 'package:rodaje/data/csv/csv.dart';
 import 'package:rodaje/data/db/base.dart';
 import 'package:rodaje/data/pdf/informe_pdf.dart';
+import 'package:rodaje/features/documents/domain/documentos.dart';
 import 'package:rodaje/features/expenses/domain/gasto.dart';
 import 'package:rodaje/features/expenses/domain/revisar_gasto.dart';
 import 'package:rodaje/features/fuel/domain/revisar.dart';
@@ -45,6 +46,16 @@ const _siempreFuera = [
 ];
 const _notas = ['NOTA-MANTENIMIENTO', 'NOTA-TANQUEO', 'NOTA-GASTO'];
 const _estacion = 'ESTACION-SECRETA';
+
+/// Números de póliza y de comparendo y sus notas: nunca en el informe. La
+/// aseguradora y el motivo tampoco: el informe solo lleva el estado.
+const _deDocumentos = [
+  'POLIZA-SECRETA',
+  'COMPARENDO-SECRETO',
+  'NOTA-DOCUMENTO',
+  'NOTA-MULTA',
+];
+const _soloEstado = ['ASEGURADORA-SECRETA', 'MOTIVO-SECRETO'];
 
 void main() {
   final t = lookupTextos(const Locale('es'));
@@ -185,12 +196,39 @@ void main() {
         fuente: 'FUENTE-SECRETA',
       ),
     );
+
+    await entorno.documentos.guardar(
+      'v1',
+      BorradorDocumento(
+        tipo: 'soat',
+        desde: Fecha(2026, 3, 1),
+        vence: Fecha(2027, 2, 28),
+        entidad: 'ASEGURADORA-SECRETA',
+        referencia: 'POLIZA-SECRETA',
+        nota: 'NOTA-DOCUMENTO',
+      ),
+    );
+    await entorno.documentos.guardarMulta(
+      'v1',
+      BorradorMulta(
+        fecha: Fecha(2026, 8, 1),
+        motivo: 'MOTIVO-SECRETO',
+        referencia: 'COMPARENDO-SECRETO',
+        valor: aCentesimas(604275),
+        nota: 'NOTA-MULTA',
+      ),
+    );
   });
 
   Future<DatosInforme> datos() async {
     for (var i = 0; i < 100; i++) {
       final d = c.read(datosInformeProvider);
-      if (d != null && d.anuncios.isNotEmpty && d.fallas.isNotEmpty) return d;
+      if (d != null &&
+          d.anuncios.isNotEmpty &&
+          d.fallas.isNotEmpty &&
+          d.legal?.multas.pendientes == 1) {
+        return d;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     throw StateError('Los datos del informe no cargaron');
@@ -215,11 +253,24 @@ void main() {
       t,
     );
     expect(textoDelPdf(compartido), textoDelPdf(latin1.encode(s)));
-    for (final m in [..._siempreFuera, ..._notas, _estacion, 'NOTA-FALLA']) {
+    for (final m in [
+      ..._siempreFuera,
+      ..._notas,
+      ..._deDocumentos,
+      ..._soloEstado,
+      _estacion,
+      'NOTA-FALLA',
+    ]) {
       expect(s, isNot(contains(m)), reason: m);
     }
     // Control: lo que sí se comparte se encuentra en el mismo archivo.
-    for (final visible in ['TrabajoVisible', 'FallaVisible', 'Ficticia']) {
+    for (final visible in [
+      'TrabajoVisible',
+      'FallaVisible',
+      'Ficticia',
+      'SOAT',
+      'declarada',
+    ]) {
       expect(s, contains(visible), reason: visible);
     }
   });
@@ -227,7 +278,7 @@ void main() {
   test('la nota del mantenimiento sale solo si se pide', () async {
     final s = await pdf(todo.con(conNotas: true));
     expect(s, contains('NOTA-MANTENIMIENTO'));
-    for (final m in [..._siempreFuera, _estacion]) {
+    for (final m in [..._siempreFuera, ..._deDocumentos, _estacion]) {
       expect(s, isNot(contains(m)), reason: m);
     }
   });
