@@ -302,7 +302,8 @@ void main() {
       });
     });
 
-    test('la foto de un documento viaja y no se borra por sin uso', () async {
+    test('documentos, multas y fotos de documentos viajan; la foto no se '
+        'borra por sin uso', () async {
       await llenar(base);
       final escritor = await Escritor.crear(base, dispositivo: 'uno');
       final moto = (await base.select(base.vehicles).getSingle()).id;
@@ -337,6 +338,20 @@ void main() {
             deviceId: '',
           ),
         );
+        await e.insertar(
+          base.vehicleFines,
+          VehicleFinesCompanion.insert(
+            id: 'm1',
+            vehicleId: moto,
+            issuedOn: '2026-05-01',
+            status: const Value('disputed'),
+            amountMinor: const Value(60427500),
+            createdAt: 0,
+            updatedAt: 0,
+            hlc: '',
+            deviceId: '',
+          ),
+        );
       });
       await borrarFotosSinUso(base, archivo);
       expect(guardadas(), {sha});
@@ -352,6 +367,8 @@ void main() {
         (await base.select(base.vehicleDocuments).getSingle()).expiresOn,
         '2027-03-01',
       );
+      final multa = await base.select(base.vehicleFines).getSingle();
+      expect((multa.status, multa.amountMinor), ('disputed', 60427500));
       File('${archivo.path}.antes-de-restaurar').deleteSync();
       await borrarFotosSinUso(base, archivo);
       expect(guardadas(), {sha});
