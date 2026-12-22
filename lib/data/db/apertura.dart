@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' show Random;
 
 import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:drift/native.dart';
@@ -15,6 +16,18 @@ final class ClaveBase {
       throw ArgumentError('La clave debe tener 64 dígitos hexadecimales');
     }
   }
+
+  /// Una clave nueva, del generador seguro del sistema.
+  factory ClaveBase.aleatoria() {
+    final azar = Random.secure();
+    return ClaveBase(
+      [
+        for (var i = 0; i < 32; i++)
+          azar.nextInt(256).toRadixString(16).padLeft(2, '0'),
+      ].join(),
+    );
+  }
+
   final String hex;
 
   // Nunca se escribe en un registro de errores.
