@@ -1,0 +1,225 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
+import 'package:rodaje/features/garage/domain/moto.dart';
+import 'package:rodaje/features/maintenance/domain/falla.dart';
+import 'package:rodaje/features/maintenance/domain/intervencion.dart';
+import 'package:rodaje/features/planner/domain/agenda.dart';
+import 'package:rodaje/features/planner/domain/plan_de_moto.dart';
+import 'package:rodaje/features/report/domain/anuncios.dart';
+import 'package:rodaje/features/report/domain/informe.dart';
+import 'package:rodaje/features/report/domain/valoracion.dart';
+import 'package:rodaje/features/timeline/domain/registro.dart';
+
+// Datos ficticios.
+void main() {
+  final hoy = Fecha(2026, 12, 21);
+  const moto = Moto(
+    id: 'm',
+    apodo: 'APODO-PRIVADO',
+    marca: 'Ficticia',
+    modelo: 'Uno',
+    anio: 2022,
+    cilindrajeCc: 150,
+  );
+  final linea = [
+    Registro(
+      id: 'r1',
+      tipo: TipoRegistro.lectura,
+      fecha: Fecha(2026, 3, 1),
+      orden: 1000,
+      lecturaM: kmAMetros(10000),
+      totalM: kmAMetros(10000),
+    ),
+    Registro(
+      id: 'r2',
+      tipo: TipoRegistro.mantenimiento,
+      fecha: Fecha(2026, 5, 1),
+      orden: 1000,
+      lecturaM: kmAMetros(12000),
+      totalM: kmAMetros(12000),
+      titulo: 'Servicio',
+      detalle: 'Cambiar aceite del motor',
+      nota: 'NOTA-PRIVADA',
+      importe: 12000000,
+    ),
+    Registro(
+      id: 'r3',
+      tipo: TipoRegistro.mantenimiento,
+      fecha: Fecha(2026, 9, 1),
+      orden: 1000,
+      lecturaM: kmAMetros(15000),
+      totalM: kmAMetros(15000),
+      detalle: 'Revisar frenos',
+    ),
+  ];
+  final lineas = [
+    LineaCosto(
+      id: 'l1',
+      fecha: Fecha(2025, 12, 30),
+      categoria: 'soat',
+      grupo: GrupoCosto.propiedad,
+      importe: 36500000,
+    ),
+    LineaCosto(
+      id: 'l2',
+      fecha: Fecha(2026, 5, 1),
+      categoria: 'labor',
+      grupo: GrupoCosto.mantenimiento,
+      importe: 12000000,
+    ),
+  ];
+  final anuncios = [
+    for (final (i, (dias, pesos)) in [
+      (10, 8900000),
+      (40, 8400000),
+      (70, 9300000),
+      (400, 7000000),
+    ].indexed)
+      Anuncio(
+        id: 'a$i',
+        vistoEl: hoy.masDias(-dias),
+        precio: pesos * 100,
+        fuente: 'FUENTE-PRIVADA',
+      ),
+  ];
+  final aceite = const Procedimiento(
+    id: 'p',
+    nombre: 'Cambiar aceite del motor',
+    accion: Accion.reemplazar,
+  );
+  final agenda = Agenda(
+    planes: [
+      PlanEnAgenda(
+        PlanDeMoto(
+          id: 'plan',
+          motoId: 'm',
+          procedimiento: aceite,
+          regla: Plan(procedimientoId: 'p', intervaloM: kmAMetros(3000)),
+        ),
+        const SituacionPlan(estado: EstadoPlan.vencido, restanteM: -400000),
+      ),
+    ],
+  );
+  FotoDeMoto foto(String letra, int mes) => FotoDeMoto(
+    sha256: letra * 64,
+    mime: 'image/jpeg',
+    fecha: Fecha(2026, mes, 1),
+    tipo: TipoRegistro.mantenimiento,
+  );
+
+  InformeVenta armar(SeleccionInforme s) => armarInforme(
+    DatosInforme(
+      moto: moto,
+      linea: linea,
+      tableros: const [],
+      fallas: [
+        Falla(
+          id: 'f1',
+          fecha: Fecha(2026, 10, 1),
+          sintoma: 'Ruido al frenar',
+          gravedad: GravedadFalla.moderada,
+          parte: ParteDeMoto.frenos,
+        ),
+        Falla(
+          id: 'f2',
+          fecha: Fecha(2026, 4, 1),
+          sintoma: 'Ya arreglada',
+          gravedad: GravedadFalla.leve,
+          reparacionId: 'r2',
+        ),
+      ],
+      agenda: agenda,
+      lineas: lineas,
+      valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
+      anuncios: anuncios,
+      ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
+      fotos: [foto('a', 9), foto('b', 5)],
+    ),
+    s,
+    hoy: hoy,
+    bytes: {'b' * 64: Uint8List(4)},
+  );
+
+  test('pedir las fotos sin elegir ninguna es omitirlas', () {
+    final i = armar(const SeleccionInforme().alternar(SeccionInforme.fotos));
+    expect((i.fotos, i.omitidas.last), (null, SeccionInforme.fotos));
+  });
+
+  test('una foto que no se pudo leer sale sin contenido', () {
+    final i = armar(
+      SeleccionInforme(fotos: {'a' * 64}).alternar(SeccionInforme.fotos),
+    );
+    expect(i.fotos!.single.bytes, isNull);
+  });
+
+  test('por defecto: sin lo financiero ni las fotos, y lo dice', () {
+    final i = armar(const SeleccionInforme());
+    expect(i.omitidas, [SeccionInforme.financiero, SeccionInforme.fotos]);
+    expect((i.financiero, i.fotos), (null, null));
+    final g = i.general!;
+    expect(
+      (g.marca, g.modelo, g.anio, g.cilindrajeCc),
+      ('Ficticia', 'Uno', 2022, 150),
+    );
+    expect(
+      (g.distanciaM, g.desde, g.registros, g.mantenimientos),
+      (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
+    );
+    expect(
+      [for (final m in i.mantenimiento!) m.fecha],
+      [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
+      reason: 'del más reciente al más antiguo',
+    );
+    expect(i.mantenimiento!.every((m) => m.nota == null), isTrue);
+  });
+
+  test('lo pendiente: fallas sin arreglar y planes vencidos', () {
+    final p = armar(const SeleccionInforme()).pendientes!;
+    expect([for (final f in p.fallas) f.sintoma], ['Ruido al frenar']);
+    expect(p.planes.single.procedimiento.nombre, 'Cambiar aceite del motor');
+    expect(p.planes.single.pasadoM, 400000);
+  });
+
+  test('la valoración, con lo invertido aparte y sin el precio de compra', () {
+    final v = armar(const SeleccionInforme()).valoracion!;
+    expect((v.rango!.bajo, v.rango!.alto), (840000000, 930000000));
+    expect((v.vigentes, v.bajaConfianza), (3, true));
+    expect((v.desde, v.hasta), (hoy.masDias(-70), hoy.masDias(-10)));
+    expect(v.invertido, {
+      GrupoCosto.propiedad: 36500000,
+      GrupoCosto.mantenimiento: 12000000,
+    });
+    expect(v.ajustes.single.porcentaje, -5);
+  });
+
+  test('quitar las reparaciones pendientes las nombra como omitidas', () {
+    final i = armar(
+      const SeleccionInforme().alternar(SeccionInforme.pendientes),
+    );
+    expect(i.pendientes, isNull);
+    expect(i.omitidas, contains(SeccionInforme.pendientes));
+  });
+
+  test('las notas y lo financiero solo si se piden', () {
+    final i = armar(
+      SeleccionInforme(
+        conNotas: true,
+        fotos: {'b' * 64, 'z' * 64},
+      ).alternar(SeccionInforme.financiero).alternar(SeccionInforme.fotos),
+    );
+    expect(i.mantenimiento!.last.nota, 'NOTA-PRIVADA');
+    expect(
+      [for (final a in i.financiero!) (a.anio, a.total)],
+      [(2025, 36500000), (2026, 12000000)],
+    );
+    expect(
+      [for (final f in i.fotos!) f.fecha],
+      [Fecha(2026, 5, 1)],
+      reason: 'solo la elegida; la que ya no existe no sale',
+    );
+    expect(i.fotos!.single.bytes, hasLength(4));
+    expect(i.omitidas, isEmpty);
+  });
+}
