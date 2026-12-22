@@ -66,7 +66,7 @@ Los resultados derivados no se guardan en tablas. Diez años con dos tanqueadas 
 | Exportar CSV / PDF | Completa | Igual | Solo si el usuario comparte el archivo |
 | Respaldo a archivo o carpeta local | Completa | Igual | Archivo cifrado, donde el usuario elija |
 | Paquetes de modelo (intervalos con fuente) | Importar archivo | Descargar del repositorio | Petición HTTP, sin datos de la moto |
-| Sincronización WebDAV / S3 / PocketBase | En cola | Opcional, apagada por defecto | Cambios cifrados antes de subir |
+| Sincronización WebDAV / S3 / PocketBase (después de la versión 1) | En cola | Opcional, apagada por defecto | Cambios cifrados antes de subir |
 | Comparables de mercado | Ingreso manual | Ingreso manual | Ninguno: no hay *scraping* ni API en v1 |
 
 No hay telemetría ni reporte automático de fallos. El usuario puede exportar un registro de errores sin datos personales.

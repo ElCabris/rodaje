@@ -47,17 +47,7 @@ Ya se pueden registrar mantenimientos y fallas, con sus repuestos, su costo y fo
 
 ## Antes de publicar
 
-Nada se ha subido: el repositorio sigue solo en local hasta confirmar el correo y el identificador `app.rodaje`. Si cambias el correo, el comando es este, con tu dirección en lugar de `CORREO_NUEVO`:
-
-```
-git config --local user.email 'CORREO_NUEVO'
-git bundle create ../rodaje-historial-anterior.bundle main
-git filter-branch --env-filter '
-  GIT_AUTHOR_EMAIL="$(git config user.email)"
-  GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-  export GIT_AUTHOR_EMAIL GIT_COMMITTER_EMAIL
-' -- main
-```
+Ya decidido: se publica con el correo actual, sin reescribir el historial, y con el identificador `app.rodaje` ([fase 1](09-fase-1.md#antes-del-primer-git-push)).
 
 Cómo comprobarlo y borrar los restos del anterior está en la [lista de la fase 1](09-fase-1.md#antes-del-primer-git-push).
 

@@ -65,9 +65,11 @@ Las reglas para contribuir están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | 2. Taller | Mantenimientos, repuestos, adjuntos, planificador y notificaciones |
 | 3. Análisis | Costo por km, TCO, comparación de periodos, alertas y consejos |
 | 4. Compartir | Informe PDF, anonimización, valoración, CSV y cifrado de la base |
-| 5. Varios dispositivos | Sincronización opcional y resolución de conflictos |
+| 5. Cierre de la versión 1 | Importar CSV y cifrar las fotos en el teléfono |
 
 El respaldo va en la fase 1 porque nadie debería registrar datos reales sin poder recuperarlos.
+
+**Fuera de la versión 1.** La sincronización entre varios teléfonos y la resolución de conflictos quedan para después. El esquema ya trae lo que necesitan (UUIDv7, reloj lógico y `change_log`), pero ninguna pantalla las ofrece. Mientras tanto, los datos pasan de un teléfono a otro con un respaldo `.bmoto`. Ese formato se queda en su versión 2 y muestra el progreso por pasos al crear o restaurar ([decisión](docs/09-fase-1.md#2-medir-el-cifrado-y-la-restauración)).
 
 ## Licencia
 

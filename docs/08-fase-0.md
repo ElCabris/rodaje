@@ -106,6 +106,6 @@ Requiere un teléfono Android con la depuración USB activa. Conviene que sea de
 
 ### Antes del primer `git push`
 
-- [ ] **Revisar el correo de git.** Los commits llevan el de la configuración global y quedará público. Para verlo: `git log --format='%ae' | sort -u`. Cambiarlo después de publicar obliga a reescribir el historial.
+- [x] **Revisar el correo de git.** Los commits llevan el de la configuración global y quedará público. Para verlo: `git log --format='%ae' | sort -u`. Cambiarlo después de publicar obliga a reescribir el historial.
 - [ ] Si se prefiere uno privado, GitHub ofrece una dirección `noreply` en *Settings → Emails*.
-- [ ] Confirmar que `app.rodaje` es el identificador definitivo.
+- [x] Confirmar que `app.rodaje` es el identificador definitivo. Confirmado el 21 de diciembre de 2026, junto con publicar con el correo actual.

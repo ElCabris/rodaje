@@ -76,6 +76,8 @@ Toda edición retroactiva guarda en `change_log` el valor anterior, el nuevo y e
 
 ## Respaldos y sincronización
 
+La sincronización queda fuera de la versión 1: estas reglas son el diseño para cuando llegue. Las de respaldo (S10 a S13) ya rigen.
+
 Cada fila lleva un UUIDv7, un reloj lógico híbrido (`hlc`) y el dispositivo que la escribió. El reloj lógico evita que un teléfono con la hora mal puesta gane siempre.
 
 | # | Caso | Política |

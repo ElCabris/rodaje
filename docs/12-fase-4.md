@@ -63,7 +63,7 @@ Para comprobar que nada se perdió:
 
 ## Antes de publicar
 
-Nada se ha subido: el repositorio sigue solo en local hasta confirmar el correo y el identificador `app.rodaje`. El comando para cambiar el correo de todos los commits está en la [fase 1](09-fase-1.md#antes-del-primer-git-push) y en la [fase 2](10-fase-2.md#antes-de-publicar).
+Ya decidido: se publica con el correo actual, sin reescribir el historial, y con el identificador `app.rodaje` ([fase 1](09-fase-1.md#antes-del-primer-git-push)).
 
 ## Pendiente en un teléfono real
 
