@@ -2388,6 +2388,10 @@ class TextosEs extends Textos {
   String get compartir => 'Compartir';
 
   @override
+  String get noSeCompartio =>
+      'No se pudo abrir el menú para compartir. Puedes guardar el archivo.';
+
+  @override
   String get preparandoInforme => 'Preparando el informe…';
 
   @override

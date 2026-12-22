@@ -772,6 +772,7 @@
   "informeAvisoPie": "El PDF aclara que los datos los anotaste tú y que nadie más los verificó.",
   "exportarPdf": "Exportar PDF",
   "compartir": "Compartir",
+  "noSeCompartio": "No se pudo abrir el menú para compartir. Puedes guardar el archivo.",
   "preparandoInforme": "Preparando el informe…",
   "informeNoSePreparo": "No se pudo preparar el informe.",
   "vistaPreviaExacta": "Esto es exactamente lo que se comparte.",

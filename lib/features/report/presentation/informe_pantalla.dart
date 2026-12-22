@@ -257,6 +257,11 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
   }
 }
 
+/// Se pide una vez por foto, no en cada redibujo.
+final _rutaProvider = FutureProvider.autoDispose.family<String, String>(
+  (ref, sha256) => ref.watch(fotosProvider).ruta(sha256),
+);
+
 class _FotoParaElegir extends ConsumerWidget {
   const _FotoParaElegir({
     required this.foto,
@@ -271,7 +276,7 @@ class _FotoParaElegir extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Textos.of(context);
-    final ruta = ref.watch(fotosProvider).ruta(foto.sha256);
+    final ruta = ref.watch(_rutaProvider(foto.sha256)).value;
     final etiqueta = (foto.esFactura ? t.facturaDe : t.fotoDe)(
       textoTipoRegistro(t, foto.tipo),
       Formato.fecha(foto.fecha),
@@ -284,22 +289,19 @@ class _FotoParaElegir extends ConsumerWidget {
       secondary: ExcludeSemantics(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: FutureBuilder(
-            future: ruta,
-            builder: (_, r) => r.data == null
-                ? const SizedBox.square(dimension: 56)
-                : Image.file(
-                    File(r.data!),
-                    width: 56,
-                    height: 56,
-                    fit: BoxFit.cover,
-                    cacheWidth: 168,
-                    errorBuilder: (_, _, _) => const SizedBox.square(
-                      dimension: 56,
-                      child: Icon(Icons.broken_image_outlined),
-                    ),
+          child: ruta == null
+              ? const SizedBox.square(dimension: 56)
+              : Image.file(
+                  File(ruta),
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  cacheWidth: 168,
+                  errorBuilder: (_, _, _) => const SizedBox.square(
+                    dimension: 56,
+                    child: Icon(Icons.broken_image_outlined),
                   ),
-          ),
+                ),
         ),
       ),
     );

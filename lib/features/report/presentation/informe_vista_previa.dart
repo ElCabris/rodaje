@@ -28,7 +28,16 @@ class InformeVistaPrevia extends ConsumerWidget {
           IconButton(
             tooltip: t.compartir,
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => Printing.sharePdf(bytes: pdf, filename: nombre),
+            onPressed: () async {
+              final mensajero = ScaffoldMessenger.of(context);
+              try {
+                await Printing.sharePdf(bytes: pdf, filename: nombre);
+              } on Object {
+                mensajero
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(t.noSeCompartio)));
+              }
+            },
           ),
           IconButton(
             tooltip: t.guardar,

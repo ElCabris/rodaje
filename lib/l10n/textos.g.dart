@@ -3997,6 +3997,12 @@ abstract class Textos {
   /// **'Compartir'**
   String get compartir;
 
+  /// No description provided for @noSeCompartio.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el menú para compartir. Puedes guardar el archivo.'**
+  String get noSeCompartio;
+
   /// No description provided for @preparandoInforme.
   ///
   /// In es, this message translates to:
