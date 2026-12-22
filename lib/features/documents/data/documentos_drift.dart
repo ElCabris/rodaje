@@ -262,26 +262,47 @@ final class DocumentosDrift implements RepositorioDocumentos {
   )..where((m) => m.id.equals(id))).getSingle();
 
   @override
-  Future<String> guardarMulta(String motoId, BorradorMulta b) =>
-      _escritor.transaccion((e) async {
-        final id = nuevoId();
-        await e.insertar(
-          _base.vehicleFines,
-          _multa(b).copyWith(id: Value(id), vehicleId: Value(motoId)),
-        );
-        return id;
-      });
+  Future<String> guardarMulta(
+    String motoId,
+    BorradorMulta b, {
+    CambioDeEstado? estado,
+  }) async {
+    _exigirCambio(b.fecha, estado);
+    return _escritor.transaccion((e) async {
+      final id = nuevoId();
+      await e.insertar(
+        _base.vehicleFines,
+        _multa(b).copyWith(id: Value(id), vehicleId: Value(motoId)),
+      );
+      if (estado != null) await _cambiar(e, id, motoId, null, estado);
+      return id;
+    });
+  }
 
   @override
-  Future<Deshacer> editarMulta(String id, BorradorMulta b) async {
-    final (_, deshacer) = await _escritor.reversible(
-      (e) => e.actualizar(
+  Future<Deshacer> editarMulta(
+    String id,
+    BorradorMulta b, {
+    CambioDeEstado? estado,
+  }) async {
+    final antes = await _filaMulta(id);
+    _exigirCambio(b.fecha, estado);
+    if (estado == null && antes.paidOn != null) {
+      if (Fecha.leer(antes.paidOn!) < b.fecha) {
+        throw ArgumentError('No se paga una multa antes de que la pongan');
+      }
+    }
+    final (_, deshacer) = await _escritor.reversible((e) async {
+      await e.actualizar(
         _base.vehicleFines,
         id,
         _multa(b),
         motivo: motivoCorreccion,
-      ),
-    );
+      );
+      if (estado != null) {
+        await _cambiar(e, id, antes.vehicleId, antes.costLineId, estado);
+      }
+    });
     return deshacer;
   }
 
@@ -291,30 +312,48 @@ final class DocumentosDrift implements RepositorioDocumentos {
     EstadoMulta estado, {
     PagoNuevo? pago,
   }) async {
-    if ((estado == EstadoMulta.pagada) != (pago != null)) {
+    final multa = await _filaMulta(id);
+    final cambio = (estado: estado, pago: pago);
+    _exigirCambio(Fecha.leer(multa.issuedOn), cambio);
+    final (_, deshacer) = await _escritor.reversible(
+      (e) => _cambiar(e, id, multa.vehicleId, multa.costLineId, cambio),
+    );
+    return deshacer;
+  }
+
+  static void _exigirCambio(Fecha fechaMulta, CambioDeEstado? c) {
+    if (c == null) return;
+    if ((c.estado == EstadoMulta.pagada) != (c.pago != null)) {
       throw ArgumentError('Pagada exige su pago, y solo ella lo lleva');
     }
-    final multa = await _filaMulta(id);
-    if (pago != null && pago.borrador.fecha < Fecha.leer(multa.issuedOn)) {
+    if (c.pago != null && c.pago!.borrador.fecha < fechaMulta) {
       throw ArgumentError('No se paga una multa antes de que la pongan');
     }
-    final codigo = _estados.entries.firstWhere((x) => x.value == estado).key;
-    final (_, deshacer) = await _escritor.reversible((e) async {
-      // Un pago nuevo reemplaza al anterior: nunca quedan dos.
-      await _quitarPago(e, multa.costLineId);
-      await e.actualizar(
-        _base.vehicleFines,
-        id,
-        VehicleFinesCompanion(
-          status: Value(codigo),
-          paidOn: Value(pago?.borrador.fecha.toString()),
-          costLineId: Value(
-            pago == null ? null : await _insertarPago(e, multa.vehicleId, pago),
-          ),
+  }
+
+  /// Un pago nuevo reemplaza al anterior: nunca quedan dos.
+  Future<void> _cambiar(
+    Escritura e,
+    String id,
+    String motoId,
+    String? lineaAnterior,
+    CambioDeEstado c,
+  ) async {
+    await _quitarPago(e, lineaAnterior);
+    final pago = c.pago;
+    await e.actualizar(
+      _base.vehicleFines,
+      id,
+      VehicleFinesCompanion(
+        status: Value(
+          _estados.entries.firstWhere((x) => x.value == c.estado).key,
         ),
-      );
-    });
-    return deshacer;
+        paidOn: Value(pago?.borrador.fecha.toString()),
+        costLineId: Value(
+          pago == null ? null : await _insertarPago(e, motoId, pago),
+        ),
+      ),
+    );
   }
 
   @override

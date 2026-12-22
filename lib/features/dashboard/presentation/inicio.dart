@@ -7,6 +7,7 @@ import '../../../avisos.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_documentos.dart';
 import '../../../l10n/textos_consumo.dart';
 import '../../../l10n/textos_planes.dart';
 import '../../../l10n/textos_taller.dart';
@@ -37,6 +38,7 @@ class Inicio extends ConsumerWidget {
     final respaldo = ref.watch(ajustesDeAvisosProvider).value?.respaldo;
     final marcados = linea.where((r) => r.porRevisar.isNotEmpty).length;
     final fallas = pendientesDe(ref.watch(fallasProvider).value ?? const []);
+    final documentos = _documentos(context, ref, t);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -97,6 +99,7 @@ class Inicio extends ConsumerWidget {
           ),
         ?_alertas(ref, t),
         _mantenimiento(context, ref, t),
+        if (documentos?.urgente ?? false) documentos!.tarjeta,
         if (sinTanqueadas)
           Card(
             child: ListTile(
@@ -125,6 +128,7 @@ class Inicio extends ConsumerWidget {
             detalle: t.desdeFecha(Formato.fecha(primero.fecha)),
             ruta: Rutas.historial,
           ),
+        if (documentos != null && !documentos.urgente) documentos.tarjeta,
       ],
     );
   }
@@ -189,6 +193,51 @@ class Inicio extends ConsumerWidget {
         onTap: () => context.push(Rutas.planes),
       ),
     );
+  }
+
+  /// Lo obligatorio siempre; los propios solo si piden atención. Sube junto a
+  /// mantenimiento cuando algo vence o hay multas pendientes.
+  ({Widget tarjeta, bool urgente})? _documentos(
+    BuildContext context,
+    WidgetRef ref,
+    Textos t,
+  ) {
+    final s = ref.watch(situacionLegalProvider);
+    if (s == null) return null;
+    final atencion = {EstadoVigencia.vencido, EstadoVigencia.proximo};
+    final lineas = [
+      for (final (tipo, v) in s.obligatorios)
+        textoLineaDocumento(t, tipo.nombre, v),
+      for (final p in s.propios)
+        if (atencion.contains(p.vigencia.estado))
+          textoLineaDocumento(t, p.nombre, p.vigencia),
+      t.docLinea(t.multasTitulo, textoMultas(t, s.multas)),
+    ];
+    final estados = [
+      for (final (_, v) in s.obligatorios) v.estado,
+      for (final p in s.propios) p.vigencia.estado,
+    ];
+    final urgente =
+        estados.contains(EstadoVigencia.vencido) ||
+        estados.contains(EstadoVigencia.proximo) ||
+        s.multas.hayPendientes;
+    final tarjeta = Card(
+      child: ListTile(
+        leading: Icon(
+          estados.contains(EstadoVigencia.vencido)
+              ? Icons.error_outline
+              : estados.contains(EstadoVigencia.proximo) ||
+                    s.multas.hayPendientes
+              ? Icons.schedule
+              : Icons.description_outlined,
+        ),
+        title: Text(t.documentosYMultas),
+        subtitle: Text(lineas.join('\n')),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(Rutas.documentos),
+      ),
+    );
+    return (tarjeta: tarjeta, urgente: urgente);
   }
 
   Widget _consumo(BuildContext context, Textos t, ConsumoDeMoto c) {

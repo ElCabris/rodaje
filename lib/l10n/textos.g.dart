@@ -5376,6 +5376,408 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'No se pudo completar. Tu información sigue como estaba.'**
   String get errorRespaldoOtro;
+
+  /// No description provided for @documentosYMultas.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos y multas'**
+  String get documentosYMultas;
+
+  /// No description provided for @documentosYMultasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'SOAT, tecnomecánica y comparendos'**
+  String get documentosYMultasDetalle;
+
+  /// No description provided for @docVigente.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigente'**
+  String get docVigente;
+
+  /// No description provided for @docPorVencer.
+  ///
+  /// In es, this message translates to:
+  /// **'Por vencer'**
+  String get docPorVencer;
+
+  /// No description provided for @docVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido'**
+  String get docVencido;
+
+  /// No description provided for @docSinRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registrar'**
+  String get docSinRegistrar;
+
+  /// No description provided for @docVenceEnDias.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =0{Vence hoy} =1{Vence mañana} other{Vence en {dias} días}}'**
+  String docVenceEnDias(int dias);
+
+  /// No description provided for @docVencioHace.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =1{Venció ayer} other{Venció hace {dias} días}}'**
+  String docVencioHace(int dias);
+
+  /// No description provided for @docCubreHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cubre hasta el {fecha}'**
+  String docCubreHasta(String fecha);
+
+  /// No description provided for @docEmpieza.
+  ///
+  /// In es, this message translates to:
+  /// **'El nuevo empieza el {fecha}'**
+  String docEmpieza(String fecha);
+
+  /// No description provided for @docSinCobertura.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cobertura hoy'**
+  String get docSinCobertura;
+
+  /// No description provided for @docSinVencimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha de vencimiento'**
+  String get docSinVencimiento;
+
+  /// No description provided for @docLinea.
+  ///
+  /// In es, this message translates to:
+  /// **'{documento}: {estado}'**
+  String docLinea(String documento, String estado);
+
+  /// No description provided for @docRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar'**
+  String get docRegistrar;
+
+  /// No description provided for @docRenovar.
+  ///
+  /// In es, this message translates to:
+  /// **'Renovar'**
+  String get docRenovar;
+
+  /// No description provided for @docOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro documento'**
+  String get docOtro;
+
+  /// No description provided for @docOtrosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros documentos'**
+  String get docOtrosTitulo;
+
+  /// No description provided for @docHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Anteriores'**
+  String get docHistorial;
+
+  /// No description provided for @docManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo anotas tú: la app no consulta a ninguna entidad ni usa Internet.'**
+  String get docManual;
+
+  /// No description provided for @docNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del documento'**
+  String get docNombre;
+
+  /// No description provided for @docDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigente desde'**
+  String get docDesde;
+
+  /// No description provided for @docDesdeAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El día en que empieza a cubrir. Si el documento no lo dice, el de expedición.'**
+  String get docDesdeAyuda;
+
+  /// No description provided for @docVence.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el'**
+  String get docVence;
+
+  /// No description provided for @docVenceAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El último día que cubre, como dice el documento'**
+  String get docVenceAyuda;
+
+  /// No description provided for @docVenceAntes.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence antes de empezar'**
+  String get docVenceAntes;
+
+  /// No description provided for @docFaltaFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota al menos una de las dos fechas'**
+  String get docFaltaFecha;
+
+  /// No description provided for @docEntidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Entidad'**
+  String get docEntidad;
+
+  /// No description provided for @docAseguradora.
+  ///
+  /// In es, this message translates to:
+  /// **'Aseguradora'**
+  String get docAseguradora;
+
+  /// No description provided for @docCda.
+  ///
+  /// In es, this message translates to:
+  /// **'Centro de diagnóstico (CDA)'**
+  String get docCda;
+
+  /// No description provided for @docNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de póliza o certificado'**
+  String get docNumero;
+
+  /// No description provided for @docPrivado.
+  ///
+  /// In es, this message translates to:
+  /// **'Privado: no sale en el informe ni en las exportaciones'**
+  String get docPrivado;
+
+  /// No description provided for @docAnotarPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar lo pagado'**
+  String get docAnotarPago;
+
+  /// No description provided for @docAnotarPagoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Va a los gastos, repartido entre los días que cubre'**
+  String get docAnotarPagoDetalle;
+
+  /// No description provided for @docFechaPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del pago'**
+  String get docFechaPago;
+
+  /// No description provided for @docPagado.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado: {valor} el {fecha}. Se corrige en la bitácora.'**
+  String docPagado(String valor, String fecha);
+
+  /// No description provided for @docGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento guardado'**
+  String get docGuardado;
+
+  /// No description provided for @docBorrarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar este documento?'**
+  String get docBorrarPregunta;
+
+  /// No description provided for @docBorrarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'También se quita de los gastos lo pagado que se anotó con él.'**
+  String get docBorrarDetalle;
+
+  /// No description provided for @docBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento borrado'**
+  String get docBorrado;
+
+  /// No description provided for @multasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Multas'**
+  String get multasTitulo;
+
+  /// No description provided for @multaSinRegistradas.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin multas registradas'**
+  String get multaSinRegistradas;
+
+  /// No description provided for @multaSinPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin multas pendientes'**
+  String get multaSinPendientes;
+
+  /// No description provided for @multaPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 pendiente por {valor}} other{{n} pendientes por {valor}}}'**
+  String multaPendientes(int n, String valor);
+
+  /// No description provided for @multaSinValor.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 sin valor anotado} other{{n} sin valor anotado}}'**
+  String multaSinValor(int n);
+
+  /// No description provided for @multaImpugnadas.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 impugnada} other{{n} impugnadas}}'**
+  String multaImpugnadas(int n);
+
+  /// No description provided for @multaRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar multa'**
+  String get multaRegistrar;
+
+  /// No description provided for @multa.
+  ///
+  /// In es, this message translates to:
+  /// **'Multa'**
+  String get multa;
+
+  /// No description provided for @multaFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha del comparendo'**
+  String get multaFecha;
+
+  /// No description provided for @multaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código o motivo'**
+  String get multaMotivo;
+
+  /// No description provided for @multaNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de comparendo u orden'**
+  String get multaNumero;
+
+  /// No description provided for @multaValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor'**
+  String get multaValor;
+
+  /// No description provided for @multaEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get multaEstado;
+
+  /// No description provided for @multaPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get multaPendiente;
+
+  /// No description provided for @multaPagada.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagada'**
+  String get multaPagada;
+
+  /// No description provided for @multaImpugnada.
+  ///
+  /// In es, this message translates to:
+  /// **'Impugnada'**
+  String get multaImpugnada;
+
+  /// No description provided for @multaAnulada.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulada'**
+  String get multaAnulada;
+
+  /// No description provided for @multaCuantoPagaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto pagaste'**
+  String get multaCuantoPagaste;
+
+  /// No description provided for @multaPagoAntes.
+  ///
+  /// In es, this message translates to:
+  /// **'No puede ser antes del comparendo'**
+  String get multaPagoAntes;
+
+  /// No description provided for @multaSinDinero.
+  ///
+  /// In es, this message translates to:
+  /// **'Impugnada o anulada no suma nada a los gastos'**
+  String get multaSinDinero;
+
+  /// No description provided for @multaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Multa guardada'**
+  String get multaGuardada;
+
+  /// No description provided for @multaBorrarPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar esta multa?'**
+  String get multaBorrarPregunta;
+
+  /// No description provided for @multaBorrarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la anotaste pagada, también se quita de los gastos.'**
+  String get multaBorrarDetalle;
+
+  /// No description provided for @multaBorrada.
+  ///
+  /// In es, this message translates to:
+  /// **'Multa borrada'**
+  String get multaBorrada;
+
+  /// No description provided for @multaSinMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin motivo anotado'**
+  String get multaSinMotivo;
+
+  /// No description provided for @avisoDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'{moto}: {documento}'**
+  String avisoDocumento(String moto, String documento);
+
+  /// No description provided for @avisoDocVence.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =0{Vence hoy} =1{Vence mañana} other{Vence en {dias} días, el {fecha}}}'**
+  String avisoDocVence(int dias, String fecha);
+
+  /// No description provided for @avisoDocVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Venció el {fecha}. Si ya lo renovaste, anótalo.'**
+  String avisoDocVencido(String fecha);
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

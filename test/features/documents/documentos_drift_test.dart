@@ -305,6 +305,67 @@ void main() {
       expect(await lineas(), isEmpty);
     });
 
+    test('se puede anotar ya pagada, en una sola transacción', () async {
+      final antes = await renglones();
+      await documentos.guardarMulta(
+        'v1',
+        multa,
+        estado: (
+          estado: EstadoMulta.pagada,
+          pago: await pagoMulta(Fecha(2026, 4, 20), 604275),
+        ),
+      );
+      final [m] = await documentos.observarMultas('v1').first;
+      expect((m.estado, m.fechaPago), (EstadoMulta.pagada, Fecha(2026, 4, 20)));
+      expect(await lineas(), hasLength(1));
+      final log = (await p.base.select(p.base.changeLog).get()).skip(antes);
+      expect({for (final l in log) l.hlc}.length, log.length);
+    });
+
+    test('corregir datos y estado juntos se deshace de una vez', () async {
+      final id = await documentos.guardarMulta('v1', multa);
+      final deshacer = await documentos.editarMulta(
+        id,
+        BorradorMulta(fecha: Fecha(2026, 4, 3), motivo: 'C35'),
+        estado: (
+          estado: EstadoMulta.pagada,
+          pago: await pagoMulta(Fecha(2026, 4, 20), 100),
+        ),
+      );
+      var [m] = await documentos.observarMultas('v1').first;
+      expect((m.motivo, m.estado), ('C35', EstadoMulta.pagada));
+      await deshacer();
+      [m] = await documentos.observarMultas('v1').first;
+      expect(
+        (m.motivo, m.estado, m.fecha),
+        ('C02', EstadoMulta.pendiente, multa.fecha),
+      );
+      expect(await lineas(), isEmpty);
+    });
+
+    test('sin estado nuevo, corregir no toca lo pagado', () async {
+      final id = await documentos.guardarMulta('v1', multa);
+      await documentos.cambiarEstado(
+        id,
+        EstadoMulta.pagada,
+        pago: await pagoMulta(Fecha(2026, 4, 20), 100),
+      );
+      await documentos.editarMulta(
+        id,
+        BorradorMulta(fecha: multa.fecha, motivo: 'otro'),
+      );
+      final [m] = await documentos.observarMultas('v1').first;
+      expect(
+        (m.estado, m.pago?.importe),
+        (EstadoMulta.pagada, aCentesimas(100)),
+      );
+      await expectLater(
+        documentos.editarMulta(id, BorradorMulta(fecha: Fecha(2026, 4, 21))),
+        throwsArgumentError,
+        reason: 'la multa quedaría después de su pago',
+      );
+    });
+
     test('corregir y borrar con su pago', () async {
       final id = await documentos.guardarMulta('v1', multa);
       await documentos.editarMulta(
@@ -355,8 +416,9 @@ void main() {
       [for (final (t, v) in s.obligatorios) (t.codigo, v.estado)],
       [('soat', EstadoVigencia.vigente), ('rtm', EstadoVigencia.sinBase)],
     );
-    expect(s.propios.single.$1, 'Permiso ficticio');
-    expect(s.propios.single.$2.estado, EstadoVigencia.vencido);
+    expect(s.propios.single.nombre, 'Permiso ficticio');
+    expect(s.propios.single.clave, 'custom:permiso ficticio');
+    expect(s.propios.single.vigencia.estado, EstadoVigencia.vencido);
     expect(s.multas.totalPendiente, aCentesimas(100000));
   });
 }

@@ -232,6 +232,26 @@ final propiedadProvider = Provider<AnalisisPropiedad?>((ref) {
 });
 
 final anunciosProvider = _deLaActiva((e, id) => e.anuncios.observar(id));
+
+final documentosProvider = _deLaActiva((e, id) => e.documentos.observar(id));
+final multasProvider = _deLaActiva((e, id) => e.documentos.observarMultas(id));
+
+/// Moneda y documentos periódicos del país. La app nació en Colombia; otro
+/// país sería otro perfil, sin tocar la base ni el cálculo.
+final perfilRegionalProvider = Provider<PerfilRegional>((_) => perfilColombia);
+
+/// Documentos y multas de la moto activa. `null` mientras se cargan.
+final situacionLegalProvider = Provider<SituacionLegal?>((ref) {
+  final documentos = ref.watch(documentosProvider).value;
+  final multas = ref.watch(multasProvider).value;
+  if (documentos == null || multas == null) return null;
+  return situacionLegal(
+    documentos,
+    multas,
+    perfil: ref.watch(perfilRegionalProvider),
+    hoy: ref.watch(hoyProvider)(),
+  );
+});
 final ajustesVentaProvider = _deLaActiva(
   (e, id) => e.anuncios.observarAjustes(id),
 );

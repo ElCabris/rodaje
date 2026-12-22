@@ -11,6 +11,9 @@ import 'features/analysis/presentation/analisis_pantalla.dart';
 import 'features/analysis/presentation/costo_km_pantalla.dart';
 import 'features/analysis/presentation/propiedad_pantalla.dart';
 import 'features/dashboard/presentation/inicio.dart';
+import 'features/documents/presentation/documento_pantalla.dart';
+import 'features/documents/presentation/documentos_pantalla.dart';
+import 'features/documents/presentation/multa_pantalla.dart';
 import 'features/expenses/presentation/gasto_pantalla.dart';
 import 'features/fuel/presentation/consumo_pantalla.dart';
 import 'features/fuel/presentation/tanqueada_pantalla.dart';
@@ -82,6 +85,10 @@ abstract final class Rutas {
   static const respaldo = '/respaldo';
   static const avisos = '/avisos';
   static const cifrado = '/cifrado';
+  static const documentos = '/documentos';
+  static const _documento = '/documento';
+  static const _multa = '/multa';
+  static const multaNueva = _multa;
 
   /// El formulario del taller con un trabajo ya puesto.
   static String alerta(String id) => '$_alerta?id=$id';
@@ -102,6 +109,16 @@ abstract final class Rutas {
 
   /// [ruta] para una moto concreta, desde una notificación.
   static String deMoto(String ruta, String motoId) => '$ruta?moto=$motoId';
+
+  static String documento(String id) => '$_documento?id=$id';
+
+  /// Uno nuevo de [tipo]. Con [nombre], la renovación de uno propio.
+  static String documentoNuevo(String tipo, {String? nombre}) => Uri(
+    path: _documento,
+    queryParameters: {'tipo': tipo, 'nombre': ?nombre},
+  ).toString();
+
+  static String multa(String id) => '$_multa?id=$id';
 
   static String corregirPlan(String id) => '$plan?id=$id';
 
@@ -303,6 +320,22 @@ final rutasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Rutas.avisos, builder: (_, _) => const AvisosPantalla()),
       GoRoute(path: Rutas.cifrado, builder: (_, _) => const CifradoPantalla()),
+      GoRoute(
+        path: Rutas.documentos,
+        builder: (_, _) => const DocumentosPantalla(),
+      ),
+      GoRoute(
+        path: Rutas._documento,
+        builder: (_, estado) => DocumentoPantalla(
+          id: _id(estado),
+          tipo: estado.uri.queryParameters['tipo'],
+          nombre: estado.uri.queryParameters['nombre'],
+        ),
+      ),
+      GoRoute(
+        path: Rutas._multa,
+        builder: (_, estado) => MultaPantalla(id: _id(estado)),
+      ),
       for (final (ruta, tipo) in [
         (Rutas.gasto, TipoRegistro.gasto),
         (Rutas.lavada, TipoRegistro.lavada),

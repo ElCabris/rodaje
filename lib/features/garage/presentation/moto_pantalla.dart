@@ -6,6 +6,7 @@ import 'package:motor/motor.dart';
 import '../../../composicion.dart';
 import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_documentos.dart';
 import '../../../l10n/textos_moto.dart';
 import '../../../rutas.dart';
 import '../../settings/domain/cifrado.dart' show EstadoCifrado;
@@ -92,6 +93,20 @@ class MotoPantalla extends ConsumerWidget {
           subtitle: Text(t.importarCsvResumen),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(Rutas.importarCsv),
+        ),
+        ListTile(
+          leading: const Icon(Icons.description_outlined),
+          title: Text(t.documentosYMultas),
+          subtitle: Text(switch (ref.watch(situacionLegalProvider)) {
+            null => t.documentosYMultasDetalle,
+            final s => [
+              for (final (tipo, v) in s.obligatorios)
+                t.docLinea(tipo.nombre, textoEstadoVigencia(t, v.estado)),
+              textoMultas(t, s.multas),
+            ].join('\n'),
+          }),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Rutas.documentos),
         ),
         ListTile(
           leading: const Icon(Icons.event_repeat),

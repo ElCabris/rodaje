@@ -173,6 +173,9 @@ final class BorradorMulta {
   final String? nota;
 }
 
+/// Un estado nuevo para una multa. Pagada lleva su [PagoNuevo].
+typedef CambioDeEstado = ({EstadoMulta estado, PagoNuevo? pago});
+
 /// Categoría de las multas en los gastos.
 const categoriaMultas = 'fine';
 
@@ -211,8 +214,8 @@ final class SituacionLegal {
   /// Los del perfil, en su orden, aunque no se haya registrado ninguno.
   final List<(TipoDocumento, Vigencia)> obligatorios;
 
-  /// Los que nombró el usuario: nombre y vigencia.
-  final List<(String, Vigencia)> propios;
+  /// Los que nombró el usuario, agrupados por [Documento.clave].
+  final List<({String clave, String nombre, Vigencia vigencia})> propios;
   final ResumenMultas multas;
 }
 
@@ -238,7 +241,11 @@ SituacionLegal situacionLegal(
     propios: [
       for (final MapEntry(key: clave, value: ds) in porClave.entries)
         if (perfil.documento(clave) == null)
-          (ds.last.nombrePropio?.trim() ?? ds.last.tipo, de(ds)),
+          (
+            clave: clave,
+            nombre: ds.last.nombrePropio?.trim() ?? ds.last.tipo,
+            vigencia: de(ds),
+          ),
     ],
     multas: resumirMultas([
       for (final m in multas) (estado: m.estado, valor: m.valor),
@@ -275,9 +282,19 @@ abstract interface class RepositorioDocumentos {
 
   Stream<List<Multa>> observarMultas(String motoId);
 
-  Future<String> guardarMulta(String motoId, BorradorMulta borrador);
+  /// Pendiente si no se dice otro [estado].
+  Future<String> guardarMulta(
+    String motoId,
+    BorradorMulta borrador, {
+    CambioDeEstado? estado,
+  });
 
-  Future<Deshacer> editarMulta(String id, BorradorMulta borrador);
+  /// Sin [estado], el estado y lo pagado quedan como estaban.
+  Future<Deshacer> editarMulta(
+    String id,
+    BorradorMulta borrador, {
+    CambioDeEstado? estado,
+  });
 
   /// Pagada exige [pago]. Salir de pagada quita el gasto que se anotó.
   Future<Deshacer> cambiarEstado(

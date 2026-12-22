@@ -3300,4 +3300,273 @@ class TextosEs extends Textos {
   @override
   String get errorRespaldoOtro =>
       'No se pudo completar. Tu información sigue como estaba.';
+
+  @override
+  String get documentosYMultas => 'Documentos y multas';
+
+  @override
+  String get documentosYMultasDetalle => 'SOAT, tecnomecánica y comparendos';
+
+  @override
+  String get docVigente => 'Vigente';
+
+  @override
+  String get docPorVencer => 'Por vencer';
+
+  @override
+  String get docVencido => 'Vencido';
+
+  @override
+  String get docSinRegistrar => 'Sin registrar';
+
+  @override
+  String docVenceEnDias(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Vence en $dias días',
+      one: 'Vence mañana',
+      zero: 'Vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docVencioHace(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Venció hace $dias días',
+      one: 'Venció ayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docCubreHasta(String fecha) {
+    return 'Cubre hasta el $fecha';
+  }
+
+  @override
+  String docEmpieza(String fecha) {
+    return 'El nuevo empieza el $fecha';
+  }
+
+  @override
+  String get docSinCobertura => 'Sin cobertura hoy';
+
+  @override
+  String get docSinVencimiento => 'Sin fecha de vencimiento';
+
+  @override
+  String docLinea(String documento, String estado) {
+    return '$documento: $estado';
+  }
+
+  @override
+  String get docRegistrar => 'Registrar';
+
+  @override
+  String get docRenovar => 'Renovar';
+
+  @override
+  String get docOtro => 'Otro documento';
+
+  @override
+  String get docOtrosTitulo => 'Otros documentos';
+
+  @override
+  String get docHistorial => 'Anteriores';
+
+  @override
+  String get docManual =>
+      'Todo lo anotas tú: la app no consulta a ninguna entidad ni usa Internet.';
+
+  @override
+  String get docNombre => 'Nombre del documento';
+
+  @override
+  String get docDesde => 'Vigente desde';
+
+  @override
+  String get docDesdeAyuda =>
+      'El día en que empieza a cubrir. Si el documento no lo dice, el de expedición.';
+
+  @override
+  String get docVence => 'Vence el';
+
+  @override
+  String get docVenceAyuda => 'El último día que cubre, como dice el documento';
+
+  @override
+  String get docVenceAntes => 'Vence antes de empezar';
+
+  @override
+  String get docFaltaFecha => 'Anota al menos una de las dos fechas';
+
+  @override
+  String get docEntidad => 'Entidad';
+
+  @override
+  String get docAseguradora => 'Aseguradora';
+
+  @override
+  String get docCda => 'Centro de diagnóstico (CDA)';
+
+  @override
+  String get docNumero => 'Número de póliza o certificado';
+
+  @override
+  String get docPrivado =>
+      'Privado: no sale en el informe ni en las exportaciones';
+
+  @override
+  String get docAnotarPago => 'Anotar lo pagado';
+
+  @override
+  String get docAnotarPagoDetalle =>
+      'Va a los gastos, repartido entre los días que cubre';
+
+  @override
+  String get docFechaPago => 'Fecha del pago';
+
+  @override
+  String docPagado(String valor, String fecha) {
+    return 'Pagado: $valor el $fecha. Se corrige en la bitácora.';
+  }
+
+  @override
+  String get docGuardado => 'Documento guardado';
+
+  @override
+  String get docBorrarPregunta => '¿Borrar este documento?';
+
+  @override
+  String get docBorrarDetalle =>
+      'También se quita de los gastos lo pagado que se anotó con él.';
+
+  @override
+  String get docBorrado => 'Documento borrado';
+
+  @override
+  String get multasTitulo => 'Multas';
+
+  @override
+  String get multaSinRegistradas => 'Sin multas registradas';
+
+  @override
+  String get multaSinPendientes => 'Sin multas pendientes';
+
+  @override
+  String multaPendientes(int n, String valor) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pendientes por $valor',
+      one: '1 pendiente por $valor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String multaSinValor(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sin valor anotado',
+      one: '1 sin valor anotado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String multaImpugnadas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n impugnadas',
+      one: '1 impugnada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get multaRegistrar => 'Registrar multa';
+
+  @override
+  String get multa => 'Multa';
+
+  @override
+  String get multaFecha => 'Fecha del comparendo';
+
+  @override
+  String get multaMotivo => 'Código o motivo';
+
+  @override
+  String get multaNumero => 'Número de comparendo u orden';
+
+  @override
+  String get multaValor => 'Valor';
+
+  @override
+  String get multaEstado => 'Estado';
+
+  @override
+  String get multaPendiente => 'Pendiente';
+
+  @override
+  String get multaPagada => 'Pagada';
+
+  @override
+  String get multaImpugnada => 'Impugnada';
+
+  @override
+  String get multaAnulada => 'Anulada';
+
+  @override
+  String get multaCuantoPagaste => 'Cuánto pagaste';
+
+  @override
+  String get multaPagoAntes => 'No puede ser antes del comparendo';
+
+  @override
+  String get multaSinDinero => 'Impugnada o anulada no suma nada a los gastos';
+
+  @override
+  String get multaGuardada => 'Multa guardada';
+
+  @override
+  String get multaBorrarPregunta => '¿Borrar esta multa?';
+
+  @override
+  String get multaBorrarDetalle =>
+      'Si la anotaste pagada, también se quita de los gastos.';
+
+  @override
+  String get multaBorrada => 'Multa borrada';
+
+  @override
+  String get multaSinMotivo => 'Sin motivo anotado';
+
+  @override
+  String avisoDocumento(String moto, String documento) {
+    return '$moto: $documento';
+  }
+
+  @override
+  String avisoDocVence(int dias, String fecha) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Vence en $dias días, el $fecha',
+      one: 'Vence mañana',
+      zero: 'Vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avisoDocVencido(String fecha) {
+    return 'Venció el $fecha. Si ya lo renovaste, anótalo.';
+  }
 }

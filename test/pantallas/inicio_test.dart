@@ -63,6 +63,8 @@ void main() {
     app.hoy = Fecha(2026, 5, 2);
     await app.tocar('Moto');
     await app.tocar('Inicio');
+    // La lista quedó donde estaba «Costo por km».
+    await app.subir();
     expect(find.text('10.290 km'), findsOneWidget);
   });
 
