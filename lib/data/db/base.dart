@@ -1,13 +1,14 @@
 import 'package:drift/drift.dart';
 
 import 'integridad.dart';
+import 'migracion_3.dart';
 import 'semillas.dart';
 
 part 'base.g.dart';
 
 /// Versión del esquema. Al subirla: `drift_dev schema dump` y un paso nuevo en
 /// [BaseRodaje._migrar]. Un paso publicado no se edita.
-const int versionEsquema = 2;
+const int versionEsquema = 3;
 
 @DriftDatabase(
   include: {
@@ -16,6 +17,7 @@ const int versionEsquema = 2;
     'esquema/costos.drift',
     'esquema/mantenimiento.drift',
     'esquema/analisis.drift',
+    'esquema/documentos.drift',
     'esquema/sistema.drift',
     'esquema/vistas.drift',
   },
@@ -49,6 +51,10 @@ class BaseRodaje extends _$BaseRodaje {
       switch (version) {
         case 1:
           await _de1a2();
+        case 2:
+          for (final sql in pasoA3) {
+            await customStatement(sql);
+          }
         default:
           throw UnsupportedError('No hay migración desde la versión $version');
       }

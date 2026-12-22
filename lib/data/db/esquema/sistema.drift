@@ -1,16 +1,20 @@
 -- Adjuntos, auditoría y sincronización. Especificado en docs/schema.sql.
 import 'bitacora.drift';
+import 'documentos.drift';
 
+-- De un registro o de un documento, nunca de los dos.
 CREATE TABLE attachments (
   id TEXT PRIMARY KEY,
-  entry_id TEXT NOT NULL REFERENCES entries(id),
+  entry_id TEXT REFERENCES entries(id),
   sha256 TEXT NOT NULL CHECK (length(sha256) = 64),   -- el archivo se guarda con este nombre
   mime TEXT NOT NULL,
   bytes INTEGER NOT NULL CHECK (bytes > 0),
   kind TEXT NOT NULL CHECK (kind IN ('photo','receipt','document')),
   is_sensitive INTEGER NOT NULL DEFAULT 1 CHECK (is_sensitive IN (0,1)),
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
-  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  document_id TEXT REFERENCES vehicle_documents(id),  -- al final: la versión 3 la añadió
+  CHECK ((entry_id IS NULL) <> (document_id IS NULL))
 ) STRICT;
 
 -- Auditoría y cola de salida a la vez. Se escribe en la misma transacción que el cambio.

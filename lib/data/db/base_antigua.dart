@@ -1,9 +1,10 @@
 import 'package:drift/drift.dart';
 
 import 'esquema_v1.dart';
+import 'esquema_v2.dart';
 
 /// Versiones anteriores que se pueden crear vacías.
-const esquemasAnteriores = {1: esquemaV1};
+const esquemasAnteriores = {1: esquemaV1, 2: esquemaV2};
 
 /// Base vacía con el esquema de una versión anterior. Solo sirve para cargar un
 /// respaldo antiguo, que después se migra igual que una base instalada.

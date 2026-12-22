@@ -259,7 +259,7 @@ void main() {
             base.attachments,
             AttachmentsCompanion.insert(
               id: 'foto$i',
-              entryId: r.id,
+              entryId: Value(r.id),
               sha256: nombres.last,
               mime: 'image/jpeg',
               bytes: bytes.length,
@@ -300,6 +300,61 @@ void main() {
         'rodaje.db.antes-de-restaurar',
         'adjuntos',
       });
+    });
+
+    test('la foto de un documento viaja y no se borra por sin uso', () async {
+      await llenar(base);
+      final escritor = await Escritor.crear(base, dispositivo: 'uno');
+      final moto = (await base.select(base.vehicles).getSingle()).id;
+      final bytes = utf8.encode('póliza ficticia ' * 200);
+      final sha = almacen.guardar(bytes);
+      await escritor.transaccion((e) async {
+        await e.insertar(
+          base.vehicleDocuments,
+          VehicleDocumentsCompanion.insert(
+            id: 'd1',
+            vehicleId: moto,
+            docType: 'soat',
+            expiresOn: const Value('2027-03-01'),
+            createdAt: 0,
+            updatedAt: 0,
+            hlc: '',
+            deviceId: '',
+          ),
+        );
+        await e.insertar(
+          base.attachments,
+          AttachmentsCompanion.insert(
+            id: 'fd1',
+            documentId: const Value('d1'),
+            sha256: sha,
+            mime: 'image/jpeg',
+            bytes: bytes.length,
+            kind: 'document',
+            createdAt: 0,
+            updatedAt: 0,
+            hlc: '',
+            deviceId: '',
+          ),
+        );
+      });
+      await borrarFotosSinUso(base, archivo);
+      expect(guardadas(), {sha});
+
+      final r = await respaldar();
+      almacen.borrar();
+      final lista = await preparar(r);
+      expect(lista.resumen.fotos, 1);
+      await reemplazarBase(lista, actual: base, archivo: archivo);
+      base = await abrirBase(archivo);
+      expect(almacen.leer(sha), bytes);
+      expect(
+        (await base.select(base.vehicleDocuments).getSingle()).expiresOn,
+        '2027-03-01',
+      );
+      File('${archivo.path}.antes-de-restaurar').deleteSync();
+      await borrarFotosSinUso(base, archivo);
+      expect(guardadas(), {sha});
     });
 
     test('al descartar no queda nada', () async {

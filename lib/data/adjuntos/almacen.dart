@@ -16,11 +16,16 @@ final _nombre = RegExp(r'^[0-9a-f]{64}$');
 
 bool esSha256(String s) => _nombre.hasMatch(s);
 
-/// Las fotos de registros vigentes. `fecha` es la del registro.
+/// Las fotos de registros y documentos vigentes. `fecha` es la del registro,
+/// o la primera que diga el documento.
 const consultaAdjuntosVigentes =
-    'SELECT DISTINCT a.sha256, e.occurred_on AS fecha '
-    'FROM attachments a JOIN entries e ON e.id = a.entry_id '
-    'WHERE a.deleted_at IS NULL AND e.deleted_at IS NULL';
+    'SELECT DISTINCT a.sha256, '
+    'coalesce(e.occurred_on, d.valid_from, d.expires_on) AS fecha '
+    'FROM attachments a '
+    'LEFT JOIN entries e ON e.id = a.entry_id AND e.deleted_at IS NULL '
+    'LEFT JOIN vehicle_documents d '
+    'ON d.id = a.document_id AND d.deleted_at IS NULL '
+    'WHERE a.deleted_at IS NULL AND (e.id IS NOT NULL OR d.id IS NOT NULL)';
 
 String sha256Hex(List<int> bytes) => [
   for (final b in const DartSha256().hashSync(bytes).bytes)

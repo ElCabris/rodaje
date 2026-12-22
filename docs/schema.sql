@@ -289,18 +289,65 @@ CREATE TABLE market_comparables (
   hlc TEXT NOT NULL, device_id TEXT NOT NULL
 ) STRICT;
 
+-- ───────────── Documentos y multas de cada moto ─────────────
+
+-- Documentos periódicos. El tipo es un código del perfil regional ('soat' y
+-- 'rtm' en Colombia) o 'custom': la base no conoce ningún país.
+CREATE TABLE vehicle_documents (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  doc_type TEXT NOT NULL CHECK (doc_type GLOB '[a-z]*' AND doc_type NOT GLOB '*[^a-z0-9_]*' AND length(doc_type) <= 32),
+  custom_name TEXT,                                   -- solo en 'custom'
+  valid_from TEXT CHECK (valid_from IS date(valid_from)),   -- desde que cubre; la expedición si no dice otra
+  expires_on TEXT CHECK (expires_on IS date(expires_on)),   -- último día que cubre, incluido
+  reference TEXT,                                     -- SENSIBLE: número de póliza o de certificado
+  issuer TEXT,                                        -- aseguradora, CDA...
+  note TEXT,                                          -- SENSIBLE
+  cost_line_id TEXT REFERENCES cost_lines(id),        -- el dinero vive en cost_lines, no aquí
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK (valid_from IS NOT NULL OR expires_on IS NOT NULL),
+  CHECK (valid_from IS NULL OR expires_on IS NULL OR expires_on >= valid_from),
+  CHECK (doc_type <> 'custom' OR coalesce(length(trim(custom_name)), 0) > 0)
+) STRICT;
+CREATE INDEX ix_documents_vehicle ON vehicle_documents(vehicle_id, doc_type) WHERE deleted_at IS NULL;
+
+-- Multas y comparendos, anotados por el usuario. Lo pagado vive en cost_lines
+-- (categoría 'fine'); aquí queda el valor nominal y el estado.
+CREATE TABLE vehicle_fines (
+  id TEXT PRIMARY KEY,
+  vehicle_id TEXT NOT NULL REFERENCES vehicles(id),
+  issued_on TEXT NOT NULL CHECK (issued_on IS date(issued_on)),   -- fecha del comparendo
+  infraction TEXT,                                    -- código o motivo
+  reference TEXT,                                     -- SENSIBLE: número de comparendo u orden
+  amount_minor INTEGER CHECK (amount_minor >= 0),     -- valor nominal
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','disputed','voided')),
+  paid_on TEXT CHECK (paid_on IS date(paid_on)),
+  cost_line_id TEXT REFERENCES cost_lines(id),
+  note TEXT,                                          -- SENSIBLE
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  CHECK ((status = 'paid') = (paid_on IS NOT NULL)),
+  CHECK (status = 'paid' OR cost_line_id IS NULL),
+  CHECK (paid_on IS NULL OR paid_on >= issued_on)
+) STRICT;
+CREATE INDEX ix_fines_vehicle ON vehicle_fines(vehicle_id, status) WHERE deleted_at IS NULL;
+
 -- ───────────── Adjuntos, auditoría y sincronización ─────────────
 
+-- De un registro o de un documento, nunca de los dos.
 CREATE TABLE attachments (
   id TEXT PRIMARY KEY,
-  entry_id TEXT NOT NULL REFERENCES entries(id),
+  entry_id TEXT REFERENCES entries(id),
   sha256 TEXT NOT NULL CHECK (length(sha256) = 64),   -- el archivo se guarda con este nombre
   mime TEXT NOT NULL,
   bytes INTEGER NOT NULL CHECK (bytes > 0),
   kind TEXT NOT NULL CHECK (kind IN ('photo','receipt','document')),
   is_sensitive INTEGER NOT NULL DEFAULT 1 CHECK (is_sensitive IN (0,1)),
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
-  hlc TEXT NOT NULL, device_id TEXT NOT NULL
+  hlc TEXT NOT NULL, device_id TEXT NOT NULL,
+  document_id TEXT REFERENCES vehicle_documents(id),  -- al final: la versión 3 la añadió
+  CHECK ((entry_id IS NULL) <> (document_id IS NULL))
 ) STRICT;
 
 -- Auditoría y cola de salida a la vez. Se escribe en la misma transacción que el cambio.

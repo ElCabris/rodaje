@@ -4422,6 +4422,2094 @@ class VTimeline extends ViewInfo<VTimeline, VTimelineData>
   };
 }
 
+class ExpenseCategories extends Table
+    with TableInfo<ExpenseCategories, ExpenseCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ExpenseCategories(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'PRIMARY KEY',
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _costGroupMeta = const VerificationMeta(
+    'costGroup',
+  );
+  late final GeneratedColumn<String> costGroup = GeneratedColumn<String>(
+    'cost_group',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (cost_group IN (\'fuel\', \'maintenance\', \'operation\', \'ownership\'))',
+  );
+  static const VerificationMeta _isBuiltinMeta = const VerificationMeta(
+    'isBuiltin',
+  );
+  late final GeneratedColumn<int> isBuiltin = GeneratedColumn<int>(
+    'is_builtin',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_builtin IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, name, costGroup, isBuiltin];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('cost_group')) {
+      context.handle(
+        _costGroupMeta,
+        costGroup.isAcceptableOrUnknown(data['cost_group']!, _costGroupMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_costGroupMeta);
+    }
+    if (data.containsKey('is_builtin')) {
+      context.handle(
+        _isBuiltinMeta,
+        isBuiltin.isAcceptableOrUnknown(data['is_builtin']!, _isBuiltinMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  ExpenseCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseCategory(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      costGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cost_group'],
+      )!,
+      isBuiltin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_builtin'],
+      )!,
+    );
+  }
+
+  @override
+  ExpenseCategories createAlias(String alias) {
+    return ExpenseCategories(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ExpenseCategory extends DataClass implements Insertable<ExpenseCategory> {
+  final String code;
+  final String name;
+  final String costGroup;
+  final int isBuiltin;
+  const ExpenseCategory({
+    required this.code,
+    required this.name,
+    required this.costGroup,
+    required this.isBuiltin,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['cost_group'] = Variable<String>(costGroup);
+    map['is_builtin'] = Variable<int>(isBuiltin);
+    return map;
+  }
+
+  ExpenseCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseCategoriesCompanion(
+      code: Value(code),
+      name: Value(name),
+      costGroup: Value(costGroup),
+      isBuiltin: Value(isBuiltin),
+    );
+  }
+
+  factory ExpenseCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseCategory(
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      costGroup: serializer.fromJson<String>(json['cost_group']),
+      isBuiltin: serializer.fromJson<int>(json['is_builtin']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'cost_group': serializer.toJson<String>(costGroup),
+      'is_builtin': serializer.toJson<int>(isBuiltin),
+    };
+  }
+
+  ExpenseCategory copyWith({
+    String? code,
+    String? name,
+    String? costGroup,
+    int? isBuiltin,
+  }) => ExpenseCategory(
+    code: code ?? this.code,
+    name: name ?? this.name,
+    costGroup: costGroup ?? this.costGroup,
+    isBuiltin: isBuiltin ?? this.isBuiltin,
+  );
+  ExpenseCategory copyWithCompanion(ExpenseCategoriesCompanion data) {
+    return ExpenseCategory(
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      costGroup: data.costGroup.present ? data.costGroup.value : this.costGroup,
+      isBuiltin: data.isBuiltin.present ? data.isBuiltin.value : this.isBuiltin,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseCategory(')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('costGroup: $costGroup, ')
+          ..write('isBuiltin: $isBuiltin')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(code, name, costGroup, isBuiltin);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseCategory &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.costGroup == this.costGroup &&
+          other.isBuiltin == this.isBuiltin);
+}
+
+class ExpenseCategoriesCompanion extends UpdateCompanion<ExpenseCategory> {
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> costGroup;
+  final Value<int> isBuiltin;
+  final Value<int> rowid;
+  const ExpenseCategoriesCompanion({
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.costGroup = const Value.absent(),
+    this.isBuiltin = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExpenseCategoriesCompanion.insert({
+    required String code,
+    required String name,
+    required String costGroup,
+    this.isBuiltin = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       name = Value(name),
+       costGroup = Value(costGroup);
+  static Insertable<ExpenseCategory> custom({
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? costGroup,
+    Expression<int>? isBuiltin,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (costGroup != null) 'cost_group': costGroup,
+      if (isBuiltin != null) 'is_builtin': isBuiltin,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExpenseCategoriesCompanion copyWith({
+    Value<String>? code,
+    Value<String>? name,
+    Value<String>? costGroup,
+    Value<int>? isBuiltin,
+    Value<int>? rowid,
+  }) {
+    return ExpenseCategoriesCompanion(
+      code: code ?? this.code,
+      name: name ?? this.name,
+      costGroup: costGroup ?? this.costGroup,
+      isBuiltin: isBuiltin ?? this.isBuiltin,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (costGroup.present) {
+      map['cost_group'] = Variable<String>(costGroup.value);
+    }
+    if (isBuiltin.present) {
+      map['is_builtin'] = Variable<int>(isBuiltin.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseCategoriesCompanion(')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('costGroup: $costGroup, ')
+          ..write('isBuiltin: $isBuiltin, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class CostLines extends Table with TableInfo<CostLines, CostLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CostLines(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'PRIMARY KEY',
+  );
+  static const VerificationMeta _entryIdMeta = const VerificationMeta(
+    'entryId',
+  );
+  late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
+    'entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES entries(id)',
+  );
+  static const VerificationMeta _categoryCodeMeta = const VerificationMeta(
+    'categoryCode',
+  );
+  late final GeneratedColumn<String> categoryCode = GeneratedColumn<String>(
+    'category_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES expense_categories(code)',
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _isRefundMeta = const VerificationMeta(
+    'isRefund',
+  );
+  late final GeneratedColumn<int> isRefund = GeneratedColumn<int>(
+    'is_refund',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_refund IN (0, 1))',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
+    'recurrence',
+  );
+  late final GeneratedColumn<String> recurrence = GeneratedColumn<String>(
+    'recurrence',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL DEFAULT \'recurring\' CHECK (recurrence IN (\'recurring\', \'extraordinary\'))',
+    defaultValue: const CustomExpression('\'recurring\''),
+  );
+  static const VerificationMeta _accrualFromMeta = const VerificationMeta(
+    'accrualFrom',
+  );
+  late final GeneratedColumn<String> accrualFrom = GeneratedColumn<String>(
+    'accrual_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (accrual_from IS date(accrual_from))',
+  );
+  static const VerificationMeta _accrualToMeta = const VerificationMeta(
+    'accrualTo',
+  );
+  late final GeneratedColumn<String> accrualTo = GeneratedColumn<String>(
+    'accrual_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (accrual_to IS date(accrual_to))',
+  );
+  static const VerificationMeta _accrualDistanceMMeta = const VerificationMeta(
+    'accrualDistanceM',
+  );
+  late final GeneratedColumn<int> accrualDistanceM = GeneratedColumn<int>(
+    'accrual_distance_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (accrual_distance_m > 0)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    entryId,
+    categoryCode,
+    description,
+    amountMinor,
+    isRefund,
+    recurrence,
+    accrualFrom,
+    accrualTo,
+    accrualDistanceM,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cost_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CostLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('entry_id')) {
+      context.handle(
+        _entryIdMeta,
+        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('category_code')) {
+      context.handle(
+        _categoryCodeMeta,
+        categoryCode.isAcceptableOrUnknown(
+          data['category_code']!,
+          _categoryCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryCodeMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('is_refund')) {
+      context.handle(
+        _isRefundMeta,
+        isRefund.isAcceptableOrUnknown(data['is_refund']!, _isRefundMeta),
+      );
+    }
+    if (data.containsKey('recurrence')) {
+      context.handle(
+        _recurrenceMeta,
+        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
+      );
+    }
+    if (data.containsKey('accrual_from')) {
+      context.handle(
+        _accrualFromMeta,
+        accrualFrom.isAcceptableOrUnknown(
+          data['accrual_from']!,
+          _accrualFromMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accrual_to')) {
+      context.handle(
+        _accrualToMeta,
+        accrualTo.isAcceptableOrUnknown(data['accrual_to']!, _accrualToMeta),
+      );
+    }
+    if (data.containsKey('accrual_distance_m')) {
+      context.handle(
+        _accrualDistanceMMeta,
+        accrualDistanceM.isAcceptableOrUnknown(
+          data['accrual_distance_m']!,
+          _accrualDistanceMMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CostLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CostLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      entryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entry_id'],
+      )!,
+      categoryCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_code'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      isRefund: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_refund'],
+      )!,
+      recurrence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recurrence'],
+      )!,
+      accrualFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accrual_from'],
+      ),
+      accrualTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accrual_to'],
+      ),
+      accrualDistanceM: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accrual_distance_m'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  CostLines createAlias(String alias) {
+    return CostLines(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'CHECK ((is_refund = 0 AND amount_minor >= 0) OR (is_refund = 1 AND amount_minor < 0))',
+    'CHECK ((accrual_from IS NULL) = (accrual_to IS NULL))',
+    'CHECK (accrual_from IS NULL OR accrual_to > accrual_from)',
+    'CHECK (accrual_from IS NULL OR accrual_distance_m IS NULL)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CostLine extends DataClass implements Insertable<CostLine> {
+  final String id;
+  final String entryId;
+  final String categoryCode;
+  final String? description;
+  final int amountMinor;
+  final int isRefund;
+  final String recurrence;
+  final String? accrualFrom;
+
+  /// prorrateo por tiempo: [from, to)
+  final String? accrualTo;
+  final int? accrualDistanceM;
+
+  /// prorrateo por distancia
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String hlc;
+  final String deviceId;
+  const CostLine({
+    required this.id,
+    required this.entryId,
+    required this.categoryCode,
+    this.description,
+    required this.amountMinor,
+    required this.isRefund,
+    required this.recurrence,
+    this.accrualFrom,
+    this.accrualTo,
+    this.accrualDistanceM,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.hlc,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['entry_id'] = Variable<String>(entryId);
+    map['category_code'] = Variable<String>(categoryCode);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['is_refund'] = Variable<int>(isRefund);
+    map['recurrence'] = Variable<String>(recurrence);
+    if (!nullToAbsent || accrualFrom != null) {
+      map['accrual_from'] = Variable<String>(accrualFrom);
+    }
+    if (!nullToAbsent || accrualTo != null) {
+      map['accrual_to'] = Variable<String>(accrualTo);
+    }
+    if (!nullToAbsent || accrualDistanceM != null) {
+      map['accrual_distance_m'] = Variable<int>(accrualDistanceM);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  CostLinesCompanion toCompanion(bool nullToAbsent) {
+    return CostLinesCompanion(
+      id: Value(id),
+      entryId: Value(entryId),
+      categoryCode: Value(categoryCode),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      amountMinor: Value(amountMinor),
+      isRefund: Value(isRefund),
+      recurrence: Value(recurrence),
+      accrualFrom: accrualFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accrualFrom),
+      accrualTo: accrualTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accrualTo),
+      accrualDistanceM: accrualDistanceM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accrualDistanceM),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory CostLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CostLine(
+      id: serializer.fromJson<String>(json['id']),
+      entryId: serializer.fromJson<String>(json['entry_id']),
+      categoryCode: serializer.fromJson<String>(json['category_code']),
+      description: serializer.fromJson<String?>(json['description']),
+      amountMinor: serializer.fromJson<int>(json['amount_minor']),
+      isRefund: serializer.fromJson<int>(json['is_refund']),
+      recurrence: serializer.fromJson<String>(json['recurrence']),
+      accrualFrom: serializer.fromJson<String?>(json['accrual_from']),
+      accrualTo: serializer.fromJson<String?>(json['accrual_to']),
+      accrualDistanceM: serializer.fromJson<int?>(json['accrual_distance_m']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+      deletedAt: serializer.fromJson<int?>(json['deleted_at']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'entry_id': serializer.toJson<String>(entryId),
+      'category_code': serializer.toJson<String>(categoryCode),
+      'description': serializer.toJson<String?>(description),
+      'amount_minor': serializer.toJson<int>(amountMinor),
+      'is_refund': serializer.toJson<int>(isRefund),
+      'recurrence': serializer.toJson<String>(recurrence),
+      'accrual_from': serializer.toJson<String?>(accrualFrom),
+      'accrual_to': serializer.toJson<String?>(accrualTo),
+      'accrual_distance_m': serializer.toJson<int?>(accrualDistanceM),
+      'created_at': serializer.toJson<int>(createdAt),
+      'updated_at': serializer.toJson<int>(updatedAt),
+      'deleted_at': serializer.toJson<int?>(deletedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'device_id': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  CostLine copyWith({
+    String? id,
+    String? entryId,
+    String? categoryCode,
+    Value<String?> description = const Value.absent(),
+    int? amountMinor,
+    int? isRefund,
+    String? recurrence,
+    Value<String?> accrualFrom = const Value.absent(),
+    Value<String?> accrualTo = const Value.absent(),
+    Value<int?> accrualDistanceM = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? hlc,
+    String? deviceId,
+  }) => CostLine(
+    id: id ?? this.id,
+    entryId: entryId ?? this.entryId,
+    categoryCode: categoryCode ?? this.categoryCode,
+    description: description.present ? description.value : this.description,
+    amountMinor: amountMinor ?? this.amountMinor,
+    isRefund: isRefund ?? this.isRefund,
+    recurrence: recurrence ?? this.recurrence,
+    accrualFrom: accrualFrom.present ? accrualFrom.value : this.accrualFrom,
+    accrualTo: accrualTo.present ? accrualTo.value : this.accrualTo,
+    accrualDistanceM: accrualDistanceM.present
+        ? accrualDistanceM.value
+        : this.accrualDistanceM,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  CostLine copyWithCompanion(CostLinesCompanion data) {
+    return CostLine(
+      id: data.id.present ? data.id.value : this.id,
+      entryId: data.entryId.present ? data.entryId.value : this.entryId,
+      categoryCode: data.categoryCode.present
+          ? data.categoryCode.value
+          : this.categoryCode,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      isRefund: data.isRefund.present ? data.isRefund.value : this.isRefund,
+      recurrence: data.recurrence.present
+          ? data.recurrence.value
+          : this.recurrence,
+      accrualFrom: data.accrualFrom.present
+          ? data.accrualFrom.value
+          : this.accrualFrom,
+      accrualTo: data.accrualTo.present ? data.accrualTo.value : this.accrualTo,
+      accrualDistanceM: data.accrualDistanceM.present
+          ? data.accrualDistanceM.value
+          : this.accrualDistanceM,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CostLine(')
+          ..write('id: $id, ')
+          ..write('entryId: $entryId, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('description: $description, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('isRefund: $isRefund, ')
+          ..write('recurrence: $recurrence, ')
+          ..write('accrualFrom: $accrualFrom, ')
+          ..write('accrualTo: $accrualTo, ')
+          ..write('accrualDistanceM: $accrualDistanceM, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    entryId,
+    categoryCode,
+    description,
+    amountMinor,
+    isRefund,
+    recurrence,
+    accrualFrom,
+    accrualTo,
+    accrualDistanceM,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CostLine &&
+          other.id == this.id &&
+          other.entryId == this.entryId &&
+          other.categoryCode == this.categoryCode &&
+          other.description == this.description &&
+          other.amountMinor == this.amountMinor &&
+          other.isRefund == this.isRefund &&
+          other.recurrence == this.recurrence &&
+          other.accrualFrom == this.accrualFrom &&
+          other.accrualTo == this.accrualTo &&
+          other.accrualDistanceM == this.accrualDistanceM &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId);
+}
+
+class CostLinesCompanion extends UpdateCompanion<CostLine> {
+  final Value<String> id;
+  final Value<String> entryId;
+  final Value<String> categoryCode;
+  final Value<String?> description;
+  final Value<int> amountMinor;
+  final Value<int> isRefund;
+  final Value<String> recurrence;
+  final Value<String?> accrualFrom;
+  final Value<String?> accrualTo;
+  final Value<int?> accrualDistanceM;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const CostLinesCompanion({
+    this.id = const Value.absent(),
+    this.entryId = const Value.absent(),
+    this.categoryCode = const Value.absent(),
+    this.description = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.isRefund = const Value.absent(),
+    this.recurrence = const Value.absent(),
+    this.accrualFrom = const Value.absent(),
+    this.accrualTo = const Value.absent(),
+    this.accrualDistanceM = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CostLinesCompanion.insert({
+    required String id,
+    required String entryId,
+    required String categoryCode,
+    this.description = const Value.absent(),
+    required int amountMinor,
+    this.isRefund = const Value.absent(),
+    this.recurrence = const Value.absent(),
+    this.accrualFrom = const Value.absent(),
+    this.accrualTo = const Value.absent(),
+    this.accrualDistanceM = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String hlc,
+    required String deviceId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       entryId = Value(entryId),
+       categoryCode = Value(categoryCode),
+       amountMinor = Value(amountMinor),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId);
+  static Insertable<CostLine> custom({
+    Expression<String>? id,
+    Expression<String>? entryId,
+    Expression<String>? categoryCode,
+    Expression<String>? description,
+    Expression<int>? amountMinor,
+    Expression<int>? isRefund,
+    Expression<String>? recurrence,
+    Expression<String>? accrualFrom,
+    Expression<String>? accrualTo,
+    Expression<int>? accrualDistanceM,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entryId != null) 'entry_id': entryId,
+      if (categoryCode != null) 'category_code': categoryCode,
+      if (description != null) 'description': description,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (isRefund != null) 'is_refund': isRefund,
+      if (recurrence != null) 'recurrence': recurrence,
+      if (accrualFrom != null) 'accrual_from': accrualFrom,
+      if (accrualTo != null) 'accrual_to': accrualTo,
+      if (accrualDistanceM != null) 'accrual_distance_m': accrualDistanceM,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CostLinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? entryId,
+    Value<String>? categoryCode,
+    Value<String?>? description,
+    Value<int>? amountMinor,
+    Value<int>? isRefund,
+    Value<String>? recurrence,
+    Value<String?>? accrualFrom,
+    Value<String?>? accrualTo,
+    Value<int?>? accrualDistanceM,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return CostLinesCompanion(
+      id: id ?? this.id,
+      entryId: entryId ?? this.entryId,
+      categoryCode: categoryCode ?? this.categoryCode,
+      description: description ?? this.description,
+      amountMinor: amountMinor ?? this.amountMinor,
+      isRefund: isRefund ?? this.isRefund,
+      recurrence: recurrence ?? this.recurrence,
+      accrualFrom: accrualFrom ?? this.accrualFrom,
+      accrualTo: accrualTo ?? this.accrualTo,
+      accrualDistanceM: accrualDistanceM ?? this.accrualDistanceM,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (entryId.present) {
+      map['entry_id'] = Variable<String>(entryId.value);
+    }
+    if (categoryCode.present) {
+      map['category_code'] = Variable<String>(categoryCode.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (isRefund.present) {
+      map['is_refund'] = Variable<int>(isRefund.value);
+    }
+    if (recurrence.present) {
+      map['recurrence'] = Variable<String>(recurrence.value);
+    }
+    if (accrualFrom.present) {
+      map['accrual_from'] = Variable<String>(accrualFrom.value);
+    }
+    if (accrualTo.present) {
+      map['accrual_to'] = Variable<String>(accrualTo.value);
+    }
+    if (accrualDistanceM.present) {
+      map['accrual_distance_m'] = Variable<int>(accrualDistanceM.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CostLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('entryId: $entryId, ')
+          ..write('categoryCode: $categoryCode, ')
+          ..write('description: $description, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('isRefund: $isRefund, ')
+          ..write('recurrence: $recurrence, ')
+          ..write('accrualFrom: $accrualFrom, ')
+          ..write('accrualTo: $accrualTo, ')
+          ..write('accrualDistanceM: $accrualDistanceM, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class VehicleDocuments extends Table
+    with TableInfo<VehicleDocuments, VehicleDocument> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  VehicleDocuments(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'PRIMARY KEY',
+  );
+  static const VerificationMeta _vehicleIdMeta = const VerificationMeta(
+    'vehicleId',
+  );
+  late final GeneratedColumn<String> vehicleId = GeneratedColumn<String>(
+    'vehicle_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES vehicles(id)',
+  );
+  static const VerificationMeta _docTypeMeta = const VerificationMeta(
+    'docType',
+  );
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (doc_type GLOB \'[a-z]*\' AND doc_type NOT GLOB \'*[^a-z0-9_]*\' AND length(doc_type) <= 32)',
+  );
+  static const VerificationMeta _customNameMeta = const VerificationMeta(
+    'customName',
+  );
+  late final GeneratedColumn<String> customName = GeneratedColumn<String>(
+    'custom_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  late final GeneratedColumn<String> validFrom = GeneratedColumn<String>(
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (valid_from IS date(valid_from))',
+  );
+  static const VerificationMeta _expiresOnMeta = const VerificationMeta(
+    'expiresOn',
+  );
+  late final GeneratedColumn<String> expiresOn = GeneratedColumn<String>(
+    'expires_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (expires_on IS date(expires_on))',
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _issuerMeta = const VerificationMeta('issuer');
+  late final GeneratedColumn<String> issuer = GeneratedColumn<String>(
+    'issuer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _costLineIdMeta = const VerificationMeta(
+    'costLineId',
+  );
+  late final GeneratedColumn<String> costLineId = GeneratedColumn<String>(
+    'cost_line_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES cost_lines(id)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    vehicleId,
+    docType,
+    customName,
+    validFrom,
+    expiresOn,
+    reference,
+    issuer,
+    note,
+    costLineId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vehicle_documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VehicleDocument> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('vehicle_id')) {
+      context.handle(
+        _vehicleIdMeta,
+        vehicleId.isAcceptableOrUnknown(data['vehicle_id']!, _vehicleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vehicleIdMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(
+        _docTypeMeta,
+        docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docTypeMeta);
+    }
+    if (data.containsKey('custom_name')) {
+      context.handle(
+        _customNameMeta,
+        customName.isAcceptableOrUnknown(data['custom_name']!, _customNameMeta),
+      );
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    }
+    if (data.containsKey('expires_on')) {
+      context.handle(
+        _expiresOnMeta,
+        expiresOn.isAcceptableOrUnknown(data['expires_on']!, _expiresOnMeta),
+      );
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('issuer')) {
+      context.handle(
+        _issuerMeta,
+        issuer.isAcceptableOrUnknown(data['issuer']!, _issuerMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('cost_line_id')) {
+      context.handle(
+        _costLineIdMeta,
+        costLineId.isAcceptableOrUnknown(
+          data['cost_line_id']!,
+          _costLineIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VehicleDocument map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VehicleDocument(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      vehicleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vehicle_id'],
+      )!,
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
+      )!,
+      customName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_name'],
+      ),
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valid_from'],
+      ),
+      expiresOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expires_on'],
+      ),
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      issuer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}issuer'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      costLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cost_line_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  VehicleDocuments createAlias(String alias) {
+    return VehicleDocuments(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'CHECK (valid_from IS NOT NULL OR expires_on IS NOT NULL)',
+    'CHECK (valid_from IS NULL OR expires_on IS NULL OR expires_on >= valid_from)',
+    'CHECK (doc_type <> \'custom\' OR coalesce(length(trim(custom_name)), 0) > 0)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class VehicleDocument extends DataClass implements Insertable<VehicleDocument> {
+  final String id;
+  final String vehicleId;
+  final String docType;
+  final String? customName;
+
+  /// solo en 'custom'
+  final String? validFrom;
+
+  /// desde que cubre; la expedición si no dice otra
+  final String? expiresOn;
+
+  /// último día que cubre, incluido
+  final String? reference;
+
+  /// SENSIBLE: número de póliza o de certificado
+  final String? issuer;
+
+  /// aseguradora, CDA...
+  final String? note;
+
+  /// SENSIBLE
+  final String? costLineId;
+
+  /// el dinero vive en cost_lines, no aquí
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String hlc;
+  final String deviceId;
+  const VehicleDocument({
+    required this.id,
+    required this.vehicleId,
+    required this.docType,
+    this.customName,
+    this.validFrom,
+    this.expiresOn,
+    this.reference,
+    this.issuer,
+    this.note,
+    this.costLineId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.hlc,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['vehicle_id'] = Variable<String>(vehicleId);
+    map['doc_type'] = Variable<String>(docType);
+    if (!nullToAbsent || customName != null) {
+      map['custom_name'] = Variable<String>(customName);
+    }
+    if (!nullToAbsent || validFrom != null) {
+      map['valid_from'] = Variable<String>(validFrom);
+    }
+    if (!nullToAbsent || expiresOn != null) {
+      map['expires_on'] = Variable<String>(expiresOn);
+    }
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || issuer != null) {
+      map['issuer'] = Variable<String>(issuer);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || costLineId != null) {
+      map['cost_line_id'] = Variable<String>(costLineId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  VehicleDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return VehicleDocumentsCompanion(
+      id: Value(id),
+      vehicleId: Value(vehicleId),
+      docType: Value(docType),
+      customName: customName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customName),
+      validFrom: validFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validFrom),
+      expiresOn: expiresOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresOn),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      issuer: issuer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(issuer),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      costLineId: costLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costLineId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory VehicleDocument.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VehicleDocument(
+      id: serializer.fromJson<String>(json['id']),
+      vehicleId: serializer.fromJson<String>(json['vehicle_id']),
+      docType: serializer.fromJson<String>(json['doc_type']),
+      customName: serializer.fromJson<String?>(json['custom_name']),
+      validFrom: serializer.fromJson<String?>(json['valid_from']),
+      expiresOn: serializer.fromJson<String?>(json['expires_on']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      issuer: serializer.fromJson<String?>(json['issuer']),
+      note: serializer.fromJson<String?>(json['note']),
+      costLineId: serializer.fromJson<String?>(json['cost_line_id']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+      deletedAt: serializer.fromJson<int?>(json['deleted_at']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'vehicle_id': serializer.toJson<String>(vehicleId),
+      'doc_type': serializer.toJson<String>(docType),
+      'custom_name': serializer.toJson<String?>(customName),
+      'valid_from': serializer.toJson<String?>(validFrom),
+      'expires_on': serializer.toJson<String?>(expiresOn),
+      'reference': serializer.toJson<String?>(reference),
+      'issuer': serializer.toJson<String?>(issuer),
+      'note': serializer.toJson<String?>(note),
+      'cost_line_id': serializer.toJson<String?>(costLineId),
+      'created_at': serializer.toJson<int>(createdAt),
+      'updated_at': serializer.toJson<int>(updatedAt),
+      'deleted_at': serializer.toJson<int?>(deletedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'device_id': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  VehicleDocument copyWith({
+    String? id,
+    String? vehicleId,
+    String? docType,
+    Value<String?> customName = const Value.absent(),
+    Value<String?> validFrom = const Value.absent(),
+    Value<String?> expiresOn = const Value.absent(),
+    Value<String?> reference = const Value.absent(),
+    Value<String?> issuer = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    Value<String?> costLineId = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? hlc,
+    String? deviceId,
+  }) => VehicleDocument(
+    id: id ?? this.id,
+    vehicleId: vehicleId ?? this.vehicleId,
+    docType: docType ?? this.docType,
+    customName: customName.present ? customName.value : this.customName,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    expiresOn: expiresOn.present ? expiresOn.value : this.expiresOn,
+    reference: reference.present ? reference.value : this.reference,
+    issuer: issuer.present ? issuer.value : this.issuer,
+    note: note.present ? note.value : this.note,
+    costLineId: costLineId.present ? costLineId.value : this.costLineId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  VehicleDocument copyWithCompanion(VehicleDocumentsCompanion data) {
+    return VehicleDocument(
+      id: data.id.present ? data.id.value : this.id,
+      vehicleId: data.vehicleId.present ? data.vehicleId.value : this.vehicleId,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      customName: data.customName.present
+          ? data.customName.value
+          : this.customName,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      expiresOn: data.expiresOn.present ? data.expiresOn.value : this.expiresOn,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      issuer: data.issuer.present ? data.issuer.value : this.issuer,
+      note: data.note.present ? data.note.value : this.note,
+      costLineId: data.costLineId.present
+          ? data.costLineId.value
+          : this.costLineId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VehicleDocument(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('docType: $docType, ')
+          ..write('customName: $customName, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('reference: $reference, ')
+          ..write('issuer: $issuer, ')
+          ..write('note: $note, ')
+          ..write('costLineId: $costLineId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    vehicleId,
+    docType,
+    customName,
+    validFrom,
+    expiresOn,
+    reference,
+    issuer,
+    note,
+    costLineId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VehicleDocument &&
+          other.id == this.id &&
+          other.vehicleId == this.vehicleId &&
+          other.docType == this.docType &&
+          other.customName == this.customName &&
+          other.validFrom == this.validFrom &&
+          other.expiresOn == this.expiresOn &&
+          other.reference == this.reference &&
+          other.issuer == this.issuer &&
+          other.note == this.note &&
+          other.costLineId == this.costLineId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId);
+}
+
+class VehicleDocumentsCompanion extends UpdateCompanion<VehicleDocument> {
+  final Value<String> id;
+  final Value<String> vehicleId;
+  final Value<String> docType;
+  final Value<String?> customName;
+  final Value<String?> validFrom;
+  final Value<String?> expiresOn;
+  final Value<String?> reference;
+  final Value<String?> issuer;
+  final Value<String?> note;
+  final Value<String?> costLineId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const VehicleDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.vehicleId = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.customName = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.expiresOn = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.issuer = const Value.absent(),
+    this.note = const Value.absent(),
+    this.costLineId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VehicleDocumentsCompanion.insert({
+    required String id,
+    required String vehicleId,
+    required String docType,
+    this.customName = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.expiresOn = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.issuer = const Value.absent(),
+    this.note = const Value.absent(),
+    this.costLineId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String hlc,
+    required String deviceId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       vehicleId = Value(vehicleId),
+       docType = Value(docType),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId);
+  static Insertable<VehicleDocument> custom({
+    Expression<String>? id,
+    Expression<String>? vehicleId,
+    Expression<String>? docType,
+    Expression<String>? customName,
+    Expression<String>? validFrom,
+    Expression<String>? expiresOn,
+    Expression<String>? reference,
+    Expression<String>? issuer,
+    Expression<String>? note,
+    Expression<String>? costLineId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (vehicleId != null) 'vehicle_id': vehicleId,
+      if (docType != null) 'doc_type': docType,
+      if (customName != null) 'custom_name': customName,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (expiresOn != null) 'expires_on': expiresOn,
+      if (reference != null) 'reference': reference,
+      if (issuer != null) 'issuer': issuer,
+      if (note != null) 'note': note,
+      if (costLineId != null) 'cost_line_id': costLineId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VehicleDocumentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? vehicleId,
+    Value<String>? docType,
+    Value<String?>? customName,
+    Value<String?>? validFrom,
+    Value<String?>? expiresOn,
+    Value<String?>? reference,
+    Value<String?>? issuer,
+    Value<String?>? note,
+    Value<String?>? costLineId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return VehicleDocumentsCompanion(
+      id: id ?? this.id,
+      vehicleId: vehicleId ?? this.vehicleId,
+      docType: docType ?? this.docType,
+      customName: customName ?? this.customName,
+      validFrom: validFrom ?? this.validFrom,
+      expiresOn: expiresOn ?? this.expiresOn,
+      reference: reference ?? this.reference,
+      issuer: issuer ?? this.issuer,
+      note: note ?? this.note,
+      costLineId: costLineId ?? this.costLineId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (vehicleId.present) {
+      map['vehicle_id'] = Variable<String>(vehicleId.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
+    }
+    if (customName.present) {
+      map['custom_name'] = Variable<String>(customName.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<String>(validFrom.value);
+    }
+    if (expiresOn.present) {
+      map['expires_on'] = Variable<String>(expiresOn.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (issuer.present) {
+      map['issuer'] = Variable<String>(issuer.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (costLineId.present) {
+      map['cost_line_id'] = Variable<String>(costLineId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VehicleDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('docType: $docType, ')
+          ..write('customName: $customName, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('expiresOn: $expiresOn, ')
+          ..write('reference: $reference, ')
+          ..write('issuer: $issuer, ')
+          ..write('note: $note, ')
+          ..write('costLineId: $costLineId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Attachments extends Table with TableInfo<Attachments, Attachment> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -4442,10 +6530,10 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
   late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
     'entry_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES entries(id)',
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES entries(id)',
   );
   static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
   late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
@@ -4549,6 +6637,17 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES vehicle_documents(id)',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4563,6 +6662,7 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
     deletedAt,
     hlc,
     deviceId,
+    documentId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4586,8 +6686,6 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
         _entryIdMeta,
         entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_entryIdMeta);
     }
     if (data.containsKey('sha256')) {
       context.handle(
@@ -4668,6 +6766,12 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
     } else if (isInserting) {
       context.missing(_deviceIdMeta);
     }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
     return context;
   }
 
@@ -4684,7 +6788,7 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
       entryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}entry_id'],
-      )!,
+      ),
       sha256: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sha256'],
@@ -4725,6 +6829,10 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_id'],
+      ),
     );
   }
 
@@ -4736,12 +6844,16 @@ class Attachments extends Table with TableInfo<Attachments, Attachment> {
   @override
   bool get isStrict => true;
   @override
+  List<String> get customConstraints => const [
+    'CHECK ((entry_id IS NULL) <> (document_id IS NULL))',
+  ];
+  @override
   bool get dontWriteConstraints => true;
 }
 
 class Attachment extends DataClass implements Insertable<Attachment> {
   final String id;
-  final String entryId;
+  final String? entryId;
   final String sha256;
 
   /// el archivo se guarda con este nombre
@@ -4754,9 +6866,10 @@ class Attachment extends DataClass implements Insertable<Attachment> {
   final int? deletedAt;
   final String hlc;
   final String deviceId;
+  final String? documentId;
   const Attachment({
     required this.id,
-    required this.entryId,
+    this.entryId,
     required this.sha256,
     required this.mime,
     required this.bytes,
@@ -4767,12 +6880,15 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     this.deletedAt,
     required this.hlc,
     required this.deviceId,
+    this.documentId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['entry_id'] = Variable<String>(entryId);
+    if (!nullToAbsent || entryId != null) {
+      map['entry_id'] = Variable<String>(entryId);
+    }
     map['sha256'] = Variable<String>(sha256);
     map['mime'] = Variable<String>(mime);
     map['bytes'] = Variable<int>(bytes);
@@ -4785,13 +6901,18 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     }
     map['hlc'] = Variable<String>(hlc);
     map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || documentId != null) {
+      map['document_id'] = Variable<String>(documentId);
+    }
     return map;
   }
 
   AttachmentsCompanion toCompanion(bool nullToAbsent) {
     return AttachmentsCompanion(
       id: Value(id),
-      entryId: Value(entryId),
+      entryId: entryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entryId),
       sha256: Value(sha256),
       mime: Value(mime),
       bytes: Value(bytes),
@@ -4804,6 +6925,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           : Value(deletedAt),
       hlc: Value(hlc),
       deviceId: Value(deviceId),
+      documentId: documentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(documentId),
     );
   }
 
@@ -4814,7 +6938,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Attachment(
       id: serializer.fromJson<String>(json['id']),
-      entryId: serializer.fromJson<String>(json['entry_id']),
+      entryId: serializer.fromJson<String?>(json['entry_id']),
       sha256: serializer.fromJson<String>(json['sha256']),
       mime: serializer.fromJson<String>(json['mime']),
       bytes: serializer.fromJson<int>(json['bytes']),
@@ -4825,6 +6949,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       deletedAt: serializer.fromJson<int?>(json['deleted_at']),
       hlc: serializer.fromJson<String>(json['hlc']),
       deviceId: serializer.fromJson<String>(json['device_id']),
+      documentId: serializer.fromJson<String?>(json['document_id']),
     );
   }
   @override
@@ -4832,7 +6957,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'entry_id': serializer.toJson<String>(entryId),
+      'entry_id': serializer.toJson<String?>(entryId),
       'sha256': serializer.toJson<String>(sha256),
       'mime': serializer.toJson<String>(mime),
       'bytes': serializer.toJson<int>(bytes),
@@ -4843,12 +6968,13 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       'deleted_at': serializer.toJson<int?>(deletedAt),
       'hlc': serializer.toJson<String>(hlc),
       'device_id': serializer.toJson<String>(deviceId),
+      'document_id': serializer.toJson<String?>(documentId),
     };
   }
 
   Attachment copyWith({
     String? id,
-    String? entryId,
+    Value<String?> entryId = const Value.absent(),
     String? sha256,
     String? mime,
     int? bytes,
@@ -4859,9 +6985,10 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     Value<int?> deletedAt = const Value.absent(),
     String? hlc,
     String? deviceId,
+    Value<String?> documentId = const Value.absent(),
   }) => Attachment(
     id: id ?? this.id,
-    entryId: entryId ?? this.entryId,
+    entryId: entryId.present ? entryId.value : this.entryId,
     sha256: sha256 ?? this.sha256,
     mime: mime ?? this.mime,
     bytes: bytes ?? this.bytes,
@@ -4872,6 +6999,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     hlc: hlc ?? this.hlc,
     deviceId: deviceId ?? this.deviceId,
+    documentId: documentId.present ? documentId.value : this.documentId,
   );
   Attachment copyWithCompanion(AttachmentsCompanion data) {
     return Attachment(
@@ -4889,6 +7017,9 @@ class Attachment extends DataClass implements Insertable<Attachment> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       hlc: data.hlc.present ? data.hlc.value : this.hlc,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
     );
   }
 
@@ -4906,7 +7037,8 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('hlc: $hlc, ')
-          ..write('deviceId: $deviceId')
+          ..write('deviceId: $deviceId, ')
+          ..write('documentId: $documentId')
           ..write(')'))
         .toString();
   }
@@ -4925,6 +7057,7 @@ class Attachment extends DataClass implements Insertable<Attachment> {
     deletedAt,
     hlc,
     deviceId,
+    documentId,
   );
   @override
   bool operator ==(Object other) =>
@@ -4941,12 +7074,13 @@ class Attachment extends DataClass implements Insertable<Attachment> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.hlc == this.hlc &&
-          other.deviceId == this.deviceId);
+          other.deviceId == this.deviceId &&
+          other.documentId == this.documentId);
 }
 
 class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   final Value<String> id;
-  final Value<String> entryId;
+  final Value<String?> entryId;
   final Value<String> sha256;
   final Value<String> mime;
   final Value<int> bytes;
@@ -4957,6 +7091,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   final Value<int?> deletedAt;
   final Value<String> hlc;
   final Value<String> deviceId;
+  final Value<String?> documentId;
   final Value<int> rowid;
   const AttachmentsCompanion({
     this.id = const Value.absent(),
@@ -4971,11 +7106,12 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.deletedAt = const Value.absent(),
     this.hlc = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.documentId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AttachmentsCompanion.insert({
     required String id,
-    required String entryId,
+    this.entryId = const Value.absent(),
     required String sha256,
     required String mime,
     required int bytes,
@@ -4986,9 +7122,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     this.deletedAt = const Value.absent(),
     required String hlc,
     required String deviceId,
+    this.documentId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       entryId = Value(entryId),
        sha256 = Value(sha256),
        mime = Value(mime),
        bytes = Value(bytes),
@@ -5010,6 +7146,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Expression<int>? deletedAt,
     Expression<String>? hlc,
     Expression<String>? deviceId,
+    Expression<String>? documentId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5025,13 +7162,14 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (hlc != null) 'hlc': hlc,
       if (deviceId != null) 'device_id': deviceId,
+      if (documentId != null) 'document_id': documentId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   AttachmentsCompanion copyWith({
     Value<String>? id,
-    Value<String>? entryId,
+    Value<String?>? entryId,
     Value<String>? sha256,
     Value<String>? mime,
     Value<int>? bytes,
@@ -5042,6 +7180,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     Value<int?>? deletedAt,
     Value<String>? hlc,
     Value<String>? deviceId,
+    Value<String?>? documentId,
     Value<int>? rowid,
   }) {
     return AttachmentsCompanion(
@@ -5057,6 +7196,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
       deletedAt: deletedAt ?? this.deletedAt,
       hlc: hlc ?? this.hlc,
       deviceId: deviceId ?? this.deviceId,
+      documentId: documentId ?? this.documentId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5100,6 +7240,9 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
     if (deviceId.present) {
       map['device_id'] = Variable<String>(deviceId.value);
     }
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5121,6 +7264,7 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
           ..write('deletedAt: $deletedAt, ')
           ..write('hlc: $hlc, ')
           ..write('deviceId: $deviceId, ')
+          ..write('documentId: $documentId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6404,6 +8548,882 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('key: $key, ')
           ..write('valueJson: $valueJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class VehicleFines extends Table with TableInfo<VehicleFines, VehicleFine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  VehicleFines(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'PRIMARY KEY',
+  );
+  static const VerificationMeta _vehicleIdMeta = const VerificationMeta(
+    'vehicleId',
+  );
+  late final GeneratedColumn<String> vehicleId = GeneratedColumn<String>(
+    'vehicle_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES vehicles(id)',
+  );
+  static const VerificationMeta _issuedOnMeta = const VerificationMeta(
+    'issuedOn',
+  );
+  late final GeneratedColumn<String> issuedOn = GeneratedColumn<String>(
+    'issued_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (issued_on IS date(issued_on))',
+  );
+  static const VerificationMeta _infractionMeta = const VerificationMeta(
+    'infraction',
+  );
+  late final GeneratedColumn<String> infraction = GeneratedColumn<String>(
+    'infraction',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (amount_minor >= 0)',
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL DEFAULT \'pending\' CHECK (status IN (\'pending\', \'paid\', \'disputed\', \'voided\'))',
+    defaultValue: const CustomExpression('\'pending\''),
+  );
+  static const VerificationMeta _paidOnMeta = const VerificationMeta('paidOn');
+  late final GeneratedColumn<String> paidOn = GeneratedColumn<String>(
+    'paid_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (paid_on IS date(paid_on))',
+  );
+  static const VerificationMeta _costLineIdMeta = const VerificationMeta(
+    'costLineId',
+  );
+  late final GeneratedColumn<String> costLineId = GeneratedColumn<String>(
+    'cost_line_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES cost_lines(id)',
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    vehicleId,
+    issuedOn,
+    infraction,
+    reference,
+    amountMinor,
+    status,
+    paidOn,
+    costLineId,
+    note,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vehicle_fines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VehicleFine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('vehicle_id')) {
+      context.handle(
+        _vehicleIdMeta,
+        vehicleId.isAcceptableOrUnknown(data['vehicle_id']!, _vehicleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vehicleIdMeta);
+    }
+    if (data.containsKey('issued_on')) {
+      context.handle(
+        _issuedOnMeta,
+        issuedOn.isAcceptableOrUnknown(data['issued_on']!, _issuedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedOnMeta);
+    }
+    if (data.containsKey('infraction')) {
+      context.handle(
+        _infractionMeta,
+        infraction.isAcceptableOrUnknown(data['infraction']!, _infractionMeta),
+      );
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('paid_on')) {
+      context.handle(
+        _paidOnMeta,
+        paidOn.isAcceptableOrUnknown(data['paid_on']!, _paidOnMeta),
+      );
+    }
+    if (data.containsKey('cost_line_id')) {
+      context.handle(
+        _costLineIdMeta,
+        costLineId.isAcceptableOrUnknown(
+          data['cost_line_id']!,
+          _costLineIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VehicleFine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VehicleFine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      vehicleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vehicle_id'],
+      )!,
+      issuedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}issued_on'],
+      )!,
+      infraction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}infraction'],
+      ),
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      paidOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paid_on'],
+      ),
+      costLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cost_line_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+    );
+  }
+
+  @override
+  VehicleFines createAlias(String alias) {
+    return VehicleFines(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'CHECK ((status = \'paid\') = (paid_on IS NOT NULL))',
+    'CHECK (status = \'paid\' OR cost_line_id IS NULL)',
+    'CHECK (paid_on IS NULL OR paid_on >= issued_on)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class VehicleFine extends DataClass implements Insertable<VehicleFine> {
+  final String id;
+  final String vehicleId;
+  final String issuedOn;
+
+  /// fecha del comparendo
+  final String? infraction;
+
+  /// código o motivo
+  final String? reference;
+
+  /// SENSIBLE: número de comparendo u orden
+  final int? amountMinor;
+
+  /// valor nominal
+  final String status;
+  final String? paidOn;
+  final String? costLineId;
+  final String? note;
+
+  /// SENSIBLE
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  final String hlc;
+  final String deviceId;
+  const VehicleFine({
+    required this.id,
+    required this.vehicleId,
+    required this.issuedOn,
+    this.infraction,
+    this.reference,
+    this.amountMinor,
+    required this.status,
+    this.paidOn,
+    this.costLineId,
+    this.note,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.hlc,
+    required this.deviceId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['vehicle_id'] = Variable<String>(vehicleId);
+    map['issued_on'] = Variable<String>(issuedOn);
+    if (!nullToAbsent || infraction != null) {
+      map['infraction'] = Variable<String>(infraction);
+    }
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || amountMinor != null) {
+      map['amount_minor'] = Variable<int>(amountMinor);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || paidOn != null) {
+      map['paid_on'] = Variable<String>(paidOn);
+    }
+    if (!nullToAbsent || costLineId != null) {
+      map['cost_line_id'] = Variable<String>(costLineId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    return map;
+  }
+
+  VehicleFinesCompanion toCompanion(bool nullToAbsent) {
+    return VehicleFinesCompanion(
+      id: Value(id),
+      vehicleId: Value(vehicleId),
+      issuedOn: Value(issuedOn),
+      infraction: infraction == null && nullToAbsent
+          ? const Value.absent()
+          : Value(infraction),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      amountMinor: amountMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountMinor),
+      status: Value(status),
+      paidOn: paidOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidOn),
+      costLineId: costLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(costLineId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+    );
+  }
+
+  factory VehicleFine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VehicleFine(
+      id: serializer.fromJson<String>(json['id']),
+      vehicleId: serializer.fromJson<String>(json['vehicle_id']),
+      issuedOn: serializer.fromJson<String>(json['issued_on']),
+      infraction: serializer.fromJson<String?>(json['infraction']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      amountMinor: serializer.fromJson<int?>(json['amount_minor']),
+      status: serializer.fromJson<String>(json['status']),
+      paidOn: serializer.fromJson<String?>(json['paid_on']),
+      costLineId: serializer.fromJson<String?>(json['cost_line_id']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+      deletedAt: serializer.fromJson<int?>(json['deleted_at']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'vehicle_id': serializer.toJson<String>(vehicleId),
+      'issued_on': serializer.toJson<String>(issuedOn),
+      'infraction': serializer.toJson<String?>(infraction),
+      'reference': serializer.toJson<String?>(reference),
+      'amount_minor': serializer.toJson<int?>(amountMinor),
+      'status': serializer.toJson<String>(status),
+      'paid_on': serializer.toJson<String?>(paidOn),
+      'cost_line_id': serializer.toJson<String?>(costLineId),
+      'note': serializer.toJson<String?>(note),
+      'created_at': serializer.toJson<int>(createdAt),
+      'updated_at': serializer.toJson<int>(updatedAt),
+      'deleted_at': serializer.toJson<int?>(deletedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'device_id': serializer.toJson<String>(deviceId),
+    };
+  }
+
+  VehicleFine copyWith({
+    String? id,
+    String? vehicleId,
+    String? issuedOn,
+    Value<String?> infraction = const Value.absent(),
+    Value<String?> reference = const Value.absent(),
+    Value<int?> amountMinor = const Value.absent(),
+    String? status,
+    Value<String?> paidOn = const Value.absent(),
+    Value<String?> costLineId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    String? hlc,
+    String? deviceId,
+  }) => VehicleFine(
+    id: id ?? this.id,
+    vehicleId: vehicleId ?? this.vehicleId,
+    issuedOn: issuedOn ?? this.issuedOn,
+    infraction: infraction.present ? infraction.value : this.infraction,
+    reference: reference.present ? reference.value : this.reference,
+    amountMinor: amountMinor.present ? amountMinor.value : this.amountMinor,
+    status: status ?? this.status,
+    paidOn: paidOn.present ? paidOn.value : this.paidOn,
+    costLineId: costLineId.present ? costLineId.value : this.costLineId,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+  );
+  VehicleFine copyWithCompanion(VehicleFinesCompanion data) {
+    return VehicleFine(
+      id: data.id.present ? data.id.value : this.id,
+      vehicleId: data.vehicleId.present ? data.vehicleId.value : this.vehicleId,
+      issuedOn: data.issuedOn.present ? data.issuedOn.value : this.issuedOn,
+      infraction: data.infraction.present
+          ? data.infraction.value
+          : this.infraction,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      status: data.status.present ? data.status.value : this.status,
+      paidOn: data.paidOn.present ? data.paidOn.value : this.paidOn,
+      costLineId: data.costLineId.present
+          ? data.costLineId.value
+          : this.costLineId,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VehicleFine(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('issuedOn: $issuedOn, ')
+          ..write('infraction: $infraction, ')
+          ..write('reference: $reference, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('status: $status, ')
+          ..write('paidOn: $paidOn, ')
+          ..write('costLineId: $costLineId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    vehicleId,
+    issuedOn,
+    infraction,
+    reference,
+    amountMinor,
+    status,
+    paidOn,
+    costLineId,
+    note,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    deviceId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VehicleFine &&
+          other.id == this.id &&
+          other.vehicleId == this.vehicleId &&
+          other.issuedOn == this.issuedOn &&
+          other.infraction == this.infraction &&
+          other.reference == this.reference &&
+          other.amountMinor == this.amountMinor &&
+          other.status == this.status &&
+          other.paidOn == this.paidOn &&
+          other.costLineId == this.costLineId &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId);
+}
+
+class VehicleFinesCompanion extends UpdateCompanion<VehicleFine> {
+  final Value<String> id;
+  final Value<String> vehicleId;
+  final Value<String> issuedOn;
+  final Value<String?> infraction;
+  final Value<String?> reference;
+  final Value<int?> amountMinor;
+  final Value<String> status;
+  final Value<String?> paidOn;
+  final Value<String?> costLineId;
+  final Value<String?> note;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int> rowid;
+  const VehicleFinesCompanion({
+    this.id = const Value.absent(),
+    this.vehicleId = const Value.absent(),
+    this.issuedOn = const Value.absent(),
+    this.infraction = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.status = const Value.absent(),
+    this.paidOn = const Value.absent(),
+    this.costLineId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VehicleFinesCompanion.insert({
+    required String id,
+    required String vehicleId,
+    required String issuedOn,
+    this.infraction = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.status = const Value.absent(),
+    this.paidOn = const Value.absent(),
+    this.costLineId = const Value.absent(),
+    this.note = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String hlc,
+    required String deviceId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       vehicleId = Value(vehicleId),
+       issuedOn = Value(issuedOn),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId);
+  static Insertable<VehicleFine> custom({
+    Expression<String>? id,
+    Expression<String>? vehicleId,
+    Expression<String>? issuedOn,
+    Expression<String>? infraction,
+    Expression<String>? reference,
+    Expression<int>? amountMinor,
+    Expression<String>? status,
+    Expression<String>? paidOn,
+    Expression<String>? costLineId,
+    Expression<String>? note,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (vehicleId != null) 'vehicle_id': vehicleId,
+      if (issuedOn != null) 'issued_on': issuedOn,
+      if (infraction != null) 'infraction': infraction,
+      if (reference != null) 'reference': reference,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (status != null) 'status': status,
+      if (paidOn != null) 'paid_on': paidOn,
+      if (costLineId != null) 'cost_line_id': costLineId,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VehicleFinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? vehicleId,
+    Value<String>? issuedOn,
+    Value<String?>? infraction,
+    Value<String?>? reference,
+    Value<int?>? amountMinor,
+    Value<String>? status,
+    Value<String?>? paidOn,
+    Value<String?>? costLineId,
+    Value<String?>? note,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int>? rowid,
+  }) {
+    return VehicleFinesCompanion(
+      id: id ?? this.id,
+      vehicleId: vehicleId ?? this.vehicleId,
+      issuedOn: issuedOn ?? this.issuedOn,
+      infraction: infraction ?? this.infraction,
+      reference: reference ?? this.reference,
+      amountMinor: amountMinor ?? this.amountMinor,
+      status: status ?? this.status,
+      paidOn: paidOn ?? this.paidOn,
+      costLineId: costLineId ?? this.costLineId,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (vehicleId.present) {
+      map['vehicle_id'] = Variable<String>(vehicleId.value);
+    }
+    if (issuedOn.present) {
+      map['issued_on'] = Variable<String>(issuedOn.value);
+    }
+    if (infraction.present) {
+      map['infraction'] = Variable<String>(infraction.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (paidOn.present) {
+      map['paid_on'] = Variable<String>(paidOn.value);
+    }
+    if (costLineId.present) {
+      map['cost_line_id'] = Variable<String>(costLineId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VehicleFinesCompanion(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('issuedOn: $issuedOn, ')
+          ..write('infraction: $infraction, ')
+          ..write('reference: $reference, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('status: $status, ')
+          ..write('paidOn: $paidOn, ')
+          ..write('costLineId: $costLineId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10284,1213 +13304,6 @@ class MaintenanceTasksCompanion extends UpdateCompanion<MaintenanceTask> {
           ..write('entryId: $entryId, ')
           ..write('procedureId: $procedureId, ')
           ..write('finding: $finding, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('hlc: $hlc, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class ExpenseCategories extends Table
-    with TableInfo<ExpenseCategories, ExpenseCategory> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  ExpenseCategories(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _codeMeta = const VerificationMeta('code');
-  late final GeneratedColumn<String> code = GeneratedColumn<String>(
-    'code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'PRIMARY KEY',
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _costGroupMeta = const VerificationMeta(
-    'costGroup',
-  );
-  late final GeneratedColumn<String> costGroup = GeneratedColumn<String>(
-    'cost_group',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (cost_group IN (\'fuel\', \'maintenance\', \'operation\', \'ownership\'))',
-  );
-  static const VerificationMeta _isBuiltinMeta = const VerificationMeta(
-    'isBuiltin',
-  );
-  late final GeneratedColumn<int> isBuiltin = GeneratedColumn<int>(
-    'is_builtin',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_builtin IN (0, 1))',
-    defaultValue: const CustomExpression('0'),
-  );
-  @override
-  List<GeneratedColumn> get $columns => [code, name, costGroup, isBuiltin];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'expense_categories';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<ExpenseCategory> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_codeMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('cost_group')) {
-      context.handle(
-        _costGroupMeta,
-        costGroup.isAcceptableOrUnknown(data['cost_group']!, _costGroupMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_costGroupMeta);
-    }
-    if (data.containsKey('is_builtin')) {
-      context.handle(
-        _isBuiltinMeta,
-        isBuiltin.isAcceptableOrUnknown(data['is_builtin']!, _isBuiltinMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {code};
-  @override
-  ExpenseCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ExpenseCategory(
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      costGroup: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cost_group'],
-      )!,
-      isBuiltin: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_builtin'],
-      )!,
-    );
-  }
-
-  @override
-  ExpenseCategories createAlias(String alias) {
-    return ExpenseCategories(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class ExpenseCategory extends DataClass implements Insertable<ExpenseCategory> {
-  final String code;
-  final String name;
-  final String costGroup;
-  final int isBuiltin;
-  const ExpenseCategory({
-    required this.code,
-    required this.name,
-    required this.costGroup,
-    required this.isBuiltin,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['code'] = Variable<String>(code);
-    map['name'] = Variable<String>(name);
-    map['cost_group'] = Variable<String>(costGroup);
-    map['is_builtin'] = Variable<int>(isBuiltin);
-    return map;
-  }
-
-  ExpenseCategoriesCompanion toCompanion(bool nullToAbsent) {
-    return ExpenseCategoriesCompanion(
-      code: Value(code),
-      name: Value(name),
-      costGroup: Value(costGroup),
-      isBuiltin: Value(isBuiltin),
-    );
-  }
-
-  factory ExpenseCategory.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ExpenseCategory(
-      code: serializer.fromJson<String>(json['code']),
-      name: serializer.fromJson<String>(json['name']),
-      costGroup: serializer.fromJson<String>(json['cost_group']),
-      isBuiltin: serializer.fromJson<int>(json['is_builtin']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'code': serializer.toJson<String>(code),
-      'name': serializer.toJson<String>(name),
-      'cost_group': serializer.toJson<String>(costGroup),
-      'is_builtin': serializer.toJson<int>(isBuiltin),
-    };
-  }
-
-  ExpenseCategory copyWith({
-    String? code,
-    String? name,
-    String? costGroup,
-    int? isBuiltin,
-  }) => ExpenseCategory(
-    code: code ?? this.code,
-    name: name ?? this.name,
-    costGroup: costGroup ?? this.costGroup,
-    isBuiltin: isBuiltin ?? this.isBuiltin,
-  );
-  ExpenseCategory copyWithCompanion(ExpenseCategoriesCompanion data) {
-    return ExpenseCategory(
-      code: data.code.present ? data.code.value : this.code,
-      name: data.name.present ? data.name.value : this.name,
-      costGroup: data.costGroup.present ? data.costGroup.value : this.costGroup,
-      isBuiltin: data.isBuiltin.present ? data.isBuiltin.value : this.isBuiltin,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExpenseCategory(')
-          ..write('code: $code, ')
-          ..write('name: $name, ')
-          ..write('costGroup: $costGroup, ')
-          ..write('isBuiltin: $isBuiltin')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(code, name, costGroup, isBuiltin);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ExpenseCategory &&
-          other.code == this.code &&
-          other.name == this.name &&
-          other.costGroup == this.costGroup &&
-          other.isBuiltin == this.isBuiltin);
-}
-
-class ExpenseCategoriesCompanion extends UpdateCompanion<ExpenseCategory> {
-  final Value<String> code;
-  final Value<String> name;
-  final Value<String> costGroup;
-  final Value<int> isBuiltin;
-  final Value<int> rowid;
-  const ExpenseCategoriesCompanion({
-    this.code = const Value.absent(),
-    this.name = const Value.absent(),
-    this.costGroup = const Value.absent(),
-    this.isBuiltin = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ExpenseCategoriesCompanion.insert({
-    required String code,
-    required String name,
-    required String costGroup,
-    this.isBuiltin = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : code = Value(code),
-       name = Value(name),
-       costGroup = Value(costGroup);
-  static Insertable<ExpenseCategory> custom({
-    Expression<String>? code,
-    Expression<String>? name,
-    Expression<String>? costGroup,
-    Expression<int>? isBuiltin,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (code != null) 'code': code,
-      if (name != null) 'name': name,
-      if (costGroup != null) 'cost_group': costGroup,
-      if (isBuiltin != null) 'is_builtin': isBuiltin,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ExpenseCategoriesCompanion copyWith({
-    Value<String>? code,
-    Value<String>? name,
-    Value<String>? costGroup,
-    Value<int>? isBuiltin,
-    Value<int>? rowid,
-  }) {
-    return ExpenseCategoriesCompanion(
-      code: code ?? this.code,
-      name: name ?? this.name,
-      costGroup: costGroup ?? this.costGroup,
-      isBuiltin: isBuiltin ?? this.isBuiltin,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (code.present) {
-      map['code'] = Variable<String>(code.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (costGroup.present) {
-      map['cost_group'] = Variable<String>(costGroup.value);
-    }
-    if (isBuiltin.present) {
-      map['is_builtin'] = Variable<int>(isBuiltin.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExpenseCategoriesCompanion(')
-          ..write('code: $code, ')
-          ..write('name: $name, ')
-          ..write('costGroup: $costGroup, ')
-          ..write('isBuiltin: $isBuiltin, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class CostLines extends Table with TableInfo<CostLines, CostLine> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  CostLines(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'PRIMARY KEY',
-  );
-  static const VerificationMeta _entryIdMeta = const VerificationMeta(
-    'entryId',
-  );
-  late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
-    'entry_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES entries(id)',
-  );
-  static const VerificationMeta _categoryCodeMeta = const VerificationMeta(
-    'categoryCode',
-  );
-  late final GeneratedColumn<String> categoryCode = GeneratedColumn<String>(
-    'category_code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES expense_categories(code)',
-  );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-    'description',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
-    'amountMinor',
-  );
-  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
-    'amount_minor',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _isRefundMeta = const VerificationMeta(
-    'isRefund',
-  );
-  late final GeneratedColumn<int> isRefund = GeneratedColumn<int>(
-    'is_refund',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_refund IN (0, 1))',
-    defaultValue: const CustomExpression('0'),
-  );
-  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
-    'recurrence',
-  );
-  late final GeneratedColumn<String> recurrence = GeneratedColumn<String>(
-    'recurrence',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'NOT NULL DEFAULT \'recurring\' CHECK (recurrence IN (\'recurring\', \'extraordinary\'))',
-    defaultValue: const CustomExpression('\'recurring\''),
-  );
-  static const VerificationMeta _accrualFromMeta = const VerificationMeta(
-    'accrualFrom',
-  );
-  late final GeneratedColumn<String> accrualFrom = GeneratedColumn<String>(
-    'accrual_from',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (accrual_from IS date(accrual_from))',
-  );
-  static const VerificationMeta _accrualToMeta = const VerificationMeta(
-    'accrualTo',
-  );
-  late final GeneratedColumn<String> accrualTo = GeneratedColumn<String>(
-    'accrual_to',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (accrual_to IS date(accrual_to))',
-  );
-  static const VerificationMeta _accrualDistanceMMeta = const VerificationMeta(
-    'accrualDistanceM',
-  );
-  late final GeneratedColumn<int> accrualDistanceM = GeneratedColumn<int>(
-    'accrual_distance_m',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'CHECK (accrual_distance_m > 0)',
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
-  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
-    'hlc',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    entryId,
-    categoryCode,
-    description,
-    amountMinor,
-    isRefund,
-    recurrence,
-    accrualFrom,
-    accrualTo,
-    accrualDistanceM,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    hlc,
-    deviceId,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'cost_lines';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<CostLine> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('entry_id')) {
-      context.handle(
-        _entryIdMeta,
-        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_entryIdMeta);
-    }
-    if (data.containsKey('category_code')) {
-      context.handle(
-        _categoryCodeMeta,
-        categoryCode.isAcceptableOrUnknown(
-          data['category_code']!,
-          _categoryCodeMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_categoryCodeMeta);
-    }
-    if (data.containsKey('description')) {
-      context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('amount_minor')) {
-      context.handle(
-        _amountMinorMeta,
-        amountMinor.isAcceptableOrUnknown(
-          data['amount_minor']!,
-          _amountMinorMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_amountMinorMeta);
-    }
-    if (data.containsKey('is_refund')) {
-      context.handle(
-        _isRefundMeta,
-        isRefund.isAcceptableOrUnknown(data['is_refund']!, _isRefundMeta),
-      );
-    }
-    if (data.containsKey('recurrence')) {
-      context.handle(
-        _recurrenceMeta,
-        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
-      );
-    }
-    if (data.containsKey('accrual_from')) {
-      context.handle(
-        _accrualFromMeta,
-        accrualFrom.isAcceptableOrUnknown(
-          data['accrual_from']!,
-          _accrualFromMeta,
-        ),
-      );
-    }
-    if (data.containsKey('accrual_to')) {
-      context.handle(
-        _accrualToMeta,
-        accrualTo.isAcceptableOrUnknown(data['accrual_to']!, _accrualToMeta),
-      );
-    }
-    if (data.containsKey('accrual_distance_m')) {
-      context.handle(
-        _accrualDistanceMMeta,
-        accrualDistanceM.isAcceptableOrUnknown(
-          data['accrual_distance_m']!,
-          _accrualDistanceMMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('hlc')) {
-      context.handle(
-        _hlcMeta,
-        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_hlcMeta);
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_deviceIdMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  CostLine map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CostLine(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      entryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entry_id'],
-      )!,
-      categoryCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}category_code'],
-      )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
-      ),
-      amountMinor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_minor'],
-      )!,
-      isRefund: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_refund'],
-      )!,
-      recurrence: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}recurrence'],
-      )!,
-      accrualFrom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}accrual_from'],
-      ),
-      accrualTo: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}accrual_to'],
-      ),
-      accrualDistanceM: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}accrual_distance_m'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      hlc: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}hlc'],
-      )!,
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      )!,
-    );
-  }
-
-  @override
-  CostLines createAlias(String alias) {
-    return CostLines(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  List<String> get customConstraints => const [
-    'CHECK ((is_refund = 0 AND amount_minor >= 0) OR (is_refund = 1 AND amount_minor < 0))',
-    'CHECK ((accrual_from IS NULL) = (accrual_to IS NULL))',
-    'CHECK (accrual_from IS NULL OR accrual_to > accrual_from)',
-    'CHECK (accrual_from IS NULL OR accrual_distance_m IS NULL)',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class CostLine extends DataClass implements Insertable<CostLine> {
-  final String id;
-  final String entryId;
-  final String categoryCode;
-  final String? description;
-  final int amountMinor;
-  final int isRefund;
-  final String recurrence;
-  final String? accrualFrom;
-
-  /// prorrateo por tiempo: [from, to)
-  final String? accrualTo;
-  final int? accrualDistanceM;
-
-  /// prorrateo por distancia
-  final int createdAt;
-  final int updatedAt;
-  final int? deletedAt;
-  final String hlc;
-  final String deviceId;
-  const CostLine({
-    required this.id,
-    required this.entryId,
-    required this.categoryCode,
-    this.description,
-    required this.amountMinor,
-    required this.isRefund,
-    required this.recurrence,
-    this.accrualFrom,
-    this.accrualTo,
-    this.accrualDistanceM,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.hlc,
-    required this.deviceId,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['entry_id'] = Variable<String>(entryId);
-    map['category_code'] = Variable<String>(categoryCode);
-    if (!nullToAbsent || description != null) {
-      map['description'] = Variable<String>(description);
-    }
-    map['amount_minor'] = Variable<int>(amountMinor);
-    map['is_refund'] = Variable<int>(isRefund);
-    map['recurrence'] = Variable<String>(recurrence);
-    if (!nullToAbsent || accrualFrom != null) {
-      map['accrual_from'] = Variable<String>(accrualFrom);
-    }
-    if (!nullToAbsent || accrualTo != null) {
-      map['accrual_to'] = Variable<String>(accrualTo);
-    }
-    if (!nullToAbsent || accrualDistanceM != null) {
-      map['accrual_distance_m'] = Variable<int>(accrualDistanceM);
-    }
-    map['created_at'] = Variable<int>(createdAt);
-    map['updated_at'] = Variable<int>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
-    map['hlc'] = Variable<String>(hlc);
-    map['device_id'] = Variable<String>(deviceId);
-    return map;
-  }
-
-  CostLinesCompanion toCompanion(bool nullToAbsent) {
-    return CostLinesCompanion(
-      id: Value(id),
-      entryId: Value(entryId),
-      categoryCode: Value(categoryCode),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-      amountMinor: Value(amountMinor),
-      isRefund: Value(isRefund),
-      recurrence: Value(recurrence),
-      accrualFrom: accrualFrom == null && nullToAbsent
-          ? const Value.absent()
-          : Value(accrualFrom),
-      accrualTo: accrualTo == null && nullToAbsent
-          ? const Value.absent()
-          : Value(accrualTo),
-      accrualDistanceM: accrualDistanceM == null && nullToAbsent
-          ? const Value.absent()
-          : Value(accrualDistanceM),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      hlc: Value(hlc),
-      deviceId: Value(deviceId),
-    );
-  }
-
-  factory CostLine.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CostLine(
-      id: serializer.fromJson<String>(json['id']),
-      entryId: serializer.fromJson<String>(json['entry_id']),
-      categoryCode: serializer.fromJson<String>(json['category_code']),
-      description: serializer.fromJson<String?>(json['description']),
-      amountMinor: serializer.fromJson<int>(json['amount_minor']),
-      isRefund: serializer.fromJson<int>(json['is_refund']),
-      recurrence: serializer.fromJson<String>(json['recurrence']),
-      accrualFrom: serializer.fromJson<String?>(json['accrual_from']),
-      accrualTo: serializer.fromJson<String?>(json['accrual_to']),
-      accrualDistanceM: serializer.fromJson<int?>(json['accrual_distance_m']),
-      createdAt: serializer.fromJson<int>(json['created_at']),
-      updatedAt: serializer.fromJson<int>(json['updated_at']),
-      deletedAt: serializer.fromJson<int?>(json['deleted_at']),
-      hlc: serializer.fromJson<String>(json['hlc']),
-      deviceId: serializer.fromJson<String>(json['device_id']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'entry_id': serializer.toJson<String>(entryId),
-      'category_code': serializer.toJson<String>(categoryCode),
-      'description': serializer.toJson<String?>(description),
-      'amount_minor': serializer.toJson<int>(amountMinor),
-      'is_refund': serializer.toJson<int>(isRefund),
-      'recurrence': serializer.toJson<String>(recurrence),
-      'accrual_from': serializer.toJson<String?>(accrualFrom),
-      'accrual_to': serializer.toJson<String?>(accrualTo),
-      'accrual_distance_m': serializer.toJson<int?>(accrualDistanceM),
-      'created_at': serializer.toJson<int>(createdAt),
-      'updated_at': serializer.toJson<int>(updatedAt),
-      'deleted_at': serializer.toJson<int?>(deletedAt),
-      'hlc': serializer.toJson<String>(hlc),
-      'device_id': serializer.toJson<String>(deviceId),
-    };
-  }
-
-  CostLine copyWith({
-    String? id,
-    String? entryId,
-    String? categoryCode,
-    Value<String?> description = const Value.absent(),
-    int? amountMinor,
-    int? isRefund,
-    String? recurrence,
-    Value<String?> accrualFrom = const Value.absent(),
-    Value<String?> accrualTo = const Value.absent(),
-    Value<int?> accrualDistanceM = const Value.absent(),
-    int? createdAt,
-    int? updatedAt,
-    Value<int?> deletedAt = const Value.absent(),
-    String? hlc,
-    String? deviceId,
-  }) => CostLine(
-    id: id ?? this.id,
-    entryId: entryId ?? this.entryId,
-    categoryCode: categoryCode ?? this.categoryCode,
-    description: description.present ? description.value : this.description,
-    amountMinor: amountMinor ?? this.amountMinor,
-    isRefund: isRefund ?? this.isRefund,
-    recurrence: recurrence ?? this.recurrence,
-    accrualFrom: accrualFrom.present ? accrualFrom.value : this.accrualFrom,
-    accrualTo: accrualTo.present ? accrualTo.value : this.accrualTo,
-    accrualDistanceM: accrualDistanceM.present
-        ? accrualDistanceM.value
-        : this.accrualDistanceM,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    hlc: hlc ?? this.hlc,
-    deviceId: deviceId ?? this.deviceId,
-  );
-  CostLine copyWithCompanion(CostLinesCompanion data) {
-    return CostLine(
-      id: data.id.present ? data.id.value : this.id,
-      entryId: data.entryId.present ? data.entryId.value : this.entryId,
-      categoryCode: data.categoryCode.present
-          ? data.categoryCode.value
-          : this.categoryCode,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
-      amountMinor: data.amountMinor.present
-          ? data.amountMinor.value
-          : this.amountMinor,
-      isRefund: data.isRefund.present ? data.isRefund.value : this.isRefund,
-      recurrence: data.recurrence.present
-          ? data.recurrence.value
-          : this.recurrence,
-      accrualFrom: data.accrualFrom.present
-          ? data.accrualFrom.value
-          : this.accrualFrom,
-      accrualTo: data.accrualTo.present ? data.accrualTo.value : this.accrualTo,
-      accrualDistanceM: data.accrualDistanceM.present
-          ? data.accrualDistanceM.value
-          : this.accrualDistanceM,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      hlc: data.hlc.present ? data.hlc.value : this.hlc,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CostLine(')
-          ..write('id: $id, ')
-          ..write('entryId: $entryId, ')
-          ..write('categoryCode: $categoryCode, ')
-          ..write('description: $description, ')
-          ..write('amountMinor: $amountMinor, ')
-          ..write('isRefund: $isRefund, ')
-          ..write('recurrence: $recurrence, ')
-          ..write('accrualFrom: $accrualFrom, ')
-          ..write('accrualTo: $accrualTo, ')
-          ..write('accrualDistanceM: $accrualDistanceM, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('hlc: $hlc, ')
-          ..write('deviceId: $deviceId')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    entryId,
-    categoryCode,
-    description,
-    amountMinor,
-    isRefund,
-    recurrence,
-    accrualFrom,
-    accrualTo,
-    accrualDistanceM,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    hlc,
-    deviceId,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CostLine &&
-          other.id == this.id &&
-          other.entryId == this.entryId &&
-          other.categoryCode == this.categoryCode &&
-          other.description == this.description &&
-          other.amountMinor == this.amountMinor &&
-          other.isRefund == this.isRefund &&
-          other.recurrence == this.recurrence &&
-          other.accrualFrom == this.accrualFrom &&
-          other.accrualTo == this.accrualTo &&
-          other.accrualDistanceM == this.accrualDistanceM &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.hlc == this.hlc &&
-          other.deviceId == this.deviceId);
-}
-
-class CostLinesCompanion extends UpdateCompanion<CostLine> {
-  final Value<String> id;
-  final Value<String> entryId;
-  final Value<String> categoryCode;
-  final Value<String?> description;
-  final Value<int> amountMinor;
-  final Value<int> isRefund;
-  final Value<String> recurrence;
-  final Value<String?> accrualFrom;
-  final Value<String?> accrualTo;
-  final Value<int?> accrualDistanceM;
-  final Value<int> createdAt;
-  final Value<int> updatedAt;
-  final Value<int?> deletedAt;
-  final Value<String> hlc;
-  final Value<String> deviceId;
-  final Value<int> rowid;
-  const CostLinesCompanion({
-    this.id = const Value.absent(),
-    this.entryId = const Value.absent(),
-    this.categoryCode = const Value.absent(),
-    this.description = const Value.absent(),
-    this.amountMinor = const Value.absent(),
-    this.isRefund = const Value.absent(),
-    this.recurrence = const Value.absent(),
-    this.accrualFrom = const Value.absent(),
-    this.accrualTo = const Value.absent(),
-    this.accrualDistanceM = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.hlc = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CostLinesCompanion.insert({
-    required String id,
-    required String entryId,
-    required String categoryCode,
-    this.description = const Value.absent(),
-    required int amountMinor,
-    this.isRefund = const Value.absent(),
-    this.recurrence = const Value.absent(),
-    this.accrualFrom = const Value.absent(),
-    this.accrualTo = const Value.absent(),
-    this.accrualDistanceM = const Value.absent(),
-    required int createdAt,
-    required int updatedAt,
-    this.deletedAt = const Value.absent(),
-    required String hlc,
-    required String deviceId,
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       entryId = Value(entryId),
-       categoryCode = Value(categoryCode),
-       amountMinor = Value(amountMinor),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt),
-       hlc = Value(hlc),
-       deviceId = Value(deviceId);
-  static Insertable<CostLine> custom({
-    Expression<String>? id,
-    Expression<String>? entryId,
-    Expression<String>? categoryCode,
-    Expression<String>? description,
-    Expression<int>? amountMinor,
-    Expression<int>? isRefund,
-    Expression<String>? recurrence,
-    Expression<String>? accrualFrom,
-    Expression<String>? accrualTo,
-    Expression<int>? accrualDistanceM,
-    Expression<int>? createdAt,
-    Expression<int>? updatedAt,
-    Expression<int>? deletedAt,
-    Expression<String>? hlc,
-    Expression<String>? deviceId,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (entryId != null) 'entry_id': entryId,
-      if (categoryCode != null) 'category_code': categoryCode,
-      if (description != null) 'description': description,
-      if (amountMinor != null) 'amount_minor': amountMinor,
-      if (isRefund != null) 'is_refund': isRefund,
-      if (recurrence != null) 'recurrence': recurrence,
-      if (accrualFrom != null) 'accrual_from': accrualFrom,
-      if (accrualTo != null) 'accrual_to': accrualTo,
-      if (accrualDistanceM != null) 'accrual_distance_m': accrualDistanceM,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (hlc != null) 'hlc': hlc,
-      if (deviceId != null) 'device_id': deviceId,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CostLinesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? entryId,
-    Value<String>? categoryCode,
-    Value<String?>? description,
-    Value<int>? amountMinor,
-    Value<int>? isRefund,
-    Value<String>? recurrence,
-    Value<String?>? accrualFrom,
-    Value<String?>? accrualTo,
-    Value<int?>? accrualDistanceM,
-    Value<int>? createdAt,
-    Value<int>? updatedAt,
-    Value<int?>? deletedAt,
-    Value<String>? hlc,
-    Value<String>? deviceId,
-    Value<int>? rowid,
-  }) {
-    return CostLinesCompanion(
-      id: id ?? this.id,
-      entryId: entryId ?? this.entryId,
-      categoryCode: categoryCode ?? this.categoryCode,
-      description: description ?? this.description,
-      amountMinor: amountMinor ?? this.amountMinor,
-      isRefund: isRefund ?? this.isRefund,
-      recurrence: recurrence ?? this.recurrence,
-      accrualFrom: accrualFrom ?? this.accrualFrom,
-      accrualTo: accrualTo ?? this.accrualTo,
-      accrualDistanceM: accrualDistanceM ?? this.accrualDistanceM,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      hlc: hlc ?? this.hlc,
-      deviceId: deviceId ?? this.deviceId,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (entryId.present) {
-      map['entry_id'] = Variable<String>(entryId.value);
-    }
-    if (categoryCode.present) {
-      map['category_code'] = Variable<String>(categoryCode.value);
-    }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
-    }
-    if (amountMinor.present) {
-      map['amount_minor'] = Variable<int>(amountMinor.value);
-    }
-    if (isRefund.present) {
-      map['is_refund'] = Variable<int>(isRefund.value);
-    }
-    if (recurrence.present) {
-      map['recurrence'] = Variable<String>(recurrence.value);
-    }
-    if (accrualFrom.present) {
-      map['accrual_from'] = Variable<String>(accrualFrom.value);
-    }
-    if (accrualTo.present) {
-      map['accrual_to'] = Variable<String>(accrualTo.value);
-    }
-    if (accrualDistanceM.present) {
-      map['accrual_distance_m'] = Variable<int>(accrualDistanceM.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
-    if (hlc.present) {
-      map['hlc'] = Variable<String>(hlc.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CostLinesCompanion(')
-          ..write('id: $id, ')
-          ..write('entryId: $entryId, ')
-          ..write('categoryCode: $categoryCode, ')
-          ..write('description: $description, ')
-          ..write('amountMinor: $amountMinor, ')
-          ..write('isRefund: $isRefund, ')
-          ..write('recurrence: $recurrence, ')
-          ..write('accrualFrom: $accrualFrom, ')
-          ..write('accrualTo: $accrualTo, ')
-          ..write('accrualDistanceM: $accrualDistanceM, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -16191,6 +18004,9 @@ abstract class _$BaseRodaje extends GeneratedDatabase {
   late final Places places = Places(this);
   late final Entries entries = Entries(this);
   late final VTimeline vTimeline = VTimeline(this);
+  late final ExpenseCategories expenseCategories = ExpenseCategories(this);
+  late final CostLines costLines = CostLines(this);
+  late final VehicleDocuments vehicleDocuments = VehicleDocuments(this);
   late final Attachments attachments = Attachments(this);
   late final ChangeLog changeLog = ChangeLog(this);
   late final Index ixLogPending = Index(
@@ -16203,6 +18019,15 @@ abstract class _$BaseRodaje extends GeneratedDatabase {
   );
   late final SyncConflicts syncConflicts = SyncConflicts(this);
   late final AppSettings appSettings = AppSettings(this);
+  late final Index ixDocumentsVehicle = Index(
+    'ix_documents_vehicle',
+    'CREATE INDEX ix_documents_vehicle ON vehicle_documents (vehicle_id, doc_type) WHERE deleted_at IS NULL',
+  );
+  late final VehicleFines vehicleFines = VehicleFines(this);
+  late final Index ixFinesVehicle = Index(
+    'ix_fines_vehicle',
+    'CREATE INDEX ix_fines_vehicle ON vehicle_fines (vehicle_id, status) WHERE deleted_at IS NULL',
+  );
   late final ReferenceValues referenceValues = ReferenceValues(this);
   late final Anomalies anomalies = Anomalies(this);
   late final Index uxAnomalyFp = Index(
@@ -16221,8 +18046,6 @@ abstract class _$BaseRodaje extends GeneratedDatabase {
     'ix_tasks_procedure',
     'CREATE INDEX ix_tasks_procedure ON maintenance_tasks (procedure_id, entry_id) WHERE deleted_at IS NULL',
   );
-  late final ExpenseCategories expenseCategories = ExpenseCategories(this);
-  late final CostLines costLines = CostLines(this);
   late final PartUsages partUsages = PartUsages(this);
   late final Index ixPartsKey = Index(
     'ix_parts_key',
@@ -16274,12 +18097,18 @@ abstract class _$BaseRodaje extends GeneratedDatabase {
     places,
     entries,
     vTimeline,
+    expenseCategories,
+    costLines,
+    vehicleDocuments,
     attachments,
     changeLog,
     ixLogPending,
     ixLogRow,
     syncConflicts,
     appSettings,
+    ixDocumentsVehicle,
+    vehicleFines,
+    ixFinesVehicle,
     referenceValues,
     anomalies,
     uxAnomalyFp,
@@ -16289,8 +18118,6 @@ abstract class _$BaseRodaje extends GeneratedDatabase {
     uxProcedure,
     maintenanceTasks,
     ixTasksProcedure,
-    expenseCategories,
-    costLines,
     partUsages,
     ixPartsKey,
     maintenancePlans,
@@ -16449,6 +18276,44 @@ final class $VehiclesReferences
     ).filter((f) => f.vehicleId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_entriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<VehicleDocuments, List<VehicleDocument>>
+  _vehicleDocumentsRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
+    db.vehicleDocuments,
+    aliasName: 'vehicles__id__vehicle_documents__vehicle_id',
+  );
+
+  $VehicleDocumentsProcessedTableManager get vehicleDocumentsRefs {
+    final manager = $VehicleDocumentsTableManager(
+      $_db,
+      $_db.vehicleDocuments,
+    ).filter((f) => f.vehicleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _vehicleDocumentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<VehicleFines, List<VehicleFine>>
+  _vehicleFinesRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
+    db.vehicleFines,
+    aliasName: 'vehicles__id__vehicle_fines__vehicle_id',
+  );
+
+  $VehicleFinesProcessedTableManager get vehicleFinesRefs {
+    final manager = $VehicleFinesTableManager(
+      $_db,
+      $_db.vehicleFines,
+    ).filter((f) => f.vehicleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vehicleFinesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -16691,6 +18556,56 @@ class $VehiclesFilterComposer extends Composer<_$BaseRodaje, Vehicles> {
           }) => $EntriesFilterComposer(
             $db: $db,
             $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vehicleDocumentsRefs(
+    Expression<bool> Function($VehicleDocumentsFilterComposer f) f,
+  ) {
+    final $VehicleDocumentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsFilterComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vehicleFinesRefs(
+    Expression<bool> Function($VehicleFinesFilterComposer f) f,
+  ) {
+    final $VehicleFinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleFines,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleFinesFilterComposer(
+            $db: $db,
+            $table: $db.vehicleFines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -17060,6 +18975,56 @@ class $VehiclesAnnotationComposer extends Composer<_$BaseRodaje, Vehicles> {
     return f(composer);
   }
 
+  Expression<T> vehicleDocumentsRefs<T extends Object>(
+    Expression<T> Function($VehicleDocumentsAnnotationComposer a) f,
+  ) {
+    final $VehicleDocumentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> vehicleFinesRefs<T extends Object>(
+    Expression<T> Function($VehicleFinesAnnotationComposer a) f,
+  ) {
+    final $VehicleFinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleFines,
+      getReferencedColumn: (t) => t.vehicleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleFinesAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicleFines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> anomaliesRefs<T extends Object>(
     Expression<T> Function($AnomaliesAnnotationComposer a) f,
   ) {
@@ -17177,6 +19142,8 @@ class $VehiclesTableManager
           PrefetchHooks Function({
             bool odometerSegmentsRefs,
             bool entriesRefs,
+            bool vehicleDocumentsRefs,
+            bool vehicleFinesRefs,
             bool anomaliesRefs,
             bool marketComparablesRefs,
             bool maintenancePlansRefs,
@@ -17306,6 +19273,8 @@ class $VehiclesTableManager
               ({
                 odometerSegmentsRefs = false,
                 entriesRefs = false,
+                vehicleDocumentsRefs = false,
+                vehicleFinesRefs = false,
                 anomaliesRefs = false,
                 marketComparablesRefs = false,
                 maintenancePlansRefs = false,
@@ -17316,6 +19285,8 @@ class $VehiclesTableManager
                   explicitlyWatchedTables: [
                     if (odometerSegmentsRefs) db.odometerSegments,
                     if (entriesRefs) db.entries,
+                    if (vehicleDocumentsRefs) db.vehicleDocuments,
+                    if (vehicleFinesRefs) db.vehicleFines,
                     if (anomaliesRefs) db.anomalies,
                     if (marketComparablesRefs) db.marketComparables,
                     if (maintenancePlansRefs) db.maintenancePlans,
@@ -17355,6 +19326,44 @@ class $VehiclesTableManager
                               ._entriesRefsTable(db),
                           managerFromTypedResult: (p0) =>
                               $VehiclesReferences(db, table, p0).entriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vehicle_id',
+                          typedResults: items,
+                        ),
+                      if (vehicleDocumentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Vehicle,
+                          Vehicles,
+                          VehicleDocument,
+                          VehicleDocuments
+                        >(
+                          currentTable: table,
+                          referencedTable: $VehiclesReferences
+                              ._vehicleDocumentsRefsTable(db),
+                          managerFromTypedResult: (p0) => $VehiclesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).vehicleDocumentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'vehicle_id',
+                          typedResults: items,
+                        ),
+                      if (vehicleFinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Vehicle,
+                          Vehicles,
+                          VehicleFine,
+                          VehicleFines
+                        >(
+                          currentTable: table,
+                          referencedTable: $VehiclesReferences
+                              ._vehicleFinesRefsTable(db),
+                          managerFromTypedResult: (p0) => $VehiclesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).vehicleFinesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'vehicle_id',
                           typedResults: items,
@@ -17455,6 +19464,8 @@ typedef $VehiclesProcessedTableManager =
       PrefetchHooks Function({
         bool odometerSegmentsRefs,
         bool entriesRefs,
+        bool vehicleDocumentsRefs,
+        bool vehicleFinesRefs,
         bool anomaliesRefs,
         bool marketComparablesRefs,
         bool maintenancePlansRefs,
@@ -18574,6 +20585,25 @@ final class $EntriesReferences
     );
   }
 
+  static MultiTypedResultKey<CostLines, List<CostLine>> _costLinesRefsTable(
+    _$BaseRodaje db,
+  ) => MultiTypedResultKey.fromTable(
+    db.costLines,
+    aliasName: 'entries__id__cost_lines__entry_id',
+  );
+
+  $CostLinesProcessedTableManager get costLinesRefs {
+    final manager = $CostLinesTableManager(
+      $_db,
+      $_db.costLines,
+    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_costLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<Attachments, List<Attachment>>
   _attachmentsRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
     db.attachments,
@@ -18627,25 +20657,6 @@ final class $EntriesReferences
     final cache = $_typedResult.readTableOrNull(
       _maintenanceTasksRefsTable($_db),
     );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<CostLines, List<CostLine>> _costLinesRefsTable(
-    _$BaseRodaje db,
-  ) => MultiTypedResultKey.fromTable(
-    db.costLines,
-    aliasName: 'entries__id__cost_lines__entry_id',
-  );
-
-  $CostLinesProcessedTableManager get costLinesRefs {
-    final manager = $CostLinesTableManager(
-      $_db,
-      $_db.costLines,
-    ).filter((f) => f.entryId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_costLinesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -18901,6 +20912,31 @@ class $EntriesFilterComposer extends Composer<_$BaseRodaje, Entries> {
     return composer;
   }
 
+  Expression<bool> costLinesRefs(
+    Expression<bool> Function($CostLinesFilterComposer f) f,
+  ) {
+    final $CostLinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesFilterComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> attachmentsRefs(
     Expression<bool> Function($AttachmentsFilterComposer f) f,
   ) {
@@ -18967,31 +21003,6 @@ class $EntriesFilterComposer extends Composer<_$BaseRodaje, Entries> {
           }) => $MaintenanceTasksFilterComposer(
             $db: $db,
             $table: $db.maintenanceTasks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> costLinesRefs(
-    Expression<bool> Function($CostLinesFilterComposer f) f,
-  ) {
-    final $CostLinesFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.costLines,
-      getReferencedColumn: (t) => t.entryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $CostLinesFilterComposer(
-            $db: $db,
-            $table: $db.costLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -19410,6 +21421,31 @@ class $EntriesAnnotationComposer extends Composer<_$BaseRodaje, Entries> {
     return composer;
   }
 
+  Expression<T> costLinesRefs<T extends Object>(
+    Expression<T> Function($CostLinesAnnotationComposer a) f,
+  ) {
+    final $CostLinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.entryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesAnnotationComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> attachmentsRefs<T extends Object>(
     Expression<T> Function($AttachmentsAnnotationComposer a) f,
   ) {
@@ -19476,31 +21512,6 @@ class $EntriesAnnotationComposer extends Composer<_$BaseRodaje, Entries> {
           }) => $MaintenanceTasksAnnotationComposer(
             $db: $db,
             $table: $db.maintenanceTasks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> costLinesRefs<T extends Object>(
-    Expression<T> Function($CostLinesAnnotationComposer a) f,
-  ) {
-    final $CostLinesAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.costLines,
-      getReferencedColumn: (t) => t.entryId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $CostLinesAnnotationComposer(
-            $db: $db,
-            $table: $db.costLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -19653,10 +21664,10 @@ class $EntriesTableManager
             bool vehicleId,
             bool segmentId,
             bool placeId,
+            bool costLinesRefs,
             bool attachmentsRefs,
             bool anomalyEvidenceRefs,
             bool maintenanceTasksRefs,
-            bool costLinesRefs,
             bool partUsagesRefs,
             bool fuelFillsRefs,
             bool maintenanceDetailsRefs,
@@ -19772,10 +21783,10 @@ class $EntriesTableManager
                 vehicleId = false,
                 segmentId = false,
                 placeId = false,
+                costLinesRefs = false,
                 attachmentsRefs = false,
                 anomalyEvidenceRefs = false,
                 maintenanceTasksRefs = false,
-                costLinesRefs = false,
                 partUsagesRefs = false,
                 fuelFillsRefs = false,
                 maintenanceDetailsRefs = false,
@@ -19785,10 +21796,10 @@ class $EntriesTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (costLinesRefs) db.costLines,
                     if (attachmentsRefs) db.attachments,
                     if (anomalyEvidenceRefs) db.anomalyEvidence,
                     if (maintenanceTasksRefs) db.maintenanceTasks,
-                    if (costLinesRefs) db.costLines,
                     if (partUsagesRefs) db.partUsages,
                     if (fuelFillsRefs) db.fuelFills,
                     if (maintenanceDetailsRefs) db.maintenanceDetails,
@@ -19855,6 +21866,22 @@ class $EntriesTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (costLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Entry,
+                          Entries,
+                          CostLine,
+                          CostLines
+                        >(
+                          currentTable: table,
+                          referencedTable: $EntriesReferences
+                              ._costLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $EntriesReferences(db, table, p0).costLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'entry_id',
+                          typedResults: items,
+                        ),
                       if (attachmentsRefs)
                         await $_getPrefetchedDataByColumns<
                           Entry,
@@ -19905,22 +21932,6 @@ class $EntriesTableManager
                             table,
                             p0,
                           ).maintenanceTasksRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'entry_id',
-                          typedResults: items,
-                        ),
-                      if (costLinesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Entry,
-                          Entries,
-                          CostLine,
-                          CostLines
-                        >(
-                          currentTable: table,
-                          referencedTable: $EntriesReferences
-                              ._costLinesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $EntriesReferences(db, table, p0).costLinesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'entry_id',
                           typedResults: items,
@@ -20035,10 +22046,10 @@ typedef $EntriesProcessedTableManager =
         bool vehicleId,
         bool segmentId,
         bool placeId,
+        bool costLinesRefs,
         bool attachmentsRefs,
         bool anomalyEvidenceRefs,
         bool maintenanceTasksRefs,
-        bool costLinesRefs,
         bool partUsagesRefs,
         bool fuelFillsRefs,
         bool maintenanceDetailsRefs,
@@ -20046,10 +22057,1883 @@ typedef $EntriesProcessedTableManager =
         bool washDetailsRefs,
       })
     >;
+typedef $ExpenseCategoriesCreateCompanionBuilder =
+    ExpenseCategoriesCompanion Function({
+      required String code,
+      required String name,
+      required String costGroup,
+      Value<int> isBuiltin,
+      Value<int> rowid,
+    });
+typedef $ExpenseCategoriesUpdateCompanionBuilder =
+    ExpenseCategoriesCompanion Function({
+      Value<String> code,
+      Value<String> name,
+      Value<String> costGroup,
+      Value<int> isBuiltin,
+      Value<int> rowid,
+    });
+
+final class $ExpenseCategoriesReferences
+    extends BaseReferences<_$BaseRodaje, ExpenseCategories, ExpenseCategory> {
+  $ExpenseCategoriesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<CostLines, List<CostLine>> _costLinesRefsTable(
+    _$BaseRodaje db,
+  ) => MultiTypedResultKey.fromTable(
+    db.costLines,
+    aliasName: 'expense_categories__code__cost_lines__category_code',
+  );
+
+  $CostLinesProcessedTableManager get costLinesRefs {
+    final manager = $CostLinesTableManager($_db, $_db.costLines).filter(
+      (f) => f.categoryCode.code.sqlEquals($_itemColumn<String>('code')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_costLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $ExpenseCategoriesFilterComposer
+    extends Composer<_$BaseRodaje, ExpenseCategories> {
+  $ExpenseCategoriesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get costGroup => $composableBuilder(
+    column: $table.costGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isBuiltin => $composableBuilder(
+    column: $table.isBuiltin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> costLinesRefs(
+    Expression<bool> Function($CostLinesFilterComposer f) f,
+  ) {
+    final $CostLinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.categoryCode,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesFilterComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $ExpenseCategoriesOrderingComposer
+    extends Composer<_$BaseRodaje, ExpenseCategories> {
+  $ExpenseCategoriesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get costGroup => $composableBuilder(
+    column: $table.costGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isBuiltin => $composableBuilder(
+    column: $table.isBuiltin,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ExpenseCategoriesAnnotationComposer
+    extends Composer<_$BaseRodaje, ExpenseCategories> {
+  $ExpenseCategoriesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get costGroup =>
+      $composableBuilder(column: $table.costGroup, builder: (column) => column);
+
+  GeneratedColumn<int> get isBuiltin =>
+      $composableBuilder(column: $table.isBuiltin, builder: (column) => column);
+
+  Expression<T> costLinesRefs<T extends Object>(
+    Expression<T> Function($CostLinesAnnotationComposer a) f,
+  ) {
+    final $CostLinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.categoryCode,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesAnnotationComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $ExpenseCategoriesTableManager
+    extends
+        RootTableManager<
+          _$BaseRodaje,
+          ExpenseCategories,
+          ExpenseCategory,
+          $ExpenseCategoriesFilterComposer,
+          $ExpenseCategoriesOrderingComposer,
+          $ExpenseCategoriesAnnotationComposer,
+          $ExpenseCategoriesCreateCompanionBuilder,
+          $ExpenseCategoriesUpdateCompanionBuilder,
+          (ExpenseCategory, $ExpenseCategoriesReferences),
+          ExpenseCategory,
+          PrefetchHooks Function({bool costLinesRefs})
+        > {
+  $ExpenseCategoriesTableManager(_$BaseRodaje db, ExpenseCategories table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ExpenseCategoriesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ExpenseCategoriesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ExpenseCategoriesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> costGroup = const Value.absent(),
+                Value<int> isBuiltin = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExpenseCategoriesCompanion(
+                code: code,
+                name: name,
+                costGroup: costGroup,
+                isBuiltin: isBuiltin,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required String name,
+                required String costGroup,
+                Value<int> isBuiltin = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExpenseCategoriesCompanion.insert(
+                code: code,
+                name: name,
+                costGroup: costGroup,
+                isBuiltin: isBuiltin,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ExpenseCategories, ExpenseCategory>(table),
+                  $ExpenseCategoriesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({costLinesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (costLinesRefs) db.costLines],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (costLinesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ExpenseCategory,
+                      ExpenseCategories,
+                      CostLine,
+                      CostLines
+                    >(
+                      currentTable: table,
+                      referencedTable: $ExpenseCategoriesReferences
+                          ._costLinesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $ExpenseCategoriesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).costLinesRefs,
+                      currentColumn: 'code',
+                      referencedColumn: 'category_code',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $ExpenseCategoriesProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseRodaje,
+      ExpenseCategories,
+      ExpenseCategory,
+      $ExpenseCategoriesFilterComposer,
+      $ExpenseCategoriesOrderingComposer,
+      $ExpenseCategoriesAnnotationComposer,
+      $ExpenseCategoriesCreateCompanionBuilder,
+      $ExpenseCategoriesUpdateCompanionBuilder,
+      (ExpenseCategory, $ExpenseCategoriesReferences),
+      ExpenseCategory,
+      PrefetchHooks Function({bool costLinesRefs})
+    >;
+typedef $CostLinesCreateCompanionBuilder =
+    CostLinesCompanion Function({
+      required String id,
+      required String entryId,
+      required String categoryCode,
+      Value<String?> description,
+      required int amountMinor,
+      Value<int> isRefund,
+      Value<String> recurrence,
+      Value<String?> accrualFrom,
+      Value<String?> accrualTo,
+      Value<int?> accrualDistanceM,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      required String hlc,
+      required String deviceId,
+      Value<int> rowid,
+    });
+typedef $CostLinesUpdateCompanionBuilder =
+    CostLinesCompanion Function({
+      Value<String> id,
+      Value<String> entryId,
+      Value<String> categoryCode,
+      Value<String?> description,
+      Value<int> amountMinor,
+      Value<int> isRefund,
+      Value<String> recurrence,
+      Value<String?> accrualFrom,
+      Value<String?> accrualTo,
+      Value<int?> accrualDistanceM,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> hlc,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+
+final class $CostLinesReferences
+    extends BaseReferences<_$BaseRodaje, CostLines, CostLine> {
+  $CostLinesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Entries _entryIdTable(_$BaseRodaje db) =>
+      db.entries.createAlias('cost_lines__entry_id__entries__id');
+
+  $EntriesProcessedTableManager get entryId {
+    final $_column = $_itemColumn<String>('entry_id')!;
+
+    final manager = $EntriesTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static ExpenseCategories _categoryCodeTable(_$BaseRodaje db) => db
+      .expenseCategories
+      .createAlias('cost_lines__category_code__expense_categories__code');
+
+  $ExpenseCategoriesProcessedTableManager get categoryCode {
+    final $_column = $_itemColumn<String>('category_code')!;
+
+    final manager = $ExpenseCategoriesTableManager(
+      $_db,
+      $_db.expenseCategories,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<VehicleDocuments, List<VehicleDocument>>
+  _vehicleDocumentsRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
+    db.vehicleDocuments,
+    aliasName: 'cost_lines__id__vehicle_documents__cost_line_id',
+  );
+
+  $VehicleDocumentsProcessedTableManager get vehicleDocumentsRefs {
+    final manager = $VehicleDocumentsTableManager(
+      $_db,
+      $_db.vehicleDocuments,
+    ).filter((f) => f.costLineId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _vehicleDocumentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<VehicleFines, List<VehicleFine>>
+  _vehicleFinesRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
+    db.vehicleFines,
+    aliasName: 'cost_lines__id__vehicle_fines__cost_line_id',
+  );
+
+  $VehicleFinesProcessedTableManager get vehicleFinesRefs {
+    final manager = $VehicleFinesTableManager(
+      $_db,
+      $_db.vehicleFines,
+    ).filter((f) => f.costLineId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vehicleFinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<PartUsages, List<PartUsage>> _partUsagesRefsTable(
+    _$BaseRodaje db,
+  ) => MultiTypedResultKey.fromTable(
+    db.partUsages,
+    aliasName: 'cost_lines__id__part_usages__cost_line_id',
+  );
+
+  $PartUsagesProcessedTableManager get partUsagesRefs {
+    final manager = $PartUsagesTableManager(
+      $_db,
+      $_db.partUsages,
+    ).filter((f) => f.costLineId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_partUsagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $CostLinesFilterComposer extends Composer<_$BaseRodaje, CostLines> {
+  $CostLinesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isRefund => $composableBuilder(
+    column: $table.isRefund,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accrualFrom => $composableBuilder(
+    column: $table.accrualFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accrualTo => $composableBuilder(
+    column: $table.accrualTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get accrualDistanceM => $composableBuilder(
+    column: $table.accrualDistanceM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $EntriesFilterComposer get entryId {
+    final $EntriesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $EntriesFilterComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $ExpenseCategoriesFilterComposer get categoryCode {
+    final $ExpenseCategoriesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryCode,
+      referencedTable: $db.expenseCategories,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $ExpenseCategoriesFilterComposer(
+            $db: $db,
+            $table: $db.expenseCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> vehicleDocumentsRefs(
+    Expression<bool> Function($VehicleDocumentsFilterComposer f) f,
+  ) {
+    final $VehicleDocumentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsFilterComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vehicleFinesRefs(
+    Expression<bool> Function($VehicleFinesFilterComposer f) f,
+  ) {
+    final $VehicleFinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleFines,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleFinesFilterComposer(
+            $db: $db,
+            $table: $db.vehicleFines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> partUsagesRefs(
+    Expression<bool> Function($PartUsagesFilterComposer f) f,
+  ) {
+    final $PartUsagesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.partUsages,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $PartUsagesFilterComposer(
+            $db: $db,
+            $table: $db.partUsages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $CostLinesOrderingComposer extends Composer<_$BaseRodaje, CostLines> {
+  $CostLinesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isRefund => $composableBuilder(
+    column: $table.isRefund,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accrualFrom => $composableBuilder(
+    column: $table.accrualFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accrualTo => $composableBuilder(
+    column: $table.accrualTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get accrualDistanceM => $composableBuilder(
+    column: $table.accrualDistanceM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $EntriesOrderingComposer get entryId {
+    final $EntriesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $EntriesOrderingComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $ExpenseCategoriesOrderingComposer get categoryCode {
+    final $ExpenseCategoriesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryCode,
+      referencedTable: $db.expenseCategories,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $ExpenseCategoriesOrderingComposer(
+            $db: $db,
+            $table: $db.expenseCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CostLinesAnnotationComposer extends Composer<_$BaseRodaje, CostLines> {
+  $CostLinesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get isRefund =>
+      $composableBuilder(column: $table.isRefund, builder: (column) => column);
+
+  GeneratedColumn<String> get recurrence => $composableBuilder(
+    column: $table.recurrence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accrualFrom => $composableBuilder(
+    column: $table.accrualFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accrualTo =>
+      $composableBuilder(column: $table.accrualTo, builder: (column) => column);
+
+  GeneratedColumn<int> get accrualDistanceM => $composableBuilder(
+    column: $table.accrualDistanceM,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  $EntriesAnnotationComposer get entryId {
+    final $EntriesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.entryId,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $EntriesAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $ExpenseCategoriesAnnotationComposer get categoryCode {
+    final $ExpenseCategoriesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryCode,
+      referencedTable: $db.expenseCategories,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $ExpenseCategoriesAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> vehicleDocumentsRefs<T extends Object>(
+    Expression<T> Function($VehicleDocumentsAnnotationComposer a) f,
+  ) {
+    final $VehicleDocumentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> vehicleFinesRefs<T extends Object>(
+    Expression<T> Function($VehicleFinesAnnotationComposer a) f,
+  ) {
+    final $VehicleFinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vehicleFines,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleFinesAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicleFines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> partUsagesRefs<T extends Object>(
+    Expression<T> Function($PartUsagesAnnotationComposer a) f,
+  ) {
+    final $PartUsagesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.partUsages,
+      getReferencedColumn: (t) => t.costLineId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $PartUsagesAnnotationComposer(
+            $db: $db,
+            $table: $db.partUsages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $CostLinesTableManager
+    extends
+        RootTableManager<
+          _$BaseRodaje,
+          CostLines,
+          CostLine,
+          $CostLinesFilterComposer,
+          $CostLinesOrderingComposer,
+          $CostLinesAnnotationComposer,
+          $CostLinesCreateCompanionBuilder,
+          $CostLinesUpdateCompanionBuilder,
+          (CostLine, $CostLinesReferences),
+          CostLine,
+          PrefetchHooks Function({
+            bool entryId,
+            bool categoryCode,
+            bool vehicleDocumentsRefs,
+            bool vehicleFinesRefs,
+            bool partUsagesRefs,
+          })
+        > {
+  $CostLinesTableManager(_$BaseRodaje db, CostLines table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CostLinesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CostLinesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CostLinesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> entryId = const Value.absent(),
+                Value<String> categoryCode = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<int> isRefund = const Value.absent(),
+                Value<String> recurrence = const Value.absent(),
+                Value<String?> accrualFrom = const Value.absent(),
+                Value<String?> accrualTo = const Value.absent(),
+                Value<int?> accrualDistanceM = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CostLinesCompanion(
+                id: id,
+                entryId: entryId,
+                categoryCode: categoryCode,
+                description: description,
+                amountMinor: amountMinor,
+                isRefund: isRefund,
+                recurrence: recurrence,
+                accrualFrom: accrualFrom,
+                accrualTo: accrualTo,
+                accrualDistanceM: accrualDistanceM,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String entryId,
+                required String categoryCode,
+                Value<String?> description = const Value.absent(),
+                required int amountMinor,
+                Value<int> isRefund = const Value.absent(),
+                Value<String> recurrence = const Value.absent(),
+                Value<String?> accrualFrom = const Value.absent(),
+                Value<String?> accrualTo = const Value.absent(),
+                Value<int?> accrualDistanceM = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                required String hlc,
+                required String deviceId,
+                Value<int> rowid = const Value.absent(),
+              }) => CostLinesCompanion.insert(
+                id: id,
+                entryId: entryId,
+                categoryCode: categoryCode,
+                description: description,
+                amountMinor: amountMinor,
+                isRefund: isRefund,
+                recurrence: recurrence,
+                accrualFrom: accrualFrom,
+                accrualTo: accrualTo,
+                accrualDistanceM: accrualDistanceM,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<CostLines, CostLine>(table),
+                  $CostLinesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                entryId = false,
+                categoryCode = false,
+                vehicleDocumentsRefs = false,
+                vehicleFinesRefs = false,
+                partUsagesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (vehicleDocumentsRefs) db.vehicleDocuments,
+                    if (vehicleFinesRefs) db.vehicleFines,
+                    if (partUsagesRefs) db.partUsages,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (entryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.entryId,
+                                    referencedTable: $CostLinesReferences
+                                        ._entryIdTable(db),
+                                    referencedColumn: $CostLinesReferences
+                                        ._entryIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (categoryCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryCode,
+                                    referencedTable: $CostLinesReferences
+                                        ._categoryCodeTable(db),
+                                    referencedColumn: $CostLinesReferences
+                                        ._categoryCodeTable(db)
+                                        .code,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (vehicleDocumentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CostLine,
+                          CostLines,
+                          VehicleDocument,
+                          VehicleDocuments
+                        >(
+                          currentTable: table,
+                          referencedTable: $CostLinesReferences
+                              ._vehicleDocumentsRefsTable(db),
+                          managerFromTypedResult: (p0) => $CostLinesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).vehicleDocumentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'cost_line_id',
+                          typedResults: items,
+                        ),
+                      if (vehicleFinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CostLine,
+                          CostLines,
+                          VehicleFine,
+                          VehicleFines
+                        >(
+                          currentTable: table,
+                          referencedTable: $CostLinesReferences
+                              ._vehicleFinesRefsTable(db),
+                          managerFromTypedResult: (p0) => $CostLinesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).vehicleFinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'cost_line_id',
+                          typedResults: items,
+                        ),
+                      if (partUsagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CostLine,
+                          CostLines,
+                          PartUsage,
+                          PartUsages
+                        >(
+                          currentTable: table,
+                          referencedTable: $CostLinesReferences
+                              ._partUsagesRefsTable(db),
+                          managerFromTypedResult: (p0) => $CostLinesReferences(
+                            db,
+                            table,
+                            p0,
+                          ).partUsagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'cost_line_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $CostLinesProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseRodaje,
+      CostLines,
+      CostLine,
+      $CostLinesFilterComposer,
+      $CostLinesOrderingComposer,
+      $CostLinesAnnotationComposer,
+      $CostLinesCreateCompanionBuilder,
+      $CostLinesUpdateCompanionBuilder,
+      (CostLine, $CostLinesReferences),
+      CostLine,
+      PrefetchHooks Function({
+        bool entryId,
+        bool categoryCode,
+        bool vehicleDocumentsRefs,
+        bool vehicleFinesRefs,
+        bool partUsagesRefs,
+      })
+    >;
+typedef $VehicleDocumentsCreateCompanionBuilder =
+    VehicleDocumentsCompanion Function({
+      required String id,
+      required String vehicleId,
+      required String docType,
+      Value<String?> customName,
+      Value<String?> validFrom,
+      Value<String?> expiresOn,
+      Value<String?> reference,
+      Value<String?> issuer,
+      Value<String?> note,
+      Value<String?> costLineId,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      required String hlc,
+      required String deviceId,
+      Value<int> rowid,
+    });
+typedef $VehicleDocumentsUpdateCompanionBuilder =
+    VehicleDocumentsCompanion Function({
+      Value<String> id,
+      Value<String> vehicleId,
+      Value<String> docType,
+      Value<String?> customName,
+      Value<String?> validFrom,
+      Value<String?> expiresOn,
+      Value<String?> reference,
+      Value<String?> issuer,
+      Value<String?> note,
+      Value<String?> costLineId,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> hlc,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+
+final class $VehicleDocumentsReferences
+    extends BaseReferences<_$BaseRodaje, VehicleDocuments, VehicleDocument> {
+  $VehicleDocumentsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Vehicles _vehicleIdTable(_$BaseRodaje db) =>
+      db.vehicles.createAlias('vehicle_documents__vehicle_id__vehicles__id');
+
+  $VehiclesProcessedTableManager get vehicleId {
+    final $_column = $_itemColumn<String>('vehicle_id')!;
+
+    final manager = $VehiclesTableManager(
+      $_db,
+      $_db.vehicles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vehicleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static CostLines _costLineIdTable(_$BaseRodaje db) => db.costLines
+      .createAlias('vehicle_documents__cost_line_id__cost_lines__id');
+
+  $CostLinesProcessedTableManager? get costLineId {
+    final $_column = $_itemColumn<String>('cost_line_id');
+    if ($_column == null) return null;
+    final manager = $CostLinesTableManager(
+      $_db,
+      $_db.costLines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_costLineIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<Attachments, List<Attachment>>
+  _attachmentsRefsTable(_$BaseRodaje db) => MultiTypedResultKey.fromTable(
+    db.attachments,
+    aliasName: 'vehicle_documents__id__attachments__document_id',
+  );
+
+  $AttachmentsProcessedTableManager get attachmentsRefs {
+    final manager = $AttachmentsTableManager(
+      $_db,
+      $_db.attachments,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_attachmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $VehicleDocumentsFilterComposer
+    extends Composer<_$BaseRodaje, VehicleDocuments> {
+  $VehicleDocumentsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expiresOn => $composableBuilder(
+    column: $table.expiresOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get issuer => $composableBuilder(
+    column: $table.issuer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $VehiclesFilterComposer get vehicleId {
+    final $VehiclesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesFilterComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesFilterComposer get costLineId {
+    final $CostLinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesFilterComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> attachmentsRefs(
+    Expression<bool> Function($AttachmentsFilterComposer f) f,
+  ) {
+    final $AttachmentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AttachmentsFilterComposer(
+            $db: $db,
+            $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $VehicleDocumentsOrderingComposer
+    extends Composer<_$BaseRodaje, VehicleDocuments> {
+  $VehicleDocumentsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expiresOn => $composableBuilder(
+    column: $table.expiresOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get issuer => $composableBuilder(
+    column: $table.issuer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $VehiclesOrderingComposer get vehicleId {
+    final $VehiclesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesOrderingComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesOrderingComposer get costLineId {
+    final $CostLinesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesOrderingComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $VehicleDocumentsAnnotationComposer
+    extends Composer<_$BaseRodaje, VehicleDocuments> {
+  $VehicleDocumentsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<String> get expiresOn =>
+      $composableBuilder(column: $table.expiresOn, builder: (column) => column);
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get issuer =>
+      $composableBuilder(column: $table.issuer, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  $VehiclesAnnotationComposer get vehicleId {
+    final $VehiclesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesAnnotationComposer get costLineId {
+    final $CostLinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesAnnotationComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> attachmentsRefs<T extends Object>(
+    Expression<T> Function($AttachmentsAnnotationComposer a) f,
+  ) {
+    final $AttachmentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AttachmentsAnnotationComposer(
+            $db: $db,
+            $table: $db.attachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $VehicleDocumentsTableManager
+    extends
+        RootTableManager<
+          _$BaseRodaje,
+          VehicleDocuments,
+          VehicleDocument,
+          $VehicleDocumentsFilterComposer,
+          $VehicleDocumentsOrderingComposer,
+          $VehicleDocumentsAnnotationComposer,
+          $VehicleDocumentsCreateCompanionBuilder,
+          $VehicleDocumentsUpdateCompanionBuilder,
+          (VehicleDocument, $VehicleDocumentsReferences),
+          VehicleDocument,
+          PrefetchHooks Function({
+            bool vehicleId,
+            bool costLineId,
+            bool attachmentsRefs,
+          })
+        > {
+  $VehicleDocumentsTableManager(_$BaseRodaje db, VehicleDocuments table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $VehicleDocumentsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $VehicleDocumentsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $VehicleDocumentsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> vehicleId = const Value.absent(),
+                Value<String> docType = const Value.absent(),
+                Value<String?> customName = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> expiresOn = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> issuer = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> costLineId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VehicleDocumentsCompanion(
+                id: id,
+                vehicleId: vehicleId,
+                docType: docType,
+                customName: customName,
+                validFrom: validFrom,
+                expiresOn: expiresOn,
+                reference: reference,
+                issuer: issuer,
+                note: note,
+                costLineId: costLineId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String vehicleId,
+                required String docType,
+                Value<String?> customName = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> expiresOn = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> issuer = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> costLineId = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                required String hlc,
+                required String deviceId,
+                Value<int> rowid = const Value.absent(),
+              }) => VehicleDocumentsCompanion.insert(
+                id: id,
+                vehicleId: vehicleId,
+                docType: docType,
+                customName: customName,
+                validFrom: validFrom,
+                expiresOn: expiresOn,
+                reference: reference,
+                issuer: issuer,
+                note: note,
+                costLineId: costLineId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<VehicleDocuments, VehicleDocument>(table),
+                  $VehicleDocumentsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                vehicleId = false,
+                costLineId = false,
+                attachmentsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (attachmentsRefs) db.attachments,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (vehicleId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.vehicleId,
+                                    referencedTable: $VehicleDocumentsReferences
+                                        ._vehicleIdTable(db),
+                                    referencedColumn:
+                                        $VehicleDocumentsReferences
+                                            ._vehicleIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (costLineId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.costLineId,
+                                    referencedTable: $VehicleDocumentsReferences
+                                        ._costLineIdTable(db),
+                                    referencedColumn:
+                                        $VehicleDocumentsReferences
+                                            ._costLineIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (attachmentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          VehicleDocument,
+                          VehicleDocuments,
+                          Attachment,
+                          Attachments
+                        >(
+                          currentTable: table,
+                          referencedTable: $VehicleDocumentsReferences
+                              ._attachmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $VehicleDocumentsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attachmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $VehicleDocumentsProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseRodaje,
+      VehicleDocuments,
+      VehicleDocument,
+      $VehicleDocumentsFilterComposer,
+      $VehicleDocumentsOrderingComposer,
+      $VehicleDocumentsAnnotationComposer,
+      $VehicleDocumentsCreateCompanionBuilder,
+      $VehicleDocumentsUpdateCompanionBuilder,
+      (VehicleDocument, $VehicleDocumentsReferences),
+      VehicleDocument,
+      PrefetchHooks Function({
+        bool vehicleId,
+        bool costLineId,
+        bool attachmentsRefs,
+      })
+    >;
 typedef $AttachmentsCreateCompanionBuilder =
     AttachmentsCompanion Function({
       required String id,
-      required String entryId,
+      Value<String?> entryId,
       required String sha256,
       required String mime,
       required int bytes,
@@ -20060,12 +23944,13 @@ typedef $AttachmentsCreateCompanionBuilder =
       Value<int?> deletedAt,
       required String hlc,
       required String deviceId,
+      Value<String?> documentId,
       Value<int> rowid,
     });
 typedef $AttachmentsUpdateCompanionBuilder =
     AttachmentsCompanion Function({
       Value<String> id,
-      Value<String> entryId,
+      Value<String?> entryId,
       Value<String> sha256,
       Value<String> mime,
       Value<int> bytes,
@@ -20076,6 +23961,7 @@ typedef $AttachmentsUpdateCompanionBuilder =
       Value<int?> deletedAt,
       Value<String> hlc,
       Value<String> deviceId,
+      Value<String?> documentId,
       Value<int> rowid,
     });
 
@@ -20086,14 +23972,32 @@ final class $AttachmentsReferences
   static Entries _entryIdTable(_$BaseRodaje db) =>
       db.entries.createAlias('attachments__entry_id__entries__id');
 
-  $EntriesProcessedTableManager get entryId {
-    final $_column = $_itemColumn<String>('entry_id')!;
-
+  $EntriesProcessedTableManager? get entryId {
+    final $_column = $_itemColumn<String>('entry_id');
+    if ($_column == null) return null;
     final manager = $EntriesTableManager(
       $_db,
       $_db.entries,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static VehicleDocuments _documentIdTable(_$BaseRodaje db) => db
+      .vehicleDocuments
+      .createAlias('attachments__document_id__vehicle_documents__id');
+
+  $VehicleDocumentsProcessedTableManager? get documentId {
+    final $_column = $_itemColumn<String>('document_id');
+    if ($_column == null) return null;
+    final manager = $VehicleDocumentsTableManager(
+      $_db,
+      $_db.vehicleDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -20178,6 +24082,29 @@ class $AttachmentsFilterComposer extends Composer<_$BaseRodaje, Attachments> {
           }) => $EntriesFilterComposer(
             $db: $db,
             $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $VehicleDocumentsFilterComposer get documentId {
+    final $VehicleDocumentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsFilterComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -20273,6 +24200,29 @@ class $AttachmentsOrderingComposer extends Composer<_$BaseRodaje, Attachments> {
     );
     return composer;
   }
+
+  $VehicleDocumentsOrderingComposer get documentId {
+    final $VehicleDocumentsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsOrderingComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $AttachmentsAnnotationComposer
@@ -20341,6 +24291,29 @@ class $AttachmentsAnnotationComposer
     );
     return composer;
   }
+
+  $VehicleDocumentsAnnotationComposer get documentId {
+    final $VehicleDocumentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vehicleDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehicleDocumentsAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicleDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $AttachmentsTableManager
@@ -20356,7 +24329,7 @@ class $AttachmentsTableManager
           $AttachmentsUpdateCompanionBuilder,
           (Attachment, $AttachmentsReferences),
           Attachment,
-          PrefetchHooks Function({bool entryId})
+          PrefetchHooks Function({bool entryId, bool documentId})
         > {
   $AttachmentsTableManager(_$BaseRodaje db, Attachments table)
     : super(
@@ -20372,7 +24345,7 @@ class $AttachmentsTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> entryId = const Value.absent(),
+                Value<String?> entryId = const Value.absent(),
                 Value<String> sha256 = const Value.absent(),
                 Value<String> mime = const Value.absent(),
                 Value<int> bytes = const Value.absent(),
@@ -20383,6 +24356,7 @@ class $AttachmentsTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<String> hlc = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
+                Value<String?> documentId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttachmentsCompanion(
                 id: id,
@@ -20397,12 +24371,13 @@ class $AttachmentsTableManager
                 deletedAt: deletedAt,
                 hlc: hlc,
                 deviceId: deviceId,
+                documentId: documentId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                required String entryId,
+                Value<String?> entryId = const Value.absent(),
                 required String sha256,
                 required String mime,
                 required int bytes,
@@ -20413,6 +24388,7 @@ class $AttachmentsTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 required String hlc,
                 required String deviceId,
+                Value<String?> documentId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AttachmentsCompanion.insert(
                 id: id,
@@ -20427,6 +24403,7 @@ class $AttachmentsTableManager
                 deletedAt: deletedAt,
                 hlc: hlc,
                 deviceId: deviceId,
+                documentId: documentId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -20437,7 +24414,7 @@ class $AttachmentsTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({entryId = false}) {
+          prefetchHooksCallback: ({entryId = false, documentId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -20470,6 +24447,19 @@ class $AttachmentsTableManager
                               )
                               as T;
                     }
+                    if (documentId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.documentId,
+                                referencedTable: $AttachmentsReferences
+                                    ._documentIdTable(db),
+                                referencedColumn: $AttachmentsReferences
+                                    ._documentIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
 
                     return state;
                   },
@@ -20494,7 +24484,7 @@ typedef $AttachmentsProcessedTableManager =
       $AttachmentsUpdateCompanionBuilder,
       (Attachment, $AttachmentsReferences),
       Attachment,
-      PrefetchHooks Function({bool entryId})
+      PrefetchHooks Function({bool entryId, bool documentId})
     >;
 typedef $ChangeLogCreateCompanionBuilder =
     ChangeLogCompanion Function({
@@ -21183,6 +25173,602 @@ typedef $AppSettingsProcessedTableManager =
       (AppSetting, BaseReferences<_$BaseRodaje, AppSettings, AppSetting>),
       AppSetting,
       PrefetchHooks Function()
+    >;
+typedef $VehicleFinesCreateCompanionBuilder =
+    VehicleFinesCompanion Function({
+      required String id,
+      required String vehicleId,
+      required String issuedOn,
+      Value<String?> infraction,
+      Value<String?> reference,
+      Value<int?> amountMinor,
+      Value<String> status,
+      Value<String?> paidOn,
+      Value<String?> costLineId,
+      Value<String?> note,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      required String hlc,
+      required String deviceId,
+      Value<int> rowid,
+    });
+typedef $VehicleFinesUpdateCompanionBuilder =
+    VehicleFinesCompanion Function({
+      Value<String> id,
+      Value<String> vehicleId,
+      Value<String> issuedOn,
+      Value<String?> infraction,
+      Value<String?> reference,
+      Value<int?> amountMinor,
+      Value<String> status,
+      Value<String?> paidOn,
+      Value<String?> costLineId,
+      Value<String?> note,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<String> hlc,
+      Value<String> deviceId,
+      Value<int> rowid,
+    });
+
+final class $VehicleFinesReferences
+    extends BaseReferences<_$BaseRodaje, VehicleFines, VehicleFine> {
+  $VehicleFinesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Vehicles _vehicleIdTable(_$BaseRodaje db) =>
+      db.vehicles.createAlias('vehicle_fines__vehicle_id__vehicles__id');
+
+  $VehiclesProcessedTableManager get vehicleId {
+    final $_column = $_itemColumn<String>('vehicle_id')!;
+
+    final manager = $VehiclesTableManager(
+      $_db,
+      $_db.vehicles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vehicleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static CostLines _costLineIdTable(_$BaseRodaje db) =>
+      db.costLines.createAlias('vehicle_fines__cost_line_id__cost_lines__id');
+
+  $CostLinesProcessedTableManager? get costLineId {
+    final $_column = $_itemColumn<String>('cost_line_id');
+    if ($_column == null) return null;
+    final manager = $CostLinesTableManager(
+      $_db,
+      $_db.costLines,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_costLineIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $VehicleFinesFilterComposer extends Composer<_$BaseRodaje, VehicleFines> {
+  $VehicleFinesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get issuedOn => $composableBuilder(
+    column: $table.issuedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get infraction => $composableBuilder(
+    column: $table.infraction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paidOn => $composableBuilder(
+    column: $table.paidOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $VehiclesFilterComposer get vehicleId {
+    final $VehiclesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesFilterComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesFilterComposer get costLineId {
+    final $CostLinesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesFilterComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $VehicleFinesOrderingComposer
+    extends Composer<_$BaseRodaje, VehicleFines> {
+  $VehicleFinesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get issuedOn => $composableBuilder(
+    column: $table.issuedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get infraction => $composableBuilder(
+    column: $table.infraction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paidOn => $composableBuilder(
+    column: $table.paidOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $VehiclesOrderingComposer get vehicleId {
+    final $VehiclesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesOrderingComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesOrderingComposer get costLineId {
+    final $CostLinesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesOrderingComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $VehicleFinesAnnotationComposer
+    extends Composer<_$BaseRodaje, VehicleFines> {
+  $VehicleFinesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get issuedOn =>
+      $composableBuilder(column: $table.issuedOn, builder: (column) => column);
+
+  GeneratedColumn<String> get infraction => $composableBuilder(
+    column: $table.infraction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get paidOn =>
+      $composableBuilder(column: $table.paidOn, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  $VehiclesAnnotationComposer get vehicleId {
+    final $VehiclesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vehicleId,
+      referencedTable: $db.vehicles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $VehiclesAnnotationComposer(
+            $db: $db,
+            $table: $db.vehicles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CostLinesAnnotationComposer get costLineId {
+    final $CostLinesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.costLineId,
+      referencedTable: $db.costLines,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CostLinesAnnotationComposer(
+            $db: $db,
+            $table: $db.costLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $VehicleFinesTableManager
+    extends
+        RootTableManager<
+          _$BaseRodaje,
+          VehicleFines,
+          VehicleFine,
+          $VehicleFinesFilterComposer,
+          $VehicleFinesOrderingComposer,
+          $VehicleFinesAnnotationComposer,
+          $VehicleFinesCreateCompanionBuilder,
+          $VehicleFinesUpdateCompanionBuilder,
+          (VehicleFine, $VehicleFinesReferences),
+          VehicleFine,
+          PrefetchHooks Function({bool vehicleId, bool costLineId})
+        > {
+  $VehicleFinesTableManager(_$BaseRodaje db, VehicleFines table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $VehicleFinesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $VehicleFinesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $VehicleFinesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> vehicleId = const Value.absent(),
+                Value<String> issuedOn = const Value.absent(),
+                Value<String?> infraction = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<int?> amountMinor = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> paidOn = const Value.absent(),
+                Value<String?> costLineId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<String> hlc = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VehicleFinesCompanion(
+                id: id,
+                vehicleId: vehicleId,
+                issuedOn: issuedOn,
+                infraction: infraction,
+                reference: reference,
+                amountMinor: amountMinor,
+                status: status,
+                paidOn: paidOn,
+                costLineId: costLineId,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String vehicleId,
+                required String issuedOn,
+                Value<String?> infraction = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<int?> amountMinor = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> paidOn = const Value.absent(),
+                Value<String?> costLineId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                required String hlc,
+                required String deviceId,
+                Value<int> rowid = const Value.absent(),
+              }) => VehicleFinesCompanion.insert(
+                id: id,
+                vehicleId: vehicleId,
+                issuedOn: issuedOn,
+                infraction: infraction,
+                reference: reference,
+                amountMinor: amountMinor,
+                status: status,
+                paidOn: paidOn,
+                costLineId: costLineId,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                deviceId: deviceId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<VehicleFines, VehicleFine>(table),
+                  $VehicleFinesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({vehicleId = false, costLineId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (vehicleId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.vehicleId,
+                                referencedTable: $VehicleFinesReferences
+                                    ._vehicleIdTable(db),
+                                referencedColumn: $VehicleFinesReferences
+                                    ._vehicleIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (costLineId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.costLineId,
+                                referencedTable: $VehicleFinesReferences
+                                    ._costLineIdTable(db),
+                                referencedColumn: $VehicleFinesReferences
+                                    ._costLineIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $VehicleFinesProcessedTableManager =
+    ProcessedTableManager<
+      _$BaseRodaje,
+      VehicleFines,
+      VehicleFine,
+      $VehicleFinesFilterComposer,
+      $VehicleFinesOrderingComposer,
+      $VehicleFinesAnnotationComposer,
+      $VehicleFinesCreateCompanionBuilder,
+      $VehicleFinesUpdateCompanionBuilder,
+      (VehicleFine, $VehicleFinesReferences),
+      VehicleFine,
+      PrefetchHooks Function({bool vehicleId, bool costLineId})
     >;
 typedef $ReferenceValuesCreateCompanionBuilder =
     ReferenceValuesCompanion Function({
@@ -23973,992 +28559,6 @@ typedef $MaintenanceTasksProcessedTableManager =
       (MaintenanceTask, $MaintenanceTasksReferences),
       MaintenanceTask,
       PrefetchHooks Function({bool entryId, bool procedureId})
-    >;
-typedef $ExpenseCategoriesCreateCompanionBuilder =
-    ExpenseCategoriesCompanion Function({
-      required String code,
-      required String name,
-      required String costGroup,
-      Value<int> isBuiltin,
-      Value<int> rowid,
-    });
-typedef $ExpenseCategoriesUpdateCompanionBuilder =
-    ExpenseCategoriesCompanion Function({
-      Value<String> code,
-      Value<String> name,
-      Value<String> costGroup,
-      Value<int> isBuiltin,
-      Value<int> rowid,
-    });
-
-final class $ExpenseCategoriesReferences
-    extends BaseReferences<_$BaseRodaje, ExpenseCategories, ExpenseCategory> {
-  $ExpenseCategoriesReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<CostLines, List<CostLine>> _costLinesRefsTable(
-    _$BaseRodaje db,
-  ) => MultiTypedResultKey.fromTable(
-    db.costLines,
-    aliasName: 'expense_categories__code__cost_lines__category_code',
-  );
-
-  $CostLinesProcessedTableManager get costLinesRefs {
-    final manager = $CostLinesTableManager($_db, $_db.costLines).filter(
-      (f) => f.categoryCode.code.sqlEquals($_itemColumn<String>('code')!),
-    );
-
-    final cache = $_typedResult.readTableOrNull(_costLinesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $ExpenseCategoriesFilterComposer
-    extends Composer<_$BaseRodaje, ExpenseCategories> {
-  $ExpenseCategoriesFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get costGroup => $composableBuilder(
-    column: $table.costGroup,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get isBuiltin => $composableBuilder(
-    column: $table.isBuiltin,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  Expression<bool> costLinesRefs(
-    Expression<bool> Function($CostLinesFilterComposer f) f,
-  ) {
-    final $CostLinesFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.code,
-      referencedTable: $db.costLines,
-      getReferencedColumn: (t) => t.categoryCode,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $CostLinesFilterComposer(
-            $db: $db,
-            $table: $db.costLines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $ExpenseCategoriesOrderingComposer
-    extends Composer<_$BaseRodaje, ExpenseCategories> {
-  $ExpenseCategoriesOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get costGroup => $composableBuilder(
-    column: $table.costGroup,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get isBuiltin => $composableBuilder(
-    column: $table.isBuiltin,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $ExpenseCategoriesAnnotationComposer
-    extends Composer<_$BaseRodaje, ExpenseCategories> {
-  $ExpenseCategoriesAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get code =>
-      $composableBuilder(column: $table.code, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get costGroup =>
-      $composableBuilder(column: $table.costGroup, builder: (column) => column);
-
-  GeneratedColumn<int> get isBuiltin =>
-      $composableBuilder(column: $table.isBuiltin, builder: (column) => column);
-
-  Expression<T> costLinesRefs<T extends Object>(
-    Expression<T> Function($CostLinesAnnotationComposer a) f,
-  ) {
-    final $CostLinesAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.code,
-      referencedTable: $db.costLines,
-      getReferencedColumn: (t) => t.categoryCode,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $CostLinesAnnotationComposer(
-            $db: $db,
-            $table: $db.costLines,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $ExpenseCategoriesTableManager
-    extends
-        RootTableManager<
-          _$BaseRodaje,
-          ExpenseCategories,
-          ExpenseCategory,
-          $ExpenseCategoriesFilterComposer,
-          $ExpenseCategoriesOrderingComposer,
-          $ExpenseCategoriesAnnotationComposer,
-          $ExpenseCategoriesCreateCompanionBuilder,
-          $ExpenseCategoriesUpdateCompanionBuilder,
-          (ExpenseCategory, $ExpenseCategoriesReferences),
-          ExpenseCategory,
-          PrefetchHooks Function({bool costLinesRefs})
-        > {
-  $ExpenseCategoriesTableManager(_$BaseRodaje db, ExpenseCategories table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $ExpenseCategoriesFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $ExpenseCategoriesOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $ExpenseCategoriesAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> code = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> costGroup = const Value.absent(),
-                Value<int> isBuiltin = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ExpenseCategoriesCompanion(
-                code: code,
-                name: name,
-                costGroup: costGroup,
-                isBuiltin: isBuiltin,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String code,
-                required String name,
-                required String costGroup,
-                Value<int> isBuiltin = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ExpenseCategoriesCompanion.insert(
-                code: code,
-                name: name,
-                costGroup: costGroup,
-                isBuiltin: isBuiltin,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<ExpenseCategories, ExpenseCategory>(table),
-                  $ExpenseCategoriesReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({costLinesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (costLinesRefs) db.costLines],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (costLinesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      ExpenseCategory,
-                      ExpenseCategories,
-                      CostLine,
-                      CostLines
-                    >(
-                      currentTable: table,
-                      referencedTable: $ExpenseCategoriesReferences
-                          ._costLinesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $ExpenseCategoriesReferences(
-                            db,
-                            table,
-                            p0,
-                          ).costLinesRefs,
-                      currentColumn: 'code',
-                      referencedColumn: 'category_code',
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $ExpenseCategoriesProcessedTableManager =
-    ProcessedTableManager<
-      _$BaseRodaje,
-      ExpenseCategories,
-      ExpenseCategory,
-      $ExpenseCategoriesFilterComposer,
-      $ExpenseCategoriesOrderingComposer,
-      $ExpenseCategoriesAnnotationComposer,
-      $ExpenseCategoriesCreateCompanionBuilder,
-      $ExpenseCategoriesUpdateCompanionBuilder,
-      (ExpenseCategory, $ExpenseCategoriesReferences),
-      ExpenseCategory,
-      PrefetchHooks Function({bool costLinesRefs})
-    >;
-typedef $CostLinesCreateCompanionBuilder =
-    CostLinesCompanion Function({
-      required String id,
-      required String entryId,
-      required String categoryCode,
-      Value<String?> description,
-      required int amountMinor,
-      Value<int> isRefund,
-      Value<String> recurrence,
-      Value<String?> accrualFrom,
-      Value<String?> accrualTo,
-      Value<int?> accrualDistanceM,
-      required int createdAt,
-      required int updatedAt,
-      Value<int?> deletedAt,
-      required String hlc,
-      required String deviceId,
-      Value<int> rowid,
-    });
-typedef $CostLinesUpdateCompanionBuilder =
-    CostLinesCompanion Function({
-      Value<String> id,
-      Value<String> entryId,
-      Value<String> categoryCode,
-      Value<String?> description,
-      Value<int> amountMinor,
-      Value<int> isRefund,
-      Value<String> recurrence,
-      Value<String?> accrualFrom,
-      Value<String?> accrualTo,
-      Value<int?> accrualDistanceM,
-      Value<int> createdAt,
-      Value<int> updatedAt,
-      Value<int?> deletedAt,
-      Value<String> hlc,
-      Value<String> deviceId,
-      Value<int> rowid,
-    });
-
-final class $CostLinesReferences
-    extends BaseReferences<_$BaseRodaje, CostLines, CostLine> {
-  $CostLinesReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static Entries _entryIdTable(_$BaseRodaje db) =>
-      db.entries.createAlias('cost_lines__entry_id__entries__id');
-
-  $EntriesProcessedTableManager get entryId {
-    final $_column = $_itemColumn<String>('entry_id')!;
-
-    final manager = $EntriesTableManager(
-      $_db,
-      $_db.entries,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_entryIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static ExpenseCategories _categoryCodeTable(_$BaseRodaje db) => db
-      .expenseCategories
-      .createAlias('cost_lines__category_code__expense_categories__code');
-
-  $ExpenseCategoriesProcessedTableManager get categoryCode {
-    final $_column = $_itemColumn<String>('category_code')!;
-
-    final manager = $ExpenseCategoriesTableManager(
-      $_db,
-      $_db.expenseCategories,
-    ).filter((f) => f.code.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_categoryCodeTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<PartUsages, List<PartUsage>> _partUsagesRefsTable(
-    _$BaseRodaje db,
-  ) => MultiTypedResultKey.fromTable(
-    db.partUsages,
-    aliasName: 'cost_lines__id__part_usages__cost_line_id',
-  );
-
-  $PartUsagesProcessedTableManager get partUsagesRefs {
-    final manager = $PartUsagesTableManager(
-      $_db,
-      $_db.partUsages,
-    ).filter((f) => f.costLineId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_partUsagesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $CostLinesFilterComposer extends Composer<_$BaseRodaje, CostLines> {
-  $CostLinesFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get isRefund => $composableBuilder(
-    column: $table.isRefund,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get recurrence => $composableBuilder(
-    column: $table.recurrence,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accrualFrom => $composableBuilder(
-    column: $table.accrualFrom,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accrualTo => $composableBuilder(
-    column: $table.accrualTo,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get accrualDistanceM => $composableBuilder(
-    column: $table.accrualDistanceM,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get hlc => $composableBuilder(
-    column: $table.hlc,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $EntriesFilterComposer get entryId {
-    final $EntriesFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.entryId,
-      referencedTable: $db.entries,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $EntriesFilterComposer(
-            $db: $db,
-            $table: $db.entries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $ExpenseCategoriesFilterComposer get categoryCode {
-    final $ExpenseCategoriesFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.categoryCode,
-      referencedTable: $db.expenseCategories,
-      getReferencedColumn: (t) => t.code,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $ExpenseCategoriesFilterComposer(
-            $db: $db,
-            $table: $db.expenseCategories,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<bool> partUsagesRefs(
-    Expression<bool> Function($PartUsagesFilterComposer f) f,
-  ) {
-    final $PartUsagesFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.partUsages,
-      getReferencedColumn: (t) => t.costLineId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $PartUsagesFilterComposer(
-            $db: $db,
-            $table: $db.partUsages,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $CostLinesOrderingComposer extends Composer<_$BaseRodaje, CostLines> {
-  $CostLinesOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get isRefund => $composableBuilder(
-    column: $table.isRefund,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get recurrence => $composableBuilder(
-    column: $table.recurrence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accrualFrom => $composableBuilder(
-    column: $table.accrualFrom,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accrualTo => $composableBuilder(
-    column: $table.accrualTo,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get accrualDistanceM => $composableBuilder(
-    column: $table.accrualDistanceM,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get hlc => $composableBuilder(
-    column: $table.hlc,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $EntriesOrderingComposer get entryId {
-    final $EntriesOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.entryId,
-      referencedTable: $db.entries,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $EntriesOrderingComposer(
-            $db: $db,
-            $table: $db.entries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $ExpenseCategoriesOrderingComposer get categoryCode {
-    final $ExpenseCategoriesOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.categoryCode,
-      referencedTable: $db.expenseCategories,
-      getReferencedColumn: (t) => t.code,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $ExpenseCategoriesOrderingComposer(
-            $db: $db,
-            $table: $db.expenseCategories,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $CostLinesAnnotationComposer extends Composer<_$BaseRodaje, CostLines> {
-  $CostLinesAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get amountMinor => $composableBuilder(
-    column: $table.amountMinor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get isRefund =>
-      $composableBuilder(column: $table.isRefund, builder: (column) => column);
-
-  GeneratedColumn<String> get recurrence => $composableBuilder(
-    column: $table.recurrence,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get accrualFrom => $composableBuilder(
-    column: $table.accrualFrom,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get accrualTo =>
-      $composableBuilder(column: $table.accrualTo, builder: (column) => column);
-
-  GeneratedColumn<int> get accrualDistanceM => $composableBuilder(
-    column: $table.accrualDistanceM,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get hlc =>
-      $composableBuilder(column: $table.hlc, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  $EntriesAnnotationComposer get entryId {
-    final $EntriesAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.entryId,
-      referencedTable: $db.entries,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $EntriesAnnotationComposer(
-            $db: $db,
-            $table: $db.entries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $ExpenseCategoriesAnnotationComposer get categoryCode {
-    final $ExpenseCategoriesAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.categoryCode,
-      referencedTable: $db.expenseCategories,
-      getReferencedColumn: (t) => t.code,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $ExpenseCategoriesAnnotationComposer(
-            $db: $db,
-            $table: $db.expenseCategories,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<T> partUsagesRefs<T extends Object>(
-    Expression<T> Function($PartUsagesAnnotationComposer a) f,
-  ) {
-    final $PartUsagesAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.partUsages,
-      getReferencedColumn: (t) => t.costLineId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $PartUsagesAnnotationComposer(
-            $db: $db,
-            $table: $db.partUsages,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $CostLinesTableManager
-    extends
-        RootTableManager<
-          _$BaseRodaje,
-          CostLines,
-          CostLine,
-          $CostLinesFilterComposer,
-          $CostLinesOrderingComposer,
-          $CostLinesAnnotationComposer,
-          $CostLinesCreateCompanionBuilder,
-          $CostLinesUpdateCompanionBuilder,
-          (CostLine, $CostLinesReferences),
-          CostLine,
-          PrefetchHooks Function({
-            bool entryId,
-            bool categoryCode,
-            bool partUsagesRefs,
-          })
-        > {
-  $CostLinesTableManager(_$BaseRodaje db, CostLines table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $CostLinesFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $CostLinesOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $CostLinesAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> entryId = const Value.absent(),
-                Value<String> categoryCode = const Value.absent(),
-                Value<String?> description = const Value.absent(),
-                Value<int> amountMinor = const Value.absent(),
-                Value<int> isRefund = const Value.absent(),
-                Value<String> recurrence = const Value.absent(),
-                Value<String?> accrualFrom = const Value.absent(),
-                Value<String?> accrualTo = const Value.absent(),
-                Value<int?> accrualDistanceM = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
-                Value<String> hlc = const Value.absent(),
-                Value<String> deviceId = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CostLinesCompanion(
-                id: id,
-                entryId: entryId,
-                categoryCode: categoryCode,
-                description: description,
-                amountMinor: amountMinor,
-                isRefund: isRefund,
-                recurrence: recurrence,
-                accrualFrom: accrualFrom,
-                accrualTo: accrualTo,
-                accrualDistanceM: accrualDistanceM,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                hlc: hlc,
-                deviceId: deviceId,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String entryId,
-                required String categoryCode,
-                Value<String?> description = const Value.absent(),
-                required int amountMinor,
-                Value<int> isRefund = const Value.absent(),
-                Value<String> recurrence = const Value.absent(),
-                Value<String?> accrualFrom = const Value.absent(),
-                Value<String?> accrualTo = const Value.absent(),
-                Value<int?> accrualDistanceM = const Value.absent(),
-                required int createdAt,
-                required int updatedAt,
-                Value<int?> deletedAt = const Value.absent(),
-                required String hlc,
-                required String deviceId,
-                Value<int> rowid = const Value.absent(),
-              }) => CostLinesCompanion.insert(
-                id: id,
-                entryId: entryId,
-                categoryCode: categoryCode,
-                description: description,
-                amountMinor: amountMinor,
-                isRefund: isRefund,
-                recurrence: recurrence,
-                accrualFrom: accrualFrom,
-                accrualTo: accrualTo,
-                accrualDistanceM: accrualDistanceM,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                hlc: hlc,
-                deviceId: deviceId,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<CostLines, CostLine>(table),
-                  $CostLinesReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({
-                entryId = false,
-                categoryCode = false,
-                partUsagesRefs = false,
-              }) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [if (partUsagesRefs) db.partUsages],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (entryId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.entryId,
-                                    referencedTable: $CostLinesReferences
-                                        ._entryIdTable(db),
-                                    referencedColumn: $CostLinesReferences
-                                        ._entryIdTable(db)
-                                        .id,
-                                  )
-                                  as T;
-                        }
-                        if (categoryCode) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.categoryCode,
-                                    referencedTable: $CostLinesReferences
-                                        ._categoryCodeTable(db),
-                                    referencedColumn: $CostLinesReferences
-                                        ._categoryCodeTable(db)
-                                        .code,
-                                  )
-                                  as T;
-                        }
-
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (partUsagesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          CostLine,
-                          CostLines,
-                          PartUsage,
-                          PartUsages
-                        >(
-                          currentTable: table,
-                          referencedTable: $CostLinesReferences
-                              ._partUsagesRefsTable(db),
-                          managerFromTypedResult: (p0) => $CostLinesReferences(
-                            db,
-                            table,
-                            p0,
-                          ).partUsagesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'cost_line_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $CostLinesProcessedTableManager =
-    ProcessedTableManager<
-      _$BaseRodaje,
-      CostLines,
-      CostLine,
-      $CostLinesFilterComposer,
-      $CostLinesOrderingComposer,
-      $CostLinesAnnotationComposer,
-      $CostLinesCreateCompanionBuilder,
-      $CostLinesUpdateCompanionBuilder,
-      (CostLine, $CostLinesReferences),
-      CostLine,
-      PrefetchHooks Function({
-        bool entryId,
-        bool categoryCode,
-        bool partUsagesRefs,
-      })
     >;
 typedef $PartUsagesCreateCompanionBuilder =
     PartUsagesCompanion Function({
@@ -28412,6 +32012,12 @@ class $BaseRodajeManager {
       $OdometerSegmentsTableManager(_db, _db.odometerSegments);
   $PlacesTableManager get places => $PlacesTableManager(_db, _db.places);
   $EntriesTableManager get entries => $EntriesTableManager(_db, _db.entries);
+  $ExpenseCategoriesTableManager get expenseCategories =>
+      $ExpenseCategoriesTableManager(_db, _db.expenseCategories);
+  $CostLinesTableManager get costLines =>
+      $CostLinesTableManager(_db, _db.costLines);
+  $VehicleDocumentsTableManager get vehicleDocuments =>
+      $VehicleDocumentsTableManager(_db, _db.vehicleDocuments);
   $AttachmentsTableManager get attachments =>
       $AttachmentsTableManager(_db, _db.attachments);
   $ChangeLogTableManager get changeLog =>
@@ -28420,6 +32026,8 @@ class $BaseRodajeManager {
       $SyncConflictsTableManager(_db, _db.syncConflicts);
   $AppSettingsTableManager get appSettings =>
       $AppSettingsTableManager(_db, _db.appSettings);
+  $VehicleFinesTableManager get vehicleFines =>
+      $VehicleFinesTableManager(_db, _db.vehicleFines);
   $ReferenceValuesTableManager get referenceValues =>
       $ReferenceValuesTableManager(_db, _db.referenceValues);
   $AnomaliesTableManager get anomalies =>
@@ -28432,10 +32040,6 @@ class $BaseRodajeManager {
       $ProceduresTableManager(_db, _db.procedures);
   $MaintenanceTasksTableManager get maintenanceTasks =>
       $MaintenanceTasksTableManager(_db, _db.maintenanceTasks);
-  $ExpenseCategoriesTableManager get expenseCategories =>
-      $ExpenseCategoriesTableManager(_db, _db.expenseCategories);
-  $CostLinesTableManager get costLines =>
-      $CostLinesTableManager(_db, _db.costLines);
   $PartUsagesTableManager get partUsages =>
       $PartUsagesTableManager(_db, _db.partUsages);
   $MaintenancePlansTableManager get maintenancePlans =>

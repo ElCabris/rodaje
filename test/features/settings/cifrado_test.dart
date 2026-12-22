@@ -238,7 +238,7 @@ void main() {
         abierta!.attachments,
         AttachmentsCompanion.insert(
           id: 'f1',
-          entryId: 'r1',
+          entryId: const Value('r1'),
           sha256: sha,
           mime: 'image/jpeg',
           bytes: bytes.length,

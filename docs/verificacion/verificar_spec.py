@@ -112,6 +112,23 @@ rejects("dos tableros activos", "INSERT INTO odometer_segments(id,vehicle_id,seq
 rejects("plan 'manual' sin citar fuente", "INSERT INTO maintenance_plans(id,vehicle_id,procedure_id,interval_m,source_kind,created_at,updated_at,hlc,device_id) VALUES('p','v','q',3000000,'manual',0,0,'0','d')")
 rejects("referencia sin fuente", "INSERT INTO reference_values(id,metric,low,high,source_ref,created_at,updated_at,hlc,device_id) VALUES('r','m',1,2,' ',0,0,'0','d')")
 db.execute(CL, ("c9", "e1", "part", -5000, 1, None, None)); check("reembolso explícito aceptado", True)
+DOC = "INSERT INTO vehicle_documents(id,vehicle_id,doc_type,custom_name,valid_from,expires_on,created_at,updated_at,hlc,device_id) VALUES(?,'v',?,?,?,?,0,0,'0','d')"
+rejects("documento propio sin nombre", DOC, ("d1", "custom", "  ", "2026-01-15", "2027-01-14"))
+rejects("documento sin ninguna fecha", DOC, ("d1", "soat", None, None, None))
+rejects("documento que vence antes de empezar", DOC, ("d1", "soat", None, "2026-01-15", "2026-01-14"))
+rejects("tipo de documento que no es un código", DOC, ("d1", "SOAT", None, None, "2027-01-14"))
+db.execute(DOC, ("d1", "soat", None, "2026-01-15", "2027-01-14")); check("el tipo es un dato: la base no conoce países", True)
+db.execute(DOC, ("d2", "itv", None, None, "2027-01-14")); check("otro país, otro código, mismo esquema", True)
+MUL = "INSERT INTO vehicle_fines(id,vehicle_id,issued_on,amount_minor,status,paid_on,cost_line_id,created_at,updated_at,hlc,device_id) VALUES(?,'v',?,?,?,?,?,0,0,'0','d')"
+rejects("multa pagada sin fecha de pago", MUL, ("m1", "2026-04-01", 100, "paid", None, None))
+rejects("multa pendiente con dinero en cost_lines", MUL, ("m1", "2026-04-01", 100, "pending", None, "c9"))
+rejects("multa pagada antes del comparendo", MUL, ("m1", "2026-04-01", 100, "paid", "2026-03-31", None))
+rejects("estado de multa desconocido", MUL, ("m1", "2026-04-01", 100, "olvidada", None, None))
+ADJ = "INSERT INTO attachments(id,entry_id,document_id,sha256,mime,bytes,kind,created_at,updated_at,hlc,device_id) VALUES(?,?,?,?,'image/jpeg',1,'document',0,0,'0','d')"
+rejects("foto de un registro y de un documento a la vez", ADJ, ("f1", "e1", "d1", "a" * 64))
+rejects("foto sin registro ni documento", ADJ, ("f1", None, None, "a" * 64))
+db.execute(ADJ, ("f1", None, "d1", "a" * 64)); check("foto de un documento aceptada", True)
+db.commit()
 
 # ───────── 3. Intervalos ─────────
 def add_months(d, n):
