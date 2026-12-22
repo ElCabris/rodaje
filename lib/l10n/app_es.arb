@@ -589,7 +589,6 @@
   "anotarHallazgo": "Toca para anotar qué se encontró",
   "queSeEncontro": "Qué se encontró",
   "queSeEncontroAyuda": "Por ejemplo: pastillas al 30 %",
-  "listo": "Listo",
   "quitar": "Quitar {que}",
   "@quitar": {"placeholders": {"que": {"type": "String"}}},
   "repuesto": "Repuesto",
