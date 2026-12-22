@@ -6,6 +6,7 @@ import 'package:motor/motor.dart';
 
 import '../../../data/adjuntos/almacen.dart';
 import '../../../data/db/ajustes.dart';
+import '../../../data/db/apertura.dart';
 import '../../../data/db/base.dart';
 import '../../../data/respaldo/respaldo.dart';
 import '../domain/respaldo.dart';
@@ -17,6 +18,7 @@ final class RespaldosEnArchivo implements Respaldos {
   RespaldosEnArchivo({
     required this.base,
     required this.archivo,
+    required this.clave,
     required this.alReemplazar,
     this.guardar = _guardarConSelector,
     this.elegir = _elegirConSelector,
@@ -24,6 +26,9 @@ final class RespaldosEnArchivo implements Respaldos {
 
   final Future<BaseRodaje> Function() base;
   final Future<File> Function() archivo;
+
+  /// La de la base actual, si está cifrada: la restaurada queda igual.
+  final Future<ClaveBase?> Function() clave;
 
   /// La base que estaba abierta ya no sirve y hay que abrirla de nuevo.
   final void Function() alReemplazar;
@@ -81,6 +86,7 @@ final class RespaldosEnArchivo implements Respaldos {
     bytes,
     destino: await archivo(),
     contrasena: contrasena,
+    clave: await clave(),
     alAvanzar: alAvanzar,
   );
 
@@ -91,6 +97,7 @@ final class RespaldosEnArchivo implements Respaldos {
         lista as RestauracionEnArchivo,
         actual: await base(),
         archivo: await archivo(),
+        clave: await clave(),
       );
     } finally {
       // También si falla: la base actual sigue ahí, pero quedó cerrada.

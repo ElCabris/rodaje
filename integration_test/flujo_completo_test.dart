@@ -118,6 +118,7 @@ void main() {
           (ref) => RespaldosEnArchivo(
             base: () async => (await ref.read(entornoProvider.future)).base,
             archivo: () async => archivo,
+            clave: () => ref.read(claveBaseProvider.future),
             alReemplazar: () => ref.invalidate(entornoProvider),
             guardar: (nombre, bytes) async {
               guardado = (nombre, bytes);

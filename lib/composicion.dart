@@ -16,7 +16,9 @@ import 'data/adjuntos/sin_uso.dart';
 import 'data/db/ajustes.dart';
 import 'data/db/apertura.dart';
 import 'data/db/base.dart';
+import 'data/db/cifrado.dart';
 import 'data/db/escritura.dart';
+import 'data/db/llavero.dart';
 import 'data/db/registros.dart';
 import 'features/analysis/data/alertas_drift.dart';
 import 'features/analysis/domain/alertas.dart';
@@ -38,7 +40,9 @@ import 'features/planner/data/planes_drift.dart';
 import 'features/planner/domain/agenda.dart';
 import 'features/planner/domain/plan_de_moto.dart';
 import 'features/settings/data/avisos_drift.dart';
+import 'features/settings/data/cifrado_en_archivo.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
+import 'features/settings/domain/cifrado.dart';
 import 'features/settings/domain/recordatorio.dart';
 import 'features/report/data/anuncios_drift.dart';
 import 'features/report/data/fotos_de_moto_drift.dart';
@@ -59,9 +63,22 @@ final archivoBaseProvider = FutureProvider<File>((_) async {
 
 /// La base abierta y lo que cuelga de ella. Tras restaurar un respaldo se
 /// invalida, y todo lo demás se vuelve a leer.
+final llaveroProvider = Provider<Llavero>((_) => const LlaveroDelSistema());
+
+/// La clave con que se abre la base, o `null` si está en claro. Lo decide el
+/// propio archivo, no un ajuste: así nunca se usa la clave equivocada.
+final claveBaseProvider = FutureProvider<ClaveBase?>((ref) async {
+  final archivo = await ref.watch(archivoBaseProvider.future);
+  if (!estaCifrada(archivo)) return null;
+  return await ref.read(llaveroProvider).leer() ?? (throw const BaseIlegible());
+});
+
 final entornoProvider = FutureProvider<Entorno>((ref) async {
   final archivo = await ref.watch(archivoBaseProvider.future);
-  final entorno = await Entorno.abrir(await abrirBase(archivo));
+  final clave = await ref.watch(claveBaseProvider.future);
+  // Lo que dejó un cambio de cifrado interrumpido puede estar en claro.
+  borrarCambiosInterrumpidos(archivo);
+  final entorno = await Entorno.abrir(await abrirBase(archivo, clave: clave));
   ref.onDispose(entorno.base.close);
   // Al abrir no hay ningún formulario con fotos a medio guardar.
   await borrarFotosSinUso(entorno.base, archivo);
@@ -496,9 +513,25 @@ final respaldosProvider = Provider<Respaldos>(
   (ref) => RespaldosEnArchivo(
     base: () async => (await ref.read(entornoProvider.future)).base,
     archivo: () => ref.read(archivoBaseProvider.future),
+    clave: () => ref.read(claveBaseProvider.future),
     alReemplazar: () => ref.invalidate(entornoProvider),
   ),
 );
+
+final cifradoProvider = Provider<CifradoDeBase>(
+  (ref) => CifradoEnArchivo(
+    archivo: () => ref.read(archivoBaseProvider.future),
+    llavero: ref.watch(llaveroProvider),
+    cerrar: () async => (await ref.read(entornoProvider.future)).base.close(),
+    // La base se vuelve a abrir con la clave que diga el archivo.
+    alCambiar: () => ref.invalidate(claveBaseProvider),
+  ),
+);
+
+final estadoCifradoProvider = FutureProvider<EstadoCifrado>((ref) async {
+  await ref.watch(claveBaseProvider.future);
+  return ref.watch(cifradoProvider).estado();
+});
 
 enum Etapa { cargando, error, sinMoto, lista }
 
