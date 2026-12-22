@@ -52,8 +52,9 @@ Future<String> insertarRegistro(
   String? titulo,
   String? nota,
   String? lugarId,
+  String? id,
 }) async {
-  final id = nuevoId();
+  id ??= nuevoId();
   await _hacerSitio(e, base, ubicacion);
   await e.insertar(
     base.entries,

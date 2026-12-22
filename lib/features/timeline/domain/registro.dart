@@ -95,10 +95,13 @@ abstract interface class RepositorioBitacora {
   Future<void> restaurar(String registroId);
 
   /// Anota solo el odómetro.
+  /// Con [id] se usa ese y no uno nuevo: la importación los elige antes, para
+  /// validar cada fila contra las anteriores tal como quedarán.
   Future<String> guardarLectura({
     required String motoId,
     required Fecha fecha,
     required Ubicacion ubicacion,
+    String? id,
   });
 
   /// Corrige una lectura. Todo lo que depende de ella se recalcula al leer.

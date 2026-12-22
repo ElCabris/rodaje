@@ -141,11 +141,14 @@ abstract interface class RepositorioCombustible {
   Stream<List<RegistroTanqueada>> observar(String motoId);
 
   /// Guarda registro, tanqueada y costo en una sola transacción.
+  /// Con [id] se usa ese y no uno nuevo: la importación los elige antes, para
+  /// validar cada fila contra las anteriores tal como quedarán.
   Future<String> guardar(
     String motoId,
     BorradorTanqueada borrador,
-    RevisionTanqueada revision,
-  );
+    RevisionTanqueada revision, {
+    String? id,
+  });
 
   /// Corrige una tanqueada guardada. Los tanques vecinos se recalculan al leer.
   Future<Deshacer> editar(

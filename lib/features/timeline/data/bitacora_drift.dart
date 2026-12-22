@@ -91,10 +91,12 @@ final class BitacoraDrift implements RepositorioBitacora {
     required String motoId,
     required Fecha fecha,
     required Ubicacion ubicacion,
+    String? id,
   }) => _escritor.transaccion(
     (e) => insertarRegistro(
       e,
       _base,
+      id: id,
       motoId: motoId,
       tipo: TipoRegistro.lectura,
       fecha: fecha,

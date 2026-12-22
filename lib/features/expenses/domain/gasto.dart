@@ -126,11 +126,14 @@ abstract interface class RepositorioGastos {
   /// Todo el dinero de la moto, incluidas las tanqueadas.
   Stream<List<LineaCosto>> observarLineas(String motoId);
 
+  /// Con [id] se usa ese y no uno nuevo: la importación los elige antes, para
+  /// validar cada fila contra las anteriores tal como quedarán.
   Future<String> guardar(
     String motoId,
     BorradorGasto borrador,
-    RevisionGasto revision,
-  );
+    RevisionGasto revision, {
+    String? id,
+  });
 
   /// Lo que se escribió en un gasto guardado, para corregirlo.
   Future<BorradorGasto> leer(String id);

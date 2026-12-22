@@ -54,6 +54,24 @@ void main() {
     expect(t, [10000, for (var i = 1; i <= 12; i++) 10000 + i, 10128]);
   });
 
+  test('guarda con el id que se le pida', () async {
+    const id = '0190d3f0-0000-7000-8000-000000000001';
+    final fecha = Fecha(2026, 3, 10);
+    final guardado = await bitacora.guardarLectura(
+      motoId: 'v1',
+      fecha: fecha,
+      ubicacion: ubicar(
+        fecha: fecha,
+        lecturaM: kmAMetros(10100),
+        linea: const [],
+        tableros: [Tablero(tableroInicial, Fecha(2026, 3, 1))],
+      ),
+      id: id,
+    );
+    expect(guardado, id);
+    expect((await bitacora.observar('v1').first).single.id, id);
+  });
+
   test('borrar saca de la línea y restaurar devuelve', () async {
     final id = await leer(10, 10100);
     await bitacora.borrar(id, motivo: 'prueba');

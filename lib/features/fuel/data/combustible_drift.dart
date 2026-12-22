@@ -69,13 +69,15 @@ final class CombustibleDrift implements RepositorioCombustible {
   Future<String> guardar(
     String motoId,
     BorradorTanqueada b,
-    RevisionTanqueada revision,
-  ) {
+    RevisionTanqueada revision, {
+    String? id,
+  }) {
     final v = _exigir(revision);
     return _escritor.transaccion((e) async {
-      final id = await insertarRegistro(
+      final nuevo = await insertarRegistro(
         e,
         _base,
+        id: id,
         motoId: motoId,
         tipo: TipoRegistro.tanqueada,
         fecha: b.fecha,
@@ -86,19 +88,19 @@ final class CombustibleDrift implements RepositorioCombustible {
       );
       await e.insertar(
         _base.fuelFills,
-        _carga(b, v).copyWith(entryId: Value(id)),
+        _carga(b, v).copyWith(entryId: Value(nuevo)),
       );
       await e.insertar(
         _base.costLines,
         CostLinesCompanion(
           id: Value(nuevoId()),
-          entryId: Value(id),
+          entryId: Value(nuevo),
           categoryCode: const Value('fuel'),
           amountMinor: Value(v.total),
         ),
       );
-      await guardarFotos(e, _base, id, b.fotos);
-      return id;
+      await guardarFotos(e, _base, nuevo, b.fotos);
+      return nuevo;
     });
   }
 

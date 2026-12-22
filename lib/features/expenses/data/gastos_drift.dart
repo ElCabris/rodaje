@@ -74,13 +74,15 @@ final class GastosDrift implements RepositorioGastos {
   Future<String> guardar(
     String motoId,
     BorradorGasto b,
-    RevisionGasto revision,
-  ) {
+    RevisionGasto revision, {
+    String? id,
+  }) {
     _exigir(revision);
     return _escritor.transaccion((e) async {
-      final id = await insertarRegistro(
+      final nuevo = await insertarRegistro(
         e,
         _base,
+        id: id,
         motoId: motoId,
         tipo: b.detalle.tipo,
         fecha: b.fecha,
@@ -95,20 +97,20 @@ final class GastosDrift implements RepositorioGastos {
         case final Lavada d:
           await e.insertar(
             _base.washDetails,
-            _lavada(d).copyWith(entryId: Value(id)),
+            _lavada(d).copyWith(entryId: Value(nuevo)),
           );
         case final Aditivo d:
           await e.insertar(
             _base.additiveDetails,
-            _aditivo(d).copyWith(entryId: Value(id)),
+            _aditivo(d).copyWith(entryId: Value(nuevo)),
           );
       }
       await e.insertar(
         _base.costLines,
-        _costo(b).copyWith(id: Value(nuevoId()), entryId: Value(id)),
+        _costo(b).copyWith(id: Value(nuevoId()), entryId: Value(nuevo)),
       );
-      await guardarFotos(e, _base, id, b.fotos);
-      return id;
+      await guardarFotos(e, _base, nuevo, b.fotos);
+      return nuevo;
     });
   }
 
