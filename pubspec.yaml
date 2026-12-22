@@ -26,6 +26,7 @@ dependencies:
     path: packages/motor
   path: ^1.9.0
   path_provider: ^2.1.5
+  pdf: ^3.14.0
   # La serie 6.x exige Dart 3.13. Se fija ya para que nadie la suba sin querer.
   printing: ^5.16.0
   # Desde 3.6 exige meta 1.19, y Flutter 3.44 fija meta 1.18.

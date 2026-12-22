@@ -2305,6 +2305,178 @@ class TextosEs extends Textos {
   String get venderOCompartir => 'Vender o compartir';
 
   @override
+  String get informeDeVenta => 'Informe de venta';
+
+  @override
+  String get informeDeVentaResumen =>
+      'Un PDF con lo que elijas compartir, sin tus datos privados';
+
+  @override
+  String get informeTitulo => 'Informe de la moto';
+
+  @override
+  String informeGenerado(String fecha) {
+    return 'Generado con Rodaje el $fecha.';
+  }
+
+  @override
+  String get informeDeclarado =>
+      'Los datos fueron anotados por el propietario y no están verificados por terceros.';
+
+  @override
+  String get informeNoIncluyeNunca =>
+      'Por privacidad no se incluyen la placa, el VIN, las estaciones, los talleres, los mecánicos ni las direcciones.';
+
+  @override
+  String get informeSinNotas => 'Tampoco las notas del propietario.';
+
+  @override
+  String informeOmitidas(String secciones) {
+    return 'El propietario no incluyó: $secciones.';
+  }
+
+  @override
+  String get seccionOmitida => 'El propietario omitió esta sección.';
+
+  @override
+  String get seccionGeneral => 'Información general';
+
+  @override
+  String get seccionMantenimiento => 'Historial de mantenimiento';
+
+  @override
+  String get seccionFinanciero => 'Historial financiero';
+
+  @override
+  String get seccionPendientes => 'Reparaciones pendientes';
+
+  @override
+  String get seccionValoracion => 'Valoración';
+
+  @override
+  String get seccionFotos => 'Fotos y facturas';
+
+  @override
+  String get filaMarcaModelo => 'Marca y modelo';
+
+  @override
+  String get filaAnio => 'Año';
+
+  @override
+  String get filaCilindraje => 'Cilindraje';
+
+  @override
+  String get filaTransmision => 'Transmisión final';
+
+  @override
+  String get filaAlimentacion => 'Alimentación';
+
+  @override
+  String get filaDistancia => 'Distancia recorrida';
+
+  @override
+  String get filaTablero => 'Marca el tablero';
+
+  @override
+  String get filaTableros => 'Tableros usados';
+
+  @override
+  String get filaDesde => 'Registros desde';
+
+  @override
+  String get filaRegistros => 'Registros anotados';
+
+  @override
+  String get filaMantenimientos => 'Mantenimientos anotados';
+
+  @override
+  String get distanciaConTableros =>
+      'La distancia recorrida suma lo que marcaron los tableros anteriores.';
+
+  @override
+  String get sinMantenimientos => 'No hay mantenimientos anotados.';
+
+  @override
+  String get colKm => 'Km';
+
+  @override
+  String get colQueSeHizo => 'Qué se hizo';
+
+  @override
+  String get sinPendientes => 'No hay reparaciones pendientes anotadas.';
+
+  @override
+  String get informeFallas => 'Fallas sin arreglar';
+
+  @override
+  String get planesVencidos => 'Mantenimientos vencidos';
+
+  @override
+  String informeVencidoHace(String cuanto) {
+    return 'vencido hace $cuanto';
+  }
+
+  @override
+  String diasN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get financieroDetalle => 'Lo pagado cada año, en la fecha del pago.';
+
+  @override
+  String get colAnio => 'Año';
+
+  @override
+  String anunciosEntre(int n, String desde, String hasta) {
+    return 'Según $n anuncios vistos entre el $desde y el $hasta.';
+  }
+
+  @override
+  String faltanAnunciosInforme(int n) {
+    return 'Anuncios vigentes: $n. Hacen falta al menos 3 para estimar un rango.';
+  }
+
+  @override
+  String informeAjustadoPorKm(String km) {
+    return 'Cada precio se llevó a los $km de esta moto.';
+  }
+
+  @override
+  String get informeConAjustes => 'Con los ajustes del propietario';
+
+  @override
+  String get informeInvertidoDetalle =>
+      'Lo que el propietario anotó como pagado desde que la tiene. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.';
+
+  @override
+  String get informeSinCompra => 'No incluye lo que pagó al comprarla.';
+
+  @override
+  String fotoDe(String tipo, String fecha) {
+    return '$tipo del $fecha';
+  }
+
+  @override
+  String facturaDe(String tipo, String fecha) {
+    return 'Factura: $tipo del $fecha';
+  }
+
+  @override
+  String get fotoIlegible => 'Esta foto no se pudo incluir.';
+
+  @override
+  String paginaDe(int n, int total) {
+    return 'Página $n de $total';
+  }
+
+  @override
   String get exportarCsv => 'Exportar a CSV';
 
   @override

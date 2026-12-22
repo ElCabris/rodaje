@@ -3865,6 +3865,288 @@ abstract class Textos {
   /// **'Vender o compartir'**
   String get venderOCompartir;
 
+  /// No description provided for @informeDeVenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe de venta'**
+  String get informeDeVenta;
+
+  /// No description provided for @informeDeVentaResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Un PDF con lo que elijas compartir, sin tus datos privados'**
+  String get informeDeVentaResumen;
+
+  /// No description provided for @informeTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe de la moto'**
+  String get informeTitulo;
+
+  /// No description provided for @informeGenerado.
+  ///
+  /// In es, this message translates to:
+  /// **'Generado con Rodaje el {fecha}.'**
+  String informeGenerado(String fecha);
+
+  /// No description provided for @informeDeclarado.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos fueron anotados por el propietario y no están verificados por terceros.'**
+  String get informeDeclarado;
+
+  /// No description provided for @informeNoIncluyeNunca.
+  ///
+  /// In es, this message translates to:
+  /// **'Por privacidad no se incluyen la placa, el VIN, las estaciones, los talleres, los mecánicos ni las direcciones.'**
+  String get informeNoIncluyeNunca;
+
+  /// No description provided for @informeSinNotas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tampoco las notas del propietario.'**
+  String get informeSinNotas;
+
+  /// No description provided for @informeOmitidas.
+  ///
+  /// In es, this message translates to:
+  /// **'El propietario no incluyó: {secciones}.'**
+  String informeOmitidas(String secciones);
+
+  /// No description provided for @seccionOmitida.
+  ///
+  /// In es, this message translates to:
+  /// **'El propietario omitió esta sección.'**
+  String get seccionOmitida;
+
+  /// No description provided for @seccionGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Información general'**
+  String get seccionGeneral;
+
+  /// No description provided for @seccionMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de mantenimiento'**
+  String get seccionMantenimiento;
+
+  /// No description provided for @seccionFinanciero.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial financiero'**
+  String get seccionFinanciero;
+
+  /// No description provided for @seccionPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparaciones pendientes'**
+  String get seccionPendientes;
+
+  /// No description provided for @seccionValoracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Valoración'**
+  String get seccionValoracion;
+
+  /// No description provided for @seccionFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos y facturas'**
+  String get seccionFotos;
+
+  /// No description provided for @filaMarcaModelo.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca y modelo'**
+  String get filaMarcaModelo;
+
+  /// No description provided for @filaAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get filaAnio;
+
+  /// No description provided for @filaCilindraje.
+  ///
+  /// In es, this message translates to:
+  /// **'Cilindraje'**
+  String get filaCilindraje;
+
+  /// No description provided for @filaTransmision.
+  ///
+  /// In es, this message translates to:
+  /// **'Transmisión final'**
+  String get filaTransmision;
+
+  /// No description provided for @filaAlimentacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Alimentación'**
+  String get filaAlimentacion;
+
+  /// No description provided for @filaDistancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia recorrida'**
+  String get filaDistancia;
+
+  /// No description provided for @filaTablero.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca el tablero'**
+  String get filaTablero;
+
+  /// No description provided for @filaTableros.
+  ///
+  /// In es, this message translates to:
+  /// **'Tableros usados'**
+  String get filaTableros;
+
+  /// No description provided for @filaDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros desde'**
+  String get filaDesde;
+
+  /// No description provided for @filaRegistros.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros anotados'**
+  String get filaRegistros;
+
+  /// No description provided for @filaMantenimientos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimientos anotados'**
+  String get filaMantenimientos;
+
+  /// No description provided for @distanciaConTableros.
+  ///
+  /// In es, this message translates to:
+  /// **'La distancia recorrida suma lo que marcaron los tableros anteriores.'**
+  String get distanciaConTableros;
+
+  /// No description provided for @sinMantenimientos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay mantenimientos anotados.'**
+  String get sinMantenimientos;
+
+  /// No description provided for @colKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Km'**
+  String get colKm;
+
+  /// No description provided for @colQueSeHizo.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se hizo'**
+  String get colQueSeHizo;
+
+  /// No description provided for @sinPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay reparaciones pendientes anotadas.'**
+  String get sinPendientes;
+
+  /// No description provided for @informeFallas.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallas sin arreglar'**
+  String get informeFallas;
+
+  /// No description provided for @planesVencidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimientos vencidos'**
+  String get planesVencidos;
+
+  /// No description provided for @informeVencidoHace.
+  ///
+  /// In es, this message translates to:
+  /// **'vencido hace {cuanto}'**
+  String informeVencidoHace(String cuanto);
+
+  /// No description provided for @diasN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 día} other{{n} días}}'**
+  String diasN(int n);
+
+  /// No description provided for @financieroDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pagado cada año, en la fecha del pago.'**
+  String get financieroDetalle;
+
+  /// No description provided for @colAnio.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get colAnio;
+
+  /// No description provided for @anunciosEntre.
+  ///
+  /// In es, this message translates to:
+  /// **'Según {n} anuncios vistos entre el {desde} y el {hasta}.'**
+  String anunciosEntre(int n, String desde, String hasta);
+
+  /// No description provided for @faltanAnunciosInforme.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncios vigentes: {n}. Hacen falta al menos 3 para estimar un rango.'**
+  String faltanAnunciosInforme(int n);
+
+  /// No description provided for @informeAjustadoPorKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada precio se llevó a los {km} de esta moto.'**
+  String informeAjustadoPorKm(String km);
+
+  /// No description provided for @informeConAjustes.
+  ///
+  /// In es, this message translates to:
+  /// **'Con los ajustes del propietario'**
+  String get informeConAjustes;
+
+  /// No description provided for @informeInvertidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que el propietario anotó como pagado desde que la tiene. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.'**
+  String get informeInvertidoDetalle;
+
+  /// No description provided for @informeSinCompra.
+  ///
+  /// In es, this message translates to:
+  /// **'No incluye lo que pagó al comprarla.'**
+  String get informeSinCompra;
+
+  /// No description provided for @fotoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{tipo} del {fecha}'**
+  String fotoDe(String tipo, String fecha);
+
+  /// No description provided for @facturaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura: {tipo} del {fecha}'**
+  String facturaDe(String tipo, String fecha);
+
+  /// No description provided for @fotoIlegible.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta foto no se pudo incluir.'**
+  String get fotoIlegible;
+
+  /// No description provided for @paginaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {n} de {total}'**
+  String paginaDe(int n, int total);
+
   /// No description provided for @exportarCsv.
   ///
   /// In es, this message translates to:

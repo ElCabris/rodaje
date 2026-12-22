@@ -1,0 +1,404 @@
+import 'dart:typed_data';
+
+import 'package:motor/motor.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../../core/formato.dart';
+import '../../features/report/domain/informe.dart';
+import '../../l10n/textos.g.dart';
+import '../../l10n/textos_analisis.dart';
+import '../../l10n/textos_moto.dart';
+import '../../l10n/textos_registro.dart';
+import '../../l10n/textos_taller.dart';
+import '../../l10n/textos_venta.dart';
+
+/// Lo que no está en Latin-1 y tiene un equivalente claro.
+const _equivalentes = {
+  '−': '-',
+  '–': '-',
+  '—': '-',
+  '…': '...',
+  '“': '"',
+  '”': '"',
+  '‘': "'",
+  '’': "'",
+  '≥': '>=',
+  '≤': '<=',
+  '\u{202F}': ' ',
+  '\u{2009}': ' ',
+};
+
+/// La fuente del PDF (Helvetica, incluida en todo lector) solo dibuja
+/// Latin-1. Cubre el español; lo demás, como un emoji, sale como `?`.
+String paraPdf(String texto) => String.fromCharCodes([
+  for (final r in texto.runes)
+    ...switch (_equivalentes[String.fromCharCode(r)]) {
+      final e? => e.codeUnits,
+      null when r <= 0xFF => [r],
+      null => '?'.codeUnits,
+    },
+]);
+
+/// El informe en PDF, vectorial y sin red. Recibe un modelo ya anonimizado:
+/// aquí no se oculta nada, porque nada privado llega.
+///
+/// [comprimir] en falso deja el texto legible en el archivo, para comprobar en
+/// las pruebas que nada privado se coló.
+Future<Uint8List> generarInformePdf(
+  InformeVenta i,
+  Textos t, {
+  bool comprimir = true,
+}) async {
+  final doc = pw.Document(
+    compress: comprimir,
+    title: paraPdf(t.informeTitulo),
+    creator: 'Rodaje',
+    producer: 'Rodaje',
+  );
+  final p = _Piezas(t);
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(40),
+      footer: (c) => pw.Container(
+        alignment: pw.Alignment.centerRight,
+        margin: const pw.EdgeInsets.only(top: 12),
+        child: p.texto(
+          '${t.informeDeclarado}  ${t.paginaDe(c.pageNumber, c.pagesCount)}',
+          tamano: 8,
+          gris: true,
+        ),
+      ),
+      build: (_) => [
+        p.texto(t.informeTitulo, tamano: 22, negrita: true),
+        if (i.general case final g?)
+          p.texto(
+            [g.marca, g.modelo, if (g.anio != null) '${g.anio}'].join(' '),
+            tamano: 14,
+          ),
+        pw.SizedBox(height: 12),
+        p.aviso([
+          t.informeGenerado(Formato.fecha(i.generado)),
+          t.informeDeclarado,
+          t.informeNoIncluyeNunca,
+          if (!i.conNotas) t.informeSinNotas,
+          if (i.omitidas.isNotEmpty)
+            t.informeOmitidas(
+              i.omitidas.map((s) => p.seccion(s).toLowerCase()).join(', '),
+            ),
+        ]),
+        for (final s in SeccionInforme.values) ...[
+          p.titulo(p.seccion(s)),
+          if (i.omitidas.contains(s))
+            p.texto(t.seccionOmitida, negrita: true)
+          else
+            ...switch (s) {
+              SeccionInforme.general => p.general(i.general!),
+              SeccionInforme.mantenimiento => p.mantenimiento(
+                i.mantenimiento!,
+                conNotas: i.conNotas,
+              ),
+              SeccionInforme.financiero => p.financiero(i.financiero!),
+              SeccionInforme.pendientes => p.pendientes(i.pendientes!),
+              SeccionInforme.valoracion => p.valoracion(i.valoracion!),
+              SeccionInforme.fotos => p.fotos(i.fotos!),
+            },
+        ],
+      ],
+    ),
+  );
+  return doc.save();
+}
+
+final class _Piezas {
+  _Piezas(this.t);
+  final Textos t;
+
+  static const _gris = PdfColors.grey700;
+
+  pw.Widget texto(
+    String s, {
+    double tamano = 10,
+    bool negrita = false,
+    bool gris = false,
+  }) => pw.Text(
+    paraPdf(s),
+    style: pw.TextStyle(
+      fontSize: tamano,
+      fontWeight: negrita ? pw.FontWeight.bold : null,
+      color: gris ? _gris : null,
+    ),
+  );
+
+  pw.Widget titulo(String s) => pw.Padding(
+    padding: const pw.EdgeInsets.only(top: 18, bottom: 6),
+    child: texto(s, tamano: 14, negrita: true),
+  );
+
+  pw.Widget aviso(List<String> lineas) => pw.Container(
+    padding: const pw.EdgeInsets.all(10),
+    decoration: pw.BoxDecoration(
+      border: pw.Border.all(color: PdfColors.grey500),
+      borderRadius: pw.BorderRadius.circular(4),
+    ),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        for (final l in lineas)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 1),
+            child: texto(l, tamano: 9),
+          ),
+      ],
+    ),
+  );
+
+  pw.Widget renglon(String concepto, String valor, {bool negrita = false}) =>
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(vertical: 2),
+        child: pw.Row(
+          children: [
+            pw.Expanded(child: texto(concepto, negrita: negrita)),
+            texto(valor, negrita: negrita),
+          ],
+        ),
+      );
+
+  /// [anchas] son las columnas de texto: se reparten lo que sobra.
+  pw.Widget tabla(
+    List<String> encabezados,
+    List<List<String>> filas, {
+    Set<int> anchas = const {},
+  }) => pw.TableHelper.fromTextArray(
+    columnWidths: {
+      for (var i = 0; i < encabezados.length; i++)
+        i: anchas.contains(i)
+            ? const pw.FlexColumnWidth()
+            : const pw.IntrinsicColumnWidth(),
+    },
+    headerAlignment: pw.Alignment.centerLeft,
+    headers: [for (final e in encabezados) paraPdf(e)],
+    data: [
+      for (final f in filas) [for (final c in f) paraPdf(c)],
+    ],
+    headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+    cellStyle: const pw.TextStyle(fontSize: 9),
+    cellAlignment: pw.Alignment.centerLeft,
+    headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+    border: pw.TableBorder.all(color: PdfColors.grey400, width: .5),
+  );
+
+  String seccion(SeccionInforme s) => switch (s) {
+    SeccionInforme.general => t.seccionGeneral,
+    SeccionInforme.mantenimiento => t.seccionMantenimiento,
+    SeccionInforme.financiero => t.seccionFinanciero,
+    SeccionInforme.pendientes => t.seccionPendientes,
+    SeccionInforme.valoracion => t.seccionValoracion,
+    SeccionInforme.fotos => t.seccionFotos,
+  };
+
+  String _rango(int a, int b) => '${Formato.dinero(a)} – ${Formato.dinero(b)}';
+
+  String _conSigno(int c) =>
+      c < 0 ? Formato.dinero(c) : '+${Formato.dinero(c)}';
+
+  List<pw.Widget> general(GeneralInforme g) => [
+    renglon(t.filaMarcaModelo, '${g.marca} ${g.modelo}'),
+    if (g.anio != null) renglon(t.filaAnio, '${g.anio}'),
+    if (g.cilindrajeCc != null)
+      renglon(t.filaCilindraje, '${g.cilindrajeCc} cc'),
+    if (g.transmision != null)
+      renglon(t.filaTransmision, textoTransmision(t, g.transmision!)),
+    if (g.alimentacion != null)
+      renglon(t.filaAlimentacion, textoAlimentacion(t, g.alimentacion!)),
+    if (g.distanciaM != null)
+      renglon(t.filaDistancia, Formato.km(g.distanciaM!)),
+    if (g.tableros > 1 && g.lecturaM != null) ...[
+      renglon(t.filaTablero, Formato.km(g.lecturaM!)),
+      renglon(t.filaTableros, '${g.tableros}'),
+    ],
+    if (g.desde != null) renglon(t.filaDesde, Formato.fecha(g.desde!)),
+    renglon(t.filaRegistros, '${g.registros}'),
+    renglon(t.filaMantenimientos, '${g.mantenimientos}'),
+    if (g.tableros > 1) ...[
+      pw.SizedBox(height: 4),
+      texto(t.distanciaConTableros, tamano: 9, gris: true),
+    ],
+  ];
+
+  List<pw.Widget> mantenimiento(
+    List<FilaMantenimiento> filas, {
+    required bool conNotas,
+  }) => filas.isEmpty
+      ? [texto(t.sinMantenimientos)]
+      : [
+          tabla(
+            [t.colFecha, t.colKm, t.colQueSeHizo, if (conNotas) t.colNota],
+            anchas: {2, 3},
+            [
+              for (final f in filas)
+                [
+                  Formato.fecha(f.fecha),
+                  if (f.distanciaM case final m?) Formato.km(m) else '',
+                  [?f.titulo, ?f.trabajos].join(': '),
+                  if (conNotas) f.nota ?? '',
+                ],
+            ],
+          ),
+        ];
+
+  List<pw.Widget> financiero(List<AnioFinanciero> anios) {
+    final grupos = [
+      for (final g in GrupoCosto.values)
+        if (anios.any((a) => a.porGrupo.containsKey(g))) g,
+    ];
+    return [
+      texto(t.financieroDetalle, tamano: 9, gris: true),
+      pw.SizedBox(height: 6),
+      if (anios.isEmpty)
+        texto(t.sinGastosAnotados)
+      else
+        tabla(
+          [t.colAnio, for (final g in grupos) textoGrupo(t, g), t.total],
+          [
+            for (final a in anios)
+              [
+                '${a.anio}',
+                for (final g in grupos) Formato.dinero(a.porGrupo[g] ?? 0),
+                Formato.dinero(a.total),
+              ],
+          ],
+        ),
+    ];
+  }
+
+  List<pw.Widget> pendientes(PendientesInforme p) {
+    String cuanto(PlanVencido v) => [
+      if (v.pasadoM case final m?) Formato.km(m),
+      if (v.pasadoDias case final d?) t.diasN(d),
+    ].join(' / ');
+    return p.vacio
+        ? [texto(t.sinPendientes)]
+        : [
+            if (p.fallas.isNotEmpty) ...[
+              texto(t.informeFallas, negrita: true),
+              for (final f in p.fallas) ...[
+                texto('${Formato.fecha(f.fecha)}: ${f.sintoma}'),
+                texto(
+                  [
+                    if (f.parte != null) textoParte(t, f.parte!),
+                    textoGravedad(t, f.gravedad),
+                  ].join(' · '),
+                  tamano: 9,
+                  gris: true,
+                ),
+              ],
+              pw.SizedBox(height: 6),
+            ],
+            if (p.planes.isNotEmpty) ...[
+              texto(t.planesVencidos, negrita: true),
+              for (final v in p.planes)
+                texto(
+                  '${textoProcedimiento(t, v.procedimiento)}'
+                  '${cuanto(v).isEmpty ? '' : ': ${t.informeVencidoHace(cuanto(v))}'}',
+                ),
+            ],
+          ];
+  }
+
+  List<pw.Widget> valoracion(ValoracionInforme v) => [
+    texto(t.valorComercial, negrita: true),
+    if (v.rango case final r?) ...[
+      texto(_rango(r.bajoFinal, r.altoFinal), tamano: 16, negrita: true),
+      if (v.desde != null && v.hasta != null)
+        texto(
+          t.anunciosEntre(
+            v.vigentes,
+            Formato.fecha(v.desde!),
+            Formato.fecha(v.hasta!),
+          ),
+        ),
+      texto(
+        v.bajaConfianza
+            ? t.rangoMinMax(v.vigentes)
+            : t.rangoPercentiles(v.vigentes),
+      ),
+      if (v.odometroM != null)
+        texto(t.informeAjustadoPorKm(Formato.km(v.odometroM!))),
+      if (r.ajustes.isNotEmpty) ...[
+        pw.SizedBox(height: 4),
+        renglon(t.deMercado, _rango(r.bajo, r.alto)),
+        for (final a in v.ajustes)
+          if (r.ajustes[a.etiqueta.trim()] case (final b, final c))
+            renglon(
+              t.ajusteDe(a.etiqueta, textoPorcentaje(a.porcentaje)),
+              '${_conSigno(b)} – ${_conSigno(c)}',
+            ),
+        renglon(
+          t.informeConAjustes,
+          _rango(r.bajoFinal, r.altoFinal),
+          negrita: true,
+        ),
+      ],
+    ] else ...[
+      texto(t.datosInsuficientes, tamano: 14, negrita: true),
+      texto(t.faltanAnunciosInforme(v.vigentes)),
+    ],
+    texto(t.preciosPedidos, gris: true),
+    // Otro bloque, separado por una raya: no es parte del valor. Sin recuadro,
+    // para que pueda partirse entre dos páginas sin romperse.
+    pw.Divider(height: 24, color: PdfColors.grey500),
+    texto(t.dineroInvertido, tamano: 12, negrita: true),
+    texto(t.informeInvertidoDetalle, tamano: 9, gris: true),
+    texto(t.informeSinCompra, tamano: 9, gris: true),
+    pw.SizedBox(height: 4),
+    if (v.invertido.isEmpty)
+      texto(t.sinGastosAnotados)
+    else ...[
+      for (final g in GrupoCosto.values)
+        if (v.invertido[g] case final x?)
+          renglon(textoGrupo(t, g), Formato.dinero(x)),
+      renglon(
+        t.total,
+        Formato.dinero(v.invertido.values.fold(0, (s, x) => s + x)),
+        negrita: true,
+      ),
+    ],
+  ];
+
+  List<pw.Widget> fotos(List<FotoInforme> fotos) => [
+    for (final f in fotos)
+      pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 12),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            _imagen(f.bytes),
+            pw.SizedBox(height: 4),
+            texto(
+              (f.esFactura ? t.facturaDe : t.fotoDe)(
+                textoTipoRegistro(t, f.tipo),
+                Formato.fecha(f.fecha),
+              ),
+              tamano: 9,
+              gris: true,
+            ),
+          ],
+        ),
+      ),
+  ];
+
+  pw.Widget _imagen(Uint8List? bytes) {
+    if (bytes == null) return texto(t.fotoIlegible);
+    try {
+      return pw.Image(
+        pw.MemoryImage(bytes),
+        height: 320,
+        fit: pw.BoxFit.contain,
+      );
+    } on Object {
+      return texto(t.fotoIlegible);
+    }
+  }
+}
