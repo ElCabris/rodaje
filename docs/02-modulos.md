@@ -27,6 +27,7 @@ Contrato común de resultados: `valor`, `calidad`, `n` (tamaño de muestra), `pe
 | `expenses` | Gastos, lavadas, aditivos, reembolsos, prorrateo | Volver a sumar costos de taller | 2 |
 | `maintenance` | Intervenciones, tareas, repuestos, fallas, adjuntos | Decidir cuándo toca la próxima | 4 |
 | `planner` | Planes, estados, notificaciones, reprogramación | Registrar la intervención | 5 |
+| `documents` | Vigencia de documentos periódicos, multas y su estado, avisos de vencimiento ([14](14-documentos-y-multas.md)) | Consultar entidades; guardar dinero fuera de `cost_lines` | — |
 | `specs` | Ficha técnica, valores propios, paquetes de modelo | Guardar valores sin fuente como si fueran del fabricante | 6 |
 | `analysis` | Panel de rendimiento, costo/km, comparar periodos, alertas | Diagnosticar | 7, 9, 10 |
 | `tips` | Consejos filtrados por tipo de moto y clima de uso | Usar datos externos | 8 |

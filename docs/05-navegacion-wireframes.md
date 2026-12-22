@@ -20,6 +20,8 @@ flowchart LR
   N --> AL
   G --> FT[Ficha técnica]
   G --> PL
+  G --> DM[Documentos y multas]
+  I --> DM
   G --> CT[Cambio de tablero]
   G --> VC[Vender o compartir]
   VC --> VA[Valoración]
@@ -30,7 +32,7 @@ flowchart LR
   G --> TP[Consejos]
 ```
 
-Barra inferior de cinco posiciones, con **Registrar** en el centro. **Análisis** reúne alertas, costo por km, consumo y costo total de propiedad. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan o la alerta.
+Barra inferior de cinco posiciones, con **Registrar** en el centro. **Análisis** reúne alertas, costo por km, consumo y costo total de propiedad. La moto activa se cambia desde el encabezado de cualquier pantalla. Tocar una notificación abre directamente el plan, la alerta o los documentos de la moto.
 
 ## Primer uso
 
@@ -277,6 +279,9 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 │     sección.                       │
 │ [✓] Reparaciones pendientes        │
 │     Fallas sin arreglar: 1. …      │
+│ [ ] Documentos y multas            │
+│     Vigencias y si hay multas      │
+│     pendientes, sin números        │
 │ [✓] Valoración                     │
 │     Ningún anuncio vigente. Faltan │
 │     3 para estimar un rango.       │
@@ -300,6 +305,37 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 - El PDF indica en el aviso del principio y al pie de cada página que los datos fueron declarados por el propietario y no están verificados por terceros.
 - Placa, VIN, estaciones, talleres, mecánicos y direcciones no se pueden incluir: el modelo que recibe el generador no tiene campos para ellos. Las notas de los mantenimientos sí, apagadas por defecto.
 - El precio de compra no sale: el bloque de dinero invertido lo dice.
+- Documentos y multas va sin marcar. Si se incluye, lleva el estado de cada documento y si hay multas pendientes, como declarados por el propietario. Nunca lleva números de póliza, de certificado o de comparendo, entidades, motivos ni valores.
+
+## Documentos y multas
+
+```
+┌────────────────────────────────────┐
+│ ‹ Documentos y multas              │
+│ Todo lo anotas tú: la app no       │
+│ consulta a ninguna entidad.        │
+├────────────────────────────────────┤
+│ ✓ SOAT                 [ Renovar ] │
+│   Vigente                          │
+│   Vence en 210 días · Cubre hasta  │
+│   el 19 abr 2027                   │
+│   1 mar 2026 – 19 abr 2027 · $ …  ›│
+├────────────────────────────────────┤
+│ ? Tecnomecánica      [ Registrar ] │
+│   Sin registrar                    │
+├────────────────────────────────────┤
+│ [ + Otro documento ]               │
+├────────────────────────────────────┤
+│ Multas                 [Registrar] │
+│ 1 pendiente por $ 604.275          │
+│ 20 abr 2026 · $ 604.275 · Pendi… › │
+└────────────────────────────────────┘
+```
+
+- El estado no depende solo del color: lleva icono y texto.
+- Inicio muestra la misma tarjeta resumida: sube junto a mantenimiento si algo vence o hay multas pendientes.
+- El número de póliza o de comparendo y la nota llevan la ayuda «Privado: no sale en el informe ni en las exportaciones».
+- Una multa pasa a pagada con lo que se pagó y su fecha, que van a los gastos; impugnada o anulada no mueve dinero ([14](14-documentos-y-multas.md#dinero)).
 
 ## Exportar a CSV
 
@@ -309,6 +345,8 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 │ (•) Historial (12)                 │
 │ ( ) Gastos (9)                     │
 │ ( ) Tanqueadas (5)                 │
+│ ( ) Documentos (2)                 │
+│ ( ) Multas (1)                     │
 │ ( ) Incluir las notas              │
 │ VISTA PREVIA                       │
 │ Fecha,Tipo,Odómetro (km),…         │
@@ -320,7 +358,7 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 
 - Un archivo por conjunto, en UTF-8 con BOM, separado por comas y con punto decimal.
 - Un texto que empieza por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva un apóstrofo delante, para que una hoja de cálculo no lo ejecute como fórmula. Los números de la app no: un reembolso sigue siendo un número negativo.
-- Las notas y las estaciones van solo si se piden. Placa, VIN, mecánico y direcciones nunca.
+- Las notas y las estaciones van solo si se piden, y lo mismo los números de póliza o de comparendo. Placa, VIN, mecánico y direcciones nunca.
 
 ## Importar desde CSV
 

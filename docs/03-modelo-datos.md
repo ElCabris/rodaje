@@ -12,6 +12,8 @@ erDiagram
   vehicles ||--o{ maintenance_plans : "planes"
   vehicles ||--o{ anomalies : "alertas"
   vehicles ||--o{ market_comparables : "precios vistos"
+  vehicles ||--o{ vehicle_documents : "SOAT, tecnomecanica..."
+  vehicles ||--o{ vehicle_fines : "multas"
   odometer_segments ||--o{ entries : "lectura"
   places |o--o{ entries : "lugar"
   entries ||--o| fuel_fills : "si es tanqueada"
@@ -23,6 +25,9 @@ erDiagram
   entries ||--o{ maintenance_tasks : "tareas"
   entries ||--o{ part_usages : "repuestos"
   entries ||--o{ attachments : "fotos y facturas"
+  vehicle_documents ||--o{ attachments : "fotos del documento"
+  cost_lines |o--o| vehicle_documents : "lo pagado"
+  cost_lines |o--o| vehicle_fines : "lo pagado"
   expense_categories ||--o{ cost_lines : "clasifica"
   cost_lines |o--o{ part_usages : "costo del repuesto"
   procedures ||--o{ maintenance_tasks : "que se hizo"
@@ -37,7 +42,7 @@ Tablas sin relación directa: `reference_values`, `change_log`, `sync_conflicts`
 
 **Una sola bitácora.** Tanqueadas, taller, lavadas y fallas comparten `entries` (fecha, odómetro, lugar, nota). La coherencia de fechas y kilometrajes se valida una vez, contra todos los registros a la vez.
 
-**El dinero vive solo en `cost_lines`.** Una tanqueada tiene una línea; un servicio, varias (aceite, filtro, mano de obra). Todo total es una suma sobre esa tabla, así que un cambio de aceite no puede contarse como mantenimiento y también como gasto.
+**El dinero vive solo en `cost_lines`.** Una tanqueada tiene una línea; un servicio, varias (aceite, filtro, mano de obra). Todo total es una suma sobre esa tabla, así que un cambio de aceite no puede contarse como mantenimiento y también como gasto. Un documento o una multa pagados solo guardan el id de su línea ([14](14-documentos-y-multas.md#dinero)).
 
 **El odómetro se guarda crudo y por tramos.** Cada tablero es un tramo. La vista `v_timeline` calcula la distancia real:
 
@@ -85,6 +90,7 @@ En `vehicle_specs` va también lo que el usuario decide sobre su moto, porque es
 |---|---|
 | 1 | Esquema inicial |
 | 2 | `entries.review_json`, la marca «por revisar», y la lista de procedimientos del taller |
+| 3 | `vehicle_documents` y `vehicle_fines`; `attachments` pertenece a un registro o a un documento ([14](14-documentos-y-multas.md#modelo-de-datos-esquema-3)) |
 
 ## Respaldo
 

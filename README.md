@@ -2,7 +2,7 @@
 
 Aplicación móvil open source y offline-first para llevar el historial técnico, operativo y financiero de una o varias motocicletas.
 
-**Estado:** fase 5, la versión 1 completa. Se puede registrar el uso diario (tanqueadas, gastos, odómetro) y los mantenimientos con sus repuestos y facturas, ver el consumo y el costo por km, compararlo entre periodos, saber cuánto cuesta tener la moto, revisar alertas con su sustento, saber qué le toca a cada moto y respaldar o restaurar todo. Para vender, se puede estimar un rango de precio con anuncios anotados, compartir un informe en PDF sin los datos privados y exportar a CSV. Se pueden traer tanqueadas, gastos y lecturas desde un CSV de Rodaje o de otra app, con una vista previa antes de guardar. Los registros y las fotos se pueden cifrar en el teléfono. Todavía no se ha probado en un teléfono físico.
+**Estado:** versión 1.1. Se puede registrar el uso diario (tanqueadas, gastos, odómetro) y los mantenimientos con sus repuestos y facturas, ver el consumo y el costo por km, compararlo entre periodos, saber cuánto cuesta tener la moto, revisar alertas con su sustento, saber qué le toca a cada moto y respaldar o restaurar todo. Para vender, se puede estimar un rango de precio con anuncios anotados, compartir un informe en PDF sin los datos privados y exportar a CSV. Se pueden traer tanqueadas, gastos y lecturas desde un CSV de Rodaje o de otra app, con una vista previa antes de guardar. Los registros y las fotos se pueden cifrar en el teléfono. Desde la 1.1 lleva la vigencia del SOAT, la tecnomecánica y otros documentos, con avisos antes de que venzan, y las multas con su estado. Todo se anota a mano: la app no consulta el SIMIT ni el RUNT, ni usa Internet. Todavía no se ha probado en un teléfono físico.
 
 ## Documentos
 
@@ -19,6 +19,7 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 11. [Resultados de la fase 3](docs/11-fase-3.md)
 12. [Resultados de la fase 4](docs/12-fase-4.md)
 13. [Resultados de la fase 5](docs/13-fase-5.md)
+14. [Documentos y multas (versión 1.1)](docs/14-documentos-y-multas.md)
 
 El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 
@@ -80,6 +81,7 @@ Sin `RODAJE_FIRMA` ni `android/key.properties`, el release se firma con la clave
 | Rangos de consumo por cilindraje | Solo historial propio o fuente citada | Los requisitos prohíben datos inventados |
 | Recordatorios por km | Aviso en la fecha prevista según km/día, contada desde la última lectura | El teléfono no conoce el odómetro |
 | Valoración automática para la venta | Rango a partir de 3 comparables registrados | No hay una fuente abierta de precios confiable |
+| Estado del SOAT, la tecnomecánica y las multas | Lo anota el usuario y el informe lo marca como declarado | Consultar el SIMIT o el RUNT exigiría Internet y extraer datos de sus páginas |
 
 ## Orden de construcción
 
@@ -91,6 +93,7 @@ Sin `RODAJE_FIRMA` ni `android/key.properties`, el release se firma con la clave
 | 3. Análisis | Costo por km, TCO, comparación de periodos, alertas y consejos |
 | 4. Compartir | Informe PDF, anonimización, valoración, CSV y cifrado de la base |
 | 5. Cierre de la versión 1 | Importar CSV y cifrar las fotos en el teléfono |
+| 1.1 Documentos y multas | Vigencia de documentos con avisos, multas con su estado y su pago en los gastos, en el informe, el respaldo y el CSV |
 
 El respaldo va en la fase 1 porque nadie debería registrar datos reales sin poder recuperarlos.
 
