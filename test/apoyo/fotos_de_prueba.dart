@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:rodaje/core/fotos.dart';
 
 /// Una galería con las fotos que se le pongan.
 final class FotosDePrueba implements Fotos {
   List<Foto> galeria = [ficticia('a'), ficticia('b')];
   Exception? fallo;
+
+  /// Dónde están de verdad los archivos. Sin ella ninguna foto existe.
+  Directory? carpeta;
 
   static Foto ficticia(String letra) =>
       Foto(sha256: letra * 64, mime: 'image/jpeg', bytes: 1000);
@@ -18,5 +23,6 @@ final class FotosDePrueba implements Fotos {
   }
 
   @override
-  Future<String> ruta(String sha256) async => '/no-existe/$sha256';
+  Future<String> ruta(String sha256) async =>
+      '${carpeta?.path ?? '/no-existe'}/$sha256';
 }

@@ -41,7 +41,9 @@ import 'features/settings/data/avisos_drift.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
 import 'features/settings/domain/recordatorio.dart';
 import 'features/report/data/anuncios_drift.dart';
+import 'features/report/data/fotos_de_moto_drift.dart';
 import 'features/report/domain/anuncios.dart';
+import 'features/report/domain/informe.dart';
 import 'features/report/domain/valoracion.dart';
 import 'features/settings/domain/respaldo.dart';
 import 'features/timeline/data/bitacora_drift.dart';
@@ -215,6 +217,60 @@ final valoracionProvider = Provider<Valoracion?>((ref) {
     hoy: ref.watch(hoyProvider)(),
     anio: moto.anio,
     odometroM: [for (final r in linea) ?r.totalM].lastOrNull,
+  );
+});
+
+final fotosDeMotoProvider = FutureProvider<FotosDeMoto>(
+  (ref) async => FotosDeMotoDrift(
+    (await ref.watch(entornoProvider.future)).base,
+    ref.watch(fotosProvider),
+  ),
+);
+
+/// Las fotos de la moto activa, para elegir cuáles van en el informe.
+final fotosParaInformeProvider = StreamProvider<List<FotoDeMoto>>((ref) async* {
+  final id = ref.watch(_idActivaProvider);
+  final fotos = await ref.watch(fotosDeMotoProvider.future);
+  if (id != null) yield* fotos.observar(id);
+});
+
+/// Lo que el informe de venta puede usar de la moto activa, todavía con lo
+/// privado. `null` mientras se cargan los datos.
+final datosInformeProvider = Provider<DatosInforme?>((ref) {
+  T? listo<T>(AsyncValue<T> v) => v.isLoading ? null : v.value;
+  final moto = listo(ref.watch(motoActivaProvider));
+  final linea = listo(ref.watch(lineaProvider));
+  final tableros = listo(ref.watch(tablerosProvider));
+  final fallas = listo(ref.watch(fallasProvider));
+  final lineas = listo(ref.watch(lineasCostoProvider));
+  final anuncios = listo(ref.watch(anunciosProvider));
+  final ajustes = listo(ref.watch(ajustesVentaProvider));
+  final fotos = listo(ref.watch(fotosParaInformeProvider));
+  final agendas = ref.watch(agendasProvider);
+  final valoracion = ref.watch(valoracionProvider);
+  if (moto == null ||
+      linea == null ||
+      tableros == null ||
+      fallas == null ||
+      lineas == null ||
+      anuncios == null ||
+      ajustes == null ||
+      fotos == null ||
+      agendas == null ||
+      valoracion == null) {
+    return null;
+  }
+  return DatosInforme(
+    moto: moto,
+    linea: linea,
+    tableros: tableros,
+    fallas: fallas,
+    agenda: agendas[moto.id],
+    lineas: lineas,
+    valoracion: valoracion,
+    anuncios: anuncios,
+    ajustes: ajustes,
+    fotos: fotos,
   );
 });
 
