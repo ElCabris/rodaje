@@ -2,7 +2,7 @@ name: rodaje
 description: Historial técnico, operativo y financiero de tus motocicletas, sin conexión.
 license: GPL-3.0-or-later
 publish_to: none
-version: 0.1.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.12.2
