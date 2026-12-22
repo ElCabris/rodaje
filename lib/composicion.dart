@@ -44,6 +44,9 @@ import 'features/settings/data/cifrado_en_archivo.dart';
 import 'features/settings/data/respaldos_en_archivo.dart';
 import 'features/settings/domain/cifrado.dart';
 import 'features/settings/domain/recordatorio.dart';
+import 'data/csv/csv.dart';
+import 'features/report/domain/importar.dart';
+import 'features/report/data/importacion_drift.dart';
 import 'features/report/data/anuncios_drift.dart';
 import 'features/report/data/fotos_de_moto_drift.dart';
 import 'features/report/domain/anuncios.dart';
@@ -96,7 +99,13 @@ final class Entorno {
       planes = PlanesDrift(base, escritor),
       alertas = AlertasDrift(base, escritor),
       anuncios = AnunciosDrift(base, escritor),
-      avisos = AvisosDrift(base);
+      avisos = AvisosDrift(base),
+      importacion = ImportacionDrift(
+        escritor,
+        CombustibleDrift(base, escritor),
+        GastosDrift(base, escritor),
+        BitacoraDrift(base, escritor),
+      );
 
   static Future<Entorno> abrir(BaseRodaje base) async {
     final ajustes = Ajustes(base);
@@ -122,6 +131,7 @@ final class Entorno {
   final RepositorioAlertas alertas;
   final RepositorioAnuncios anuncios;
   final RepositorioAvisos avisos;
+  final DestinoImportacion importacion;
 }
 
 final relojProvider = Provider<DateTime Function()>((_) => DateTime.now);
@@ -508,6 +518,19 @@ final guardarArchivoProvider =
           (nombre, bytes) async =>
               await FilePicker.saveFile(fileName: nombre, bytes: bytes) != null,
     );
+
+/// Un archivo que elige el usuario, con su nombre. `null` si cancela.
+final elegirArchivoProvider = Provider<Future<(String, Uint8List)?> Function()>(
+  (_) => () async {
+    final elegidos = await FilePicker.pickFiles();
+    if (elegidos.isEmpty) return null;
+    final f = elegidos.first;
+    if ((await f.length() ?? 0) > maximoBytesCsv) {
+      throw const CsvIlegible(MotivoCsvIlegible.muyGrande);
+    }
+    return (f.name, await f.readAsBytes());
+  },
+);
 
 final respaldosProvider = Provider<Respaldos>(
   (ref) => RespaldosEnArchivo(

@@ -31,6 +31,7 @@ import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
 import 'features/report/presentation/anuncio_pantalla.dart';
 import 'features/report/presentation/exportar_csv_pantalla.dart';
+import 'features/report/presentation/importar_csv_pantalla.dart';
 import 'features/report/presentation/informe_pantalla.dart';
 import 'features/report/presentation/valoracion_pantalla.dart';
 import 'features/report/presentation/vender_pantalla.dart';
@@ -53,6 +54,7 @@ abstract final class Rutas {
   static const vender = '/vender';
   static const valoracion = '/valoracion';
   static const exportarCsv = '/exportar-csv';
+  static const importarCsv = '/importar-csv';
   static const informe = '/informe';
   static const _anuncio = '/anuncio';
   static const _consejo = '/consejo';
@@ -215,6 +217,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rutas.exportarCsv,
         builder: (_, _) => const ExportarCsvPantalla(),
+      ),
+      GoRoute(
+        path: Rutas.importarCsv,
+        builder: (_, _) => const ImportarCsvPantalla(),
       ),
       GoRoute(
         path: Rutas.valoracion,

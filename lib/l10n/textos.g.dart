@@ -4621,6 +4621,306 @@ abstract class Textos {
   /// **'Estación'**
   String get colEstacion;
 
+  /// No description provided for @importarCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde CSV'**
+  String get importarCsv;
+
+  /// No description provided for @importarCsvResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanqueadas, gastos o lecturas de Rodaje o de otra app'**
+  String get importarCsvResumen;
+
+  /// No description provided for @importarExplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Trae tanqueadas, gastos o lecturas del odómetro a la moto activa, desde el CSV que exporta Rodaje o desde otra app u hoja de cálculo. Antes de guardar ves qué entra y qué no.'**
+  String get importarExplicacion;
+
+  /// No description provided for @csvDeRodaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportación de Rodaje'**
+  String get csvDeRodaje;
+
+  /// No description provided for @csvDeOtraApp.
+  ///
+  /// In es, this message translates to:
+  /// **'De otra app u hoja de cálculo'**
+  String get csvDeOtraApp;
+
+  /// No description provided for @filasEnArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 fila} other{{n} filas}}'**
+  String filasEnArchivo(int n);
+
+  /// No description provided for @csvVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo está vacío.'**
+  String get csvVacio;
+
+  /// No description provided for @csvComillas.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo tiene comillas sin cerrar y no se puede leer.'**
+  String get csvComillas;
+
+  /// No description provided for @csvMuyGrande.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo es demasiado grande para un historial de motos.'**
+  String get csvMuyGrande;
+
+  /// No description provided for @csvNoReconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró una columna de fecha. La primera fila debe tener los nombres de las columnas.'**
+  String get csvNoReconocido;
+
+  /// No description provided for @queContiene.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué contiene'**
+  String get queContiene;
+
+  /// No description provided for @claseTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanqueadas'**
+  String get claseTanqueadas;
+
+  /// No description provided for @claseGastos.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get claseGastos;
+
+  /// No description provided for @claseLecturas.
+  ///
+  /// In es, this message translates to:
+  /// **'Lecturas'**
+  String get claseLecturas;
+
+  /// No description provided for @columnasDelArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Columnas del archivo'**
+  String get columnasDelArchivo;
+
+  /// No description provided for @ningunaColumna.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna'**
+  String get ningunaColumna;
+
+  /// No description provided for @separadorDecimal.
+  ///
+  /// In es, this message translates to:
+  /// **'Separador decimal'**
+  String get separadorDecimal;
+
+  /// No description provided for @decimalComa.
+  ///
+  /// In es, this message translates to:
+  /// **'Coma: 1.234,5'**
+  String get decimalComa;
+
+  /// No description provided for @decimalPunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto: 1,234.5'**
+  String get decimalPunto;
+
+  /// No description provided for @llenaSiNoDice.
+  ///
+  /// In es, this message translates to:
+  /// **'Si una fila no lo dice, tomarla como tanque lleno'**
+  String get llenaSiNoDice;
+
+  /// No description provided for @faltaColumnaFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la columna de la fecha.'**
+  String get faltaColumnaFecha;
+
+  /// No description provided for @faltaColumnaOdometro.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la columna del odómetro.'**
+  String get faltaColumnaOdometro;
+
+  /// No description provided for @faltaColumnaImporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la columna del valor.'**
+  String get faltaColumnaImporte;
+
+  /// No description provided for @faltaDosDeTres.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige dos de estas: volumen, precio por unidad o total.'**
+  String get faltaDosDeTres;
+
+  /// No description provided for @antesDeImportar.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de importar'**
+  String get antesDeImportar;
+
+  /// No description provided for @seImportaranN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{No hay filas para importar} =1{Se importará 1 registro} other{Se importarán {n} registros}}'**
+  String seImportaranN(int n);
+
+  /// No description provided for @conAdvertenciasN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 con advertencias: quedará por revisar} other{{n} con advertencias: quedarán por revisar}}'**
+  String conAdvertenciasN(int n);
+
+  /// No description provided for @duplicadasN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 posible duplicado: ya está anotado o se repite en el archivo} other{{n} posibles duplicados: ya están anotados o se repiten en el archivo}}'**
+  String duplicadasN(int n);
+
+  /// No description provided for @importarDuplicados.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar también los posibles duplicados'**
+  String get importarDuplicados;
+
+  /// No description provided for @importarDuplicadosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarán por revisar.'**
+  String get importarDuplicadosDetalle;
+
+  /// No description provided for @conErroresN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 con errores: no se importa} other{{n} con errores: no se importan}}'**
+  String conErroresN(int n);
+
+  /// No description provided for @omitidasN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 omitida} other{{n} omitidas}}'**
+  String omitidasN(int n);
+
+  /// No description provided for @asiQuedan.
+  ///
+  /// In es, this message translates to:
+  /// **'Así quedan las primeras'**
+  String get asiQuedan;
+
+  /// No description provided for @filasConProblemas.
+  ///
+  /// In es, this message translates to:
+  /// **'Filas que no entran o se revisan'**
+  String get filasConProblemas;
+
+  /// No description provided for @filaN.
+  ///
+  /// In es, this message translates to:
+  /// **'Fila {n}'**
+  String filaN(int n);
+
+  /// No description provided for @problemaFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta {columna}'**
+  String problemaFalta(String columna);
+
+  /// No description provided for @problemaNoEsNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'{columna}: «{texto}» no es un número'**
+  String problemaNoEsNumero(String columna, String texto);
+
+  /// No description provided for @problemaFechaIlegible.
+  ///
+  /// In es, this message translates to:
+  /// **'No se entiende la fecha «{texto}»'**
+  String problemaFechaIlegible(String texto);
+
+  /// No description provided for @problemaFechaInexistente.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha {texto} no existe'**
+  String problemaFechaInexistente(String texto);
+
+  /// No description provided for @problemaValorDesconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'{columna}: no se entiende «{texto}»'**
+  String problemaValorDesconocido(String columna, String texto);
+
+  /// No description provided for @problemaFueraDeRango.
+  ///
+  /// In es, this message translates to:
+  /// **'{columna}: «{texto}» no puede ser'**
+  String problemaFueraDeRango(String columna, String texto);
+
+  /// No description provided for @problemaSinCalcular.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan cifras: se necesitan dos de volumen, precio por unidad y total'**
+  String get problemaSinCalcular;
+
+  /// No description provided for @omitidaTanqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una tanqueada: impórtala desde el CSV de tanqueadas'**
+  String get omitidaTanqueada;
+
+  /// No description provided for @omitidaGasto.
+  ///
+  /// In es, this message translates to:
+  /// **'Es un gasto: impórtalo desde el CSV de gastos'**
+  String get omitidaGasto;
+
+  /// No description provided for @omitidaNoSeImporta.
+  ///
+  /// In es, this message translates to:
+  /// **'El CSV no trae sus detalles: anótalo desde su formulario'**
+  String get omitidaNoSeImporta;
+
+  /// No description provided for @categoriaComoOtros.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría desconocida: se guarda como Otros'**
+  String get categoriaComoOtros;
+
+  /// No description provided for @importarN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Importar 1 registro} other{Importar {n} registros}}'**
+  String importarN(int n);
+
+  /// No description provided for @importando.
+  ///
+  /// In es, this message translates to:
+  /// **'Importando…'**
+  String get importando;
+
+  /// No description provided for @importadosN.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Se importó 1 registro} other{Se importaron {n} registros}}'**
+  String importadosN(int n);
+
+  /// No description provided for @importacionFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se importó nada. Tu información sigue como estaba.'**
+  String get importacionFallo;
+
   /// No description provided for @venderOCompartirResumen.
   ///
   /// In es, this message translates to:

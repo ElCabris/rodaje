@@ -2757,6 +2757,248 @@ class TextosEs extends Textos {
   String get colEstacion => 'Estación';
 
   @override
+  String get importarCsv => 'Importar desde CSV';
+
+  @override
+  String get importarCsvResumen =>
+      'Tanqueadas, gastos o lecturas de Rodaje o de otra app';
+
+  @override
+  String get importarExplicacion =>
+      'Trae tanqueadas, gastos o lecturas del odómetro a la moto activa, desde el CSV que exporta Rodaje o desde otra app u hoja de cálculo. Antes de guardar ves qué entra y qué no.';
+
+  @override
+  String get csvDeRodaje => 'Exportación de Rodaje';
+
+  @override
+  String get csvDeOtraApp => 'De otra app u hoja de cálculo';
+
+  @override
+  String filasEnArchivo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n filas',
+      one: '1 fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csvVacio => 'El archivo está vacío.';
+
+  @override
+  String get csvComillas =>
+      'El archivo tiene comillas sin cerrar y no se puede leer.';
+
+  @override
+  String get csvMuyGrande =>
+      'El archivo es demasiado grande para un historial de motos.';
+
+  @override
+  String get csvNoReconocido =>
+      'No se encontró una columna de fecha. La primera fila debe tener los nombres de las columnas.';
+
+  @override
+  String get queContiene => 'Qué contiene';
+
+  @override
+  String get claseTanqueadas => 'Tanqueadas';
+
+  @override
+  String get claseGastos => 'Gastos';
+
+  @override
+  String get claseLecturas => 'Lecturas';
+
+  @override
+  String get columnasDelArchivo => 'Columnas del archivo';
+
+  @override
+  String get ningunaColumna => 'Ninguna';
+
+  @override
+  String get separadorDecimal => 'Separador decimal';
+
+  @override
+  String get decimalComa => 'Coma: 1.234,5';
+
+  @override
+  String get decimalPunto => 'Punto: 1,234.5';
+
+  @override
+  String get llenaSiNoDice =>
+      'Si una fila no lo dice, tomarla como tanque lleno';
+
+  @override
+  String get faltaColumnaFecha => 'Elige la columna de la fecha.';
+
+  @override
+  String get faltaColumnaOdometro => 'Elige la columna del odómetro.';
+
+  @override
+  String get faltaColumnaImporte => 'Elige la columna del valor.';
+
+  @override
+  String get faltaDosDeTres =>
+      'Elige dos de estas: volumen, precio por unidad o total.';
+
+  @override
+  String get antesDeImportar => 'Antes de importar';
+
+  @override
+  String seImportaranN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se importarán $n registros',
+      one: 'Se importará 1 registro',
+      zero: 'No hay filas para importar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conAdvertenciasN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n con advertencias: quedarán por revisar',
+      one: '1 con advertencias: quedará por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duplicadasN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n posibles duplicados: ya están anotados o se repiten en el archivo',
+      one: '1 posible duplicado: ya está anotado o se repite en el archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importarDuplicados => 'Importar también los posibles duplicados';
+
+  @override
+  String get importarDuplicadosDetalle => 'Quedarán por revisar.';
+
+  @override
+  String conErroresN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n con errores: no se importan',
+      one: '1 con errores: no se importa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String omitidasN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n omitidas',
+      one: '1 omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get asiQuedan => 'Así quedan las primeras';
+
+  @override
+  String get filasConProblemas => 'Filas que no entran o se revisan';
+
+  @override
+  String filaN(int n) {
+    return 'Fila $n';
+  }
+
+  @override
+  String problemaFalta(String columna) {
+    return 'Falta $columna';
+  }
+
+  @override
+  String problemaNoEsNumero(String columna, String texto) {
+    return '$columna: «$texto» no es un número';
+  }
+
+  @override
+  String problemaFechaIlegible(String texto) {
+    return 'No se entiende la fecha «$texto»';
+  }
+
+  @override
+  String problemaFechaInexistente(String texto) {
+    return 'La fecha $texto no existe';
+  }
+
+  @override
+  String problemaValorDesconocido(String columna, String texto) {
+    return '$columna: no se entiende «$texto»';
+  }
+
+  @override
+  String problemaFueraDeRango(String columna, String texto) {
+    return '$columna: «$texto» no puede ser';
+  }
+
+  @override
+  String get problemaSinCalcular =>
+      'Faltan cifras: se necesitan dos de volumen, precio por unidad y total';
+
+  @override
+  String get omitidaTanqueada =>
+      'Es una tanqueada: impórtala desde el CSV de tanqueadas';
+
+  @override
+  String get omitidaGasto => 'Es un gasto: impórtalo desde el CSV de gastos';
+
+  @override
+  String get omitidaNoSeImporta =>
+      'El CSV no trae sus detalles: anótalo desde su formulario';
+
+  @override
+  String get categoriaComoOtros =>
+      'Categoría desconocida: se guarda como Otros';
+
+  @override
+  String importarN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Importar $n registros',
+      one: 'Importar 1 registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importando => 'Importando…';
+
+  @override
+  String importadosN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Se importaron $n registros',
+      one: 'Se importó 1 registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importacionFallo =>
+      'No se importó nada. Tu información sigue como estaba.';
+
+  @override
   String get venderOCompartirResumen =>
       'Valoración, informe de venta y exportar tus datos';
 
