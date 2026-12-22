@@ -268,7 +268,13 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
                 value: mapeo.columnas[c],
                 onChanged: _importando
                     ? null
-                    : (i) => setState(() => _mapeo = mapeo.conColumna(c, i)),
+                    : (i) => setState(() {
+                        final nuevo = mapeo.conColumna(c, i);
+                        // Otra columna de fechas puede venir en otro orden.
+                        _mapeo = c == ColumnaCsv.fecha
+                            ? nuevo.con(ordenFecha: ordenFechaDe(archivo, i))
+                            : nuevo;
+                      }),
                 items: [
                   DropdownMenuItem(value: null, child: Text(t.ningunaColumna)),
                   for (final (i, e) in archivo.encabezados.indexed)
@@ -284,6 +290,22 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
             ),
           ],
         ),
+      if (!mapeo.propio &&
+          ordenFechaImporta(archivo, mapeo.columnas[ColumnaCsv.fecha])) ...[
+        const SizedBox(height: 16),
+        Text(t.ordenFecha, style: estilo.titleMedium),
+        const SizedBox(height: 8),
+        SegmentedButton<OrdenFecha>(
+          segments: [
+            ButtonSegment(value: OrdenFecha.diaMes, label: Text(t.fechaDiaMes)),
+            ButtonSegment(value: OrdenFecha.mesDia, label: Text(t.fechaMesDia)),
+          ],
+          selected: {mapeo.ordenFecha},
+          onSelectionChanged: _importando
+              ? null
+              : (s) => setState(() => _mapeo = mapeo.con(ordenFecha: s.single)),
+        ),
+      ],
       if (!mapeo.propio) ...[
         const SizedBox(height: 16),
         Text(t.separadorDecimal, style: estilo.titleMedium),

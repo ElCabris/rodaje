@@ -137,4 +137,36 @@ void main() {
     await app.bajarHasta('Importar 2 registros');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'las fechas con el mes primero se reconocen y se pueden voltear',
+    (tester) async {
+      final app = await abrir(
+        tester,
+        'Date,Description,Amount\n03/04/2026,Casco,100000\n'
+        '04/20/2026,Guantes,50000\n',
+      );
+      await app.bajarHasta('Orden de la fecha');
+      final orden = tester.widget<SegmentedButton<Object?>>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SegmentedButton &&
+              w.selected.first.toString().contains('OrdenFecha'),
+        ),
+      );
+      expect(orden.selected.single.toString(), 'OrdenFecha.mesDia');
+      await app.bajarHasta('Antes de importar');
+      expect(find.text('Se importarán 2 registros'), findsOneWidget);
+      await app.bajarHasta('Así quedan las primeras');
+      expect(find.textContaining('4 mar 2026'), findsWidgets);
+      expect(find.textContaining('3 abr 2026'), findsNothing);
+
+      await app.subir();
+      await app.bajarHasta('Día/mes: 20/04');
+      await app.tocar('Día/mes: 20/04');
+      await app.bajarHasta('Antes de importar');
+      expect(find.text('Se importará 1 registro'), findsOneWidget);
+      expect(find.text('1 con errores: no se importa'), findsOneWidget);
+    },
+  );
 }

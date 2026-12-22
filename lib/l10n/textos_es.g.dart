@@ -2827,6 +2827,15 @@ class TextosEs extends Textos {
   String get decimalPunto => 'Punto: 1,234.5';
 
   @override
+  String get ordenFecha => 'Orden de la fecha';
+
+  @override
+  String get fechaDiaMes => 'Día/mes: 20/04';
+
+  @override
+  String get fechaMesDia => 'Mes/día: 04/20';
+
+  @override
   String get llenaSiNoDice =>
       'Si una fila no lo dice, tomarla como tanque lleno';
 

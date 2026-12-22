@@ -262,6 +262,44 @@ void main() {
       // Si todas pueden ser miles, como en Colombia.
       expect(decimalesDe(_archivo('a\n1.800\n28.800\n'), [0]), Decimales.coma);
     });
+
+    test('el orden de la fecha se decide por las que no dejan duda', () {
+      // Así exporta una app en inglés: primero el mes.
+      final ingles = _archivo(
+        'Date,Odometer\n'
+        '03/04/2026,10100\n'
+        '04/20/2026,10200\n',
+      );
+      expect(ordenFechaImporta(ingles, 0), isTrue);
+      final m = const ImportadorGenerico().mapear(
+        ingles,
+        ClaseImportacion.lecturas,
+      );
+      expect(m.ordenFecha, OrdenFecha.mesDia);
+      expect(
+        [for (final f in _previa(ingles, mapeo: m).filas) f.contenido!.fecha],
+        [Fecha(2026, 3, 4), Fecha(2026, 4, 20)],
+      );
+
+      // La misma columna leída al revés: la segunda fecha no existe.
+      final alReves = _previa(
+        ingles,
+        mapeo: m.con(ordenFecha: OrdenFecha.diaMes),
+      ).filas;
+      expect(alReves.first.contenido!.fecha, Fecha(2026, 4, 3));
+      expect(alReves.last.problemas.single.tipo, TipoProblema.fechaInexistente);
+
+      expect(
+        ordenFechaDe(_archivo('Fecha\n20/04/2026\n03/04/2026\n'), 0),
+        OrdenFecha.diaMes,
+      );
+      // Si ninguna lo dice, primero el día, como en Colombia.
+      expect(
+        ordenFechaDe(_archivo('Fecha\n03/04/2026\n'), 0),
+        OrdenFecha.diaMes,
+      );
+      expect(ordenFechaImporta(_archivo('Fecha\n2026-04-03\n'), 0), isFalse);
+    });
   });
 
   group('cada fila', () {

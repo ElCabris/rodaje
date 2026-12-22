@@ -4735,6 +4735,24 @@ abstract class Textos {
   /// **'Punto: 1,234.5'**
   String get decimalPunto;
 
+  /// No description provided for @ordenFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden de la fecha'**
+  String get ordenFecha;
+
+  /// No description provided for @fechaDiaMes.
+  ///
+  /// In es, this message translates to:
+  /// **'Día/mes: 20/04'**
+  String get fechaDiaMes;
+
+  /// No description provided for @fechaMesDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes/día: 04/20'**
+  String get fechaMesDia;
+
   /// No description provided for @llenaSiNoDice.
   ///
   /// In es, this message translates to:

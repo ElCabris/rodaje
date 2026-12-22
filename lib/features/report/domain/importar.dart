@@ -64,6 +64,10 @@ int numeroDeFila(int indice) => indice + 2;
 /// Rodaje escribe con punto decimal; una hoja de cálculo en Colombia, con coma.
 enum Decimales { coma, punto }
 
+/// En `03/04/2026`, cuál número es el día. En Colombia va primero el día; en
+/// una app en inglés, el mes. Rodaje escribe `2026-04-03`, que no deja duda.
+enum OrdenFecha { diaMes, mesDia }
+
 enum FaltaEnMapeo {
   fecha,
   odometro,
@@ -79,6 +83,7 @@ final class Mapeo {
     required this.clase,
     this.columnas = const {},
     this.decimales = Decimales.coma,
+    this.ordenFecha = OrdenFecha.diaMes,
     this.propio = false,
     this.llenaSiNoDice = true,
   });
@@ -88,6 +93,7 @@ final class Mapeo {
   /// Índice de la columna de cada dato.
   final Map<ColumnaCsv, int> columnas;
   final Decimales decimales;
+  final OrdenFecha ordenFecha;
 
   /// Viene de una exportación de Rodaje: se le quitan los apóstrofos que
   /// desactivaban fórmulas, y nada más.
@@ -100,11 +106,13 @@ final class Mapeo {
     ClaseImportacion? clase,
     Map<ColumnaCsv, int>? columnas,
     Decimales? decimales,
+    OrdenFecha? ordenFecha,
     bool? llenaSiNoDice,
   }) => Mapeo(
     clase: clase ?? this.clase,
     columnas: columnas ?? this.columnas,
     decimales: decimales ?? this.decimales,
+    ordenFecha: ordenFecha ?? this.ordenFecha,
     propio: propio,
     llenaSiNoDice: llenaSiNoDice ?? this.llenaSiNoDice,
   );
@@ -346,8 +354,38 @@ final class ImportadorGenerico implements Importador {
       clase: clase,
       columnas: columnas,
       decimales: decimalesDe(archivo, columnas.values),
+      ordenFecha: ordenFechaDe(archivo, columnas[ColumnaCsv.fecha]),
     );
   }
+}
+
+/// Una fecha con el día y el mes antes del año, como `20/04/2026`.
+final _fechaConAnioAlFinal = RegExp(
+  r'^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:[ T].*)?$',
+);
+
+/// Si en la [columna] de fechas hay alguna con el año al final, en la que
+/// importa si va primero el día o el mes.
+bool ordenFechaImporta(ArchivoCsv archivo, int? columna) =>
+    columna != null &&
+    archivo.filas.any(
+      (f) => _fechaConAnioAlFinal.hasMatch(_celda(f, columna).trim()),
+    );
+
+/// El orden que muestran las fechas de [columna]. Solo cuentan las que no
+/// dejan duda: en `20/04/2026` el 20 no puede ser un mes. Si empatan, primero
+/// el día, como en Colombia.
+OrdenFecha ordenFechaDe(ArchivoCsv archivo, int? columna) {
+  if (columna == null) return OrdenFecha.diaMes;
+  var diaMes = 0, mesDia = 0;
+  for (final fila in archivo.filas) {
+    final m = _fechaConAnioAlFinal.firstMatch(_celda(fila, columna).trim());
+    if (m == null) continue;
+    final a = int.parse(m[1]!), b = int.parse(m[2]!);
+    if (a > 12 && b <= 12) diaMes++;
+    if (b > 12 && a <= 12) mesDia++;
+  }
+  return mesDia > diaMes ? OrdenFecha.mesDia : OrdenFecha.diaMes;
 }
 
 /// El separador decimal que más usan las cifras de [columnas]. Solo cuentan
@@ -845,14 +883,14 @@ final class _Celdas {
     final m = RegExp(
       r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T].*)?$',
     ).firstMatch(s);
-    final d = RegExp(
-      r'^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:[ T].*)?$',
-    ).firstMatch(s);
+    final d = _fechaConAnioAlFinal.firstMatch(s);
     final (anio, mes, dia) = m != null
         ? (m[1]!, m[2]!, m[3]!)
-        : d != null
+        : d == null
+        ? (null, null, null)
+        : mapeo.ordenFecha == OrdenFecha.diaMes
         ? (d[3]!, d[2]!, d[1]!)
-        : (null, null, null);
+        : (d[3]!, d[1]!, d[2]!);
     if (anio == null) {
       problema(TipoProblema.fechaIlegible, ColumnaCsv.fecha);
       return null;
