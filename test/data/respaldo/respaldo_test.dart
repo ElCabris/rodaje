@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -140,6 +141,34 @@ void main() {
       EtapaRespaldo.revisar,
     ]);
   });
+
+  test(
+    'avisa aunque quien escucha no se pueda llevar a otro isolate',
+    () async {
+      // Como en la app, donde el aviso arrastra la pantalla entera.
+      await llenar(base);
+      final noViaja = ReceivePort();
+      addTearDown(noViaja.close);
+      final vistas = <(EtapaRespaldo, ReceivePort)>[];
+      final r = await crearRespaldo(
+        base,
+        adjuntos: AlmacenDeAdjuntos.junto(archivo),
+        contrasena: _clave,
+        kdf: _kdf,
+        alAvanzar: (e) => vistas.add((e, noViaja)),
+      );
+      expect(vistas.first.$1, EtapaRespaldo.leer);
+
+      final lista = await prepararRestauracion(
+        r,
+        destino: archivo,
+        contrasena: _clave,
+        alAvanzar: (e) => vistas.add((e, noViaja)),
+      );
+      lista.descartar();
+      expect(vistas.last.$1, EtapaRespaldo.revisar);
+    },
+  );
 
   test('respaldar, perder los datos y recuperarlos', () async {
     await llenar(base);

@@ -88,13 +88,20 @@ Future<T> _enIsolate<T>(
 ) async {
   final puerto = ReceivePort()
     ..listen((i) => alAvanzar?.call(EtapaRespaldo.values[i as int]));
-  final envio = puerto.sendPort;
   try {
-    return await Isolate.run(() => trabajo((e) => envio.send(e.index)));
+    return await _correr(trabajo, puerto.sendPort);
   } finally {
     puerto.close();
   }
 }
+
+/// Aparte de [_enIsolate]: un closure viaja con todo lo que capturan los demás
+/// closures de su función, y ahí estaría `alAvanzar`, que en la app arrastra
+/// la pantalla y no se puede enviar.
+Future<T> _correr<T>(
+  FutureOr<T> Function(void Function(EtapaRespaldo) avisar) trabajo,
+  SendPort envio,
+) => Isolate.run(() => trabajo((e) => envio.send(e.index)));
 
 /// Aparte, para que el isolate no intente llevarse la base.
 Future<(Map<String, TablaVolcada>, List<String>)> _leerTodo(BaseRodaje base) =>
