@@ -1,6 +1,7 @@
 import 'package:motor/motor.dart';
 
 import '../features/report/domain/csv.dart';
+import '../features/report/domain/importar.dart';
 import '../features/report/domain/valoracion.dart';
 import '../features/timeline/domain/registro.dart';
 import 'textos.g.dart';
@@ -38,6 +39,14 @@ String textoColumnaCsv(Textos t, ColumnaCsv c) => switch (c) {
   ColumnaCsv.nota => t.colNota,
   ColumnaCsv.estacion => t.colEstacion,
 };
+
+/// Lo que escribe la exportación, para reconocerlo al importar.
+TextosCsv textosCsv(Textos t) => TextosCsv(
+  encabezados: {for (final c in ColumnaCsv.values) c: textoColumnaCsv(t, c)},
+  tipos: {for (final x in TipoRegistro.values) textoTipoRegistro(t, x): x},
+  si: t.si,
+  no: t.no,
+);
 
 /// Pasa a texto lo que la tabla dejó para traducir. Lo demás queda igual.
 Object? celdaCsv(Textos t, Object? c) => switch (c) {
