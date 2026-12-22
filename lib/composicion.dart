@@ -528,8 +528,9 @@ final cifradoProvider = Provider<CifradoDeBase>(
   ),
 );
 
+/// Se vuelve a preguntar cada vez que la base se abre de nuevo.
 final estadoCifradoProvider = FutureProvider<EstadoCifrado>((ref) async {
-  await ref.watch(claveBaseProvider.future);
+  await ref.watch(entornoProvider.future);
   return ref.watch(cifradoProvider).estado();
 });
 

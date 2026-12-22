@@ -8,6 +8,7 @@ import '../../../core/formato.dart';
 import '../../../l10n/textos.g.dart';
 import '../../../l10n/textos_moto.dart';
 import '../../../rutas.dart';
+import '../../settings/domain/cifrado.dart' show EstadoCifrado;
 
 class MotoPantalla extends ConsumerWidget {
   const MotoPantalla({super.key});
@@ -24,6 +25,7 @@ class MotoPantalla extends ConsumerWidget {
     final moto = ref.watch(motoActivaProvider).value;
     if (moto == null) return const SizedBox.shrink();
     final tableros = ref.watch(tablerosProvider).value ?? const [];
+    final cifrado = ref.watch(estadoCifradoProvider).value;
     final datos = [
       '${moto.marca} ${moto.modelo}',
       if (moto.anio != null) '${moto.anio}',
@@ -105,6 +107,19 @@ class MotoPantalla extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(Rutas.avisos),
         ),
+        // Solo donde hay un almacén seguro para la clave.
+        if (cifrado case EstadoCifrado.enClaro || EstadoCifrado.cifrada)
+          ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: Text(t.cifrado),
+            subtitle: Text(
+              cifrado == EstadoCifrado.cifrada
+                  ? t.cifradoActivado
+                  : t.cifradoDesactivado,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Rutas.cifrado),
+          ),
         if (tableros.length > 1) ...[
           const Divider(),
           Padding(

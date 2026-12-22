@@ -2559,6 +2559,70 @@ class TextosEs extends Textos {
   }
 
   @override
+  String get cifrado => 'Cifrado de los datos';
+
+  @override
+  String get cifradoActivado =>
+      'Activado: tus registros están cifrados en este teléfono';
+
+  @override
+  String get cifradoDesactivado => 'Desactivado';
+
+  @override
+  String get cifradoExplicacion =>
+      'Cifra tus registros en este teléfono con una clave que se guarda en el almacén seguro de Android. No tienes que recordar ninguna contraseña.';
+
+  @override
+  String get cifrarLaBase => 'Cifrar mis registros';
+
+  @override
+  String get cifradoFotos =>
+      'Las fotos no se cifran: siguen como archivos aparte.';
+
+  @override
+  String get cifradoPerderClave =>
+      'Si el teléfono pierde la clave, por ejemplo al restablecerlo, los registros cifrados no se pueden abrir. Guarda un respaldo con contraseña.';
+
+  @override
+  String get cifradoRespaldos =>
+      'Los respaldos no usan esta clave: se protegen con su propia contraseña.';
+
+  @override
+  String get hacerRespaldo => 'Hacer un respaldo';
+
+  @override
+  String get cifrarPregunta => '¿Cifrar tus registros?';
+
+  @override
+  String get descifrarPregunta => '¿Quitar el cifrado?';
+
+  @override
+  String get descifrarDetalle =>
+      'Tus registros quedarán sin cifrar en este teléfono.';
+
+  @override
+  String get cifrar => 'Cifrar';
+
+  @override
+  String get descifrar => 'Quitar el cifrado';
+
+  @override
+  String get cifrando => 'Cifrando tus registros. No cierres la app.';
+
+  @override
+  String get descifrando => 'Quitando el cifrado. No cierres la app.';
+
+  @override
+  String get baseCifrada => 'Tus registros quedaron cifrados';
+
+  @override
+  String get baseDescifrada => 'Tus registros quedaron sin cifrar';
+
+  @override
+  String get cifradoFallo =>
+      'No se pudo cambiar el cifrado. Tus registros siguen como estaban.';
+
+  @override
   String get exportarCsv => 'Exportar a CSV';
 
   @override

@@ -26,6 +26,7 @@ import 'features/maintenance/presentation/trabajos_pantalla.dart';
 import 'features/planner/presentation/plan_pantalla.dart';
 import 'features/planner/presentation/planes_pantalla.dart';
 import 'features/settings/presentation/avisos_pantalla.dart';
+import 'features/settings/presentation/cifrado_pantalla.dart';
 import 'features/settings/presentation/respaldo_pantalla.dart';
 import 'features/timeline/domain/registro.dart';
 import 'features/report/presentation/anuncio_pantalla.dart';
@@ -78,6 +79,7 @@ abstract final class Rutas {
   static const trabajos = '/trabajos';
   static const respaldo = '/respaldo';
   static const avisos = '/avisos';
+  static const cifrado = '/cifrado';
 
   /// El formulario del taller con un trabajo ya puesto.
   static String alerta(String id) => '$_alerta?id=$id';
@@ -294,6 +296,7 @@ final rutasProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RespaldoPantalla(),
       ),
       GoRoute(path: Rutas.avisos, builder: (_, _) => const AvisosPantalla()),
+      GoRoute(path: Rutas.cifrado, builder: (_, _) => const CifradoPantalla()),
       for (final (ruta, tipo) in [
         (Rutas.gasto, TipoRegistro.gasto),
         (Rutas.lavada, TipoRegistro.lavada),
