@@ -51,6 +51,16 @@ Ya se puede estimar un rango de precio de venta con anuncios anotados a mano, co
 
   La primera vez, el flujo completo falló: crear un respaldo con contraseña decía «No se pudo completar» en el teléfono. El aviso de avance se iba al otro isolate junto con el trabajo y arrastraba la pantalla, que no se puede enviar. En las pruebas unitarias el aviso era una simple lista, así que no se notaba. Ahora hay una prueba que lo reproduce, y la corrección está en su propio commit.
 
+## El emulador de uso diario
+
+El 21 de diciembre de 2026, el emulador que guarda los datos de uso diario se cerró dos veces por falta de memoria. La primera fue con cuatro verificaciones en paralelo; al reabrirlo, el emulador esperaba el diálogo del informe de fallos y hubo que apartar el volcado. La segunda, cuando un emulador de pruebas y una compilación coincidieron con él abierto. Desde entonces, las pruebas en dispositivo se hacen con ese emulador cerrado y de a una tarea pesada.
+
+Para comprobar que nada se perdió:
+
+- Sus discos se revisaron en modo de solo lectura (`qemu-img check`). No hay errores, salvo un clúster perdido que no toca datos.
+- Se copió la base antes de instalar la versión con la corrección del respaldo. Después de que la app la abriera, se comparó tabla por tabla con esa copia: mismo esquema (39 objetos, versión 2), y mismas filas y mismo contenido en las 24 tablas. `integrity_check` da `ok` y `foreign_key_check` no encuentra violaciones.
+- Un respaldo con contraseña se creó, se comprobó y se guardó sin errores. Solo cambió la tabla de ajustes, con dos filas que recuerdan el último respaldo.
+
 ## Antes de publicar
 
 Nada se ha subido: el repositorio sigue solo en local hasta confirmar el correo y el identificador `app.rodaje`. El comando para cambiar el correo de todos los commits está en la [fase 1](09-fase-1.md#antes-del-primer-git-push) y en la [fase 2](10-fase-2.md#antes-de-publicar).
