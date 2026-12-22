@@ -146,15 +146,23 @@ void borrarCambiosInterrumpidos(File archivo) {
 /// base abierta. Si cambió desde que se preparó, no reemplaza nada.
 void aplicarCambioDeCifrado(CambioDeCifrado cambio, {ClaveBase? actual}) {
   try {
-    if (_huellaDe(cambio.archivo, actual) != cambio.huella) {
-      throw const BaseCambiada();
-    }
     // La base va de última: si algo falla antes, sigue como estaba.
     final orden = [
       for (final o in cambio.reemplazos.keys)
         if (o != cambio.archivo.path) o,
       cambio.archivo.path,
     ];
+    // Un diario pendiente de la base vieja se aplicaría sobre la nueva.
+    for (final original in orden) {
+      for (final sufijo in const ['-journal', '-wal', '-shm']) {
+        if (File('$original$sufijo').existsSync()) {
+          throw StateError('La base actual no se cerró bien');
+        }
+      }
+    }
+    if (_huellaDe(cambio.archivo, actual) != cambio.huella) {
+      throw const BaseCambiada();
+    }
     for (final original in orden) {
       File(cambio.reemplazos[original]!).renameSync(original);
     }

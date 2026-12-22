@@ -126,6 +126,15 @@ void main() {
     expect(temporales(), isEmpty);
   });
 
+  test('con un diario pendiente no se reemplaza', () async {
+    await crear();
+    final cambio = prepararCambioDeCifrado(archivo, nueva: clave);
+    File('${archivo.path}-journal').writeAsStringSync('pendiente');
+    expect(() => aplicarCambioDeCifrado(cambio), throwsStateError);
+    expect(estaCifrada(archivo), isFalse);
+    expect(temporales(), isEmpty);
+  });
+
   test('con la clave equivocada no prepara nada', () async {
     await crear(clave: clave);
     expect(
