@@ -21,8 +21,11 @@ flowchart LR
   G --> FT[Ficha técnica]
   G --> PL
   G --> CT[Cambio de tablero]
-  G --> IV[Informe de venta]
-  G --> CF[Ajustes y respaldo]
+  G --> VC[Vender o compartir]
+  VC --> VA[Valoración]
+  VC --> IV[Informe de venta]
+  VC --> CSV[Exportar a CSV]
+  G --> CF[Respaldo, avisos y cifrado]
   G --> TP[Consejos]
 ```
 
@@ -231,6 +234,35 @@ Si la ficha no dice la transmisión o la alimentación, se pide en vez de supone
 
 El paso 2 lista los registros afectados, con su valor antes y después, y pide confirmar.
 
+## Valoración para la venta
+
+```
+┌────────────────────────────────────┐
+│ ‹ Valoración para la venta         │
+│ VALOR COMERCIAL ESTIMADO           │
+│ $ 7.980.000 – $ 8.835.000          │
+│ Mínimo y máximo de 3 anuncios.     │
+│ Baja confianza: con 5 o más se     │
+│ usan los percentiles 25 y 75.      │
+│ Según los anuncios           rango │
+│ Llanta trasera, −5 %   diferencia  │
+│ Con tus ajustes              rango │
+│ Son precios pedidos, no pagados.   │
+│ [+ Agregar anuncio] [+ Ajuste]     │
+│ DINERO INVERTIDO                   │
+│ Compra · Mantenimiento · Total     │
+│ ANUNCIOS (4)                       │
+│ $ 7.000.000 · 2024                 │
+│ 16 nov 2025 · Clasificados         │
+│ No cuenta: tiene más de 180 días   │
+└────────────────────────────────────┘
+```
+
+- El valor comercial y el dinero invertido van en bloques separados: lo invertido no sube el precio por sí solo.
+- Con 0 a 2 anuncios vigentes dice cuántos faltan y no muestra cifra.
+- Cada anuncio que no cuenta dice por qué: la fecha es futura, tiene más de 180 días o el año del modelo se aleja más de 2 del de la moto.
+- La fuente de un anuncio es solo para el dueño: no sale en el informe.
+
 ## Informe de venta
 
 ```
@@ -240,21 +272,78 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 │ [✓] Información general            │
 │ [✓] Historial de mantenimiento     │
 │ [ ] Historial financiero           │
-│ [✓] Reparaciones pendientes (1)    │
-│ [ ] Fotos y facturas        elegir │
+│     El PDF dirá que omitiste esta  │
+│     sección.                       │
+│ [✓] Reparaciones pendientes        │
+│     Fallas sin arreglar: 1. …      │
+│ [✓] Valoración                     │
+│     Ningún anuncio vigente. Faltan │
+│     3 para estimar un rango.       │
+│     [+ Agregar anuncio]            │
+│ [ ] Fotos y facturas               │
+│     0 de 2 elegidas                │
+│     [ ] ▣ Mantenimiento del 20 abr │
 │ OCULTO POR PRIVACIDAD              │
 │ 🔒 Placa y VIN                     │
-│ 🔒 Notas, estaciones y direcciones │
-│ VALORACIÓN                         │
-│ 2 comparables: falta 1 para        │
-│ estimar un rango         [Agregar] │
+│ 🔒 Estaciones, talleres, mecánicos │
+│    y direcciones                   │
+│ ( ) Incluir las notas de los       │
+│     mantenimientos                 │
 │ [ Vista previa ]  [ Exportar PDF ] │
 └────────────────────────────────────┘
 ```
 
-- La vista previa muestra exactamente lo que se comparte.
-- Las reparaciones pendientes se pueden excluir, pero el PDF dirá que esa sección se omitió.
-- El PDF indica que los datos fueron declarados por el propietario y no están verificados por terceros.
+- La vista previa muestra exactamente lo que se comparte: es el mismo archivo que se guarda o se comparte desde ahí.
+- Toda sección que no se incluye, como las reparaciones pendientes, aparece en el PDF con «El propietario omitió esta sección.», y el aviso del principio la nombra.
+- Pedir fotos sin elegir ninguna es omitirlas.
+- El PDF indica en el aviso del principio y al pie de cada página que los datos fueron declarados por el propietario y no están verificados por terceros.
+- Placa, VIN, estaciones, talleres, mecánicos y direcciones no se pueden incluir: el modelo que recibe el generador no tiene campos para ellos. Las notas de los mantenimientos sí, apagadas por defecto.
+- El precio de compra no sale: el bloque de dinero invertido lo dice.
+
+## Exportar a CSV
+
+```
+┌────────────────────────────────────┐
+│ ‹ Exportar a CSV                   │
+│ (•) Historial (12)                 │
+│ ( ) Gastos (9)                     │
+│ ( ) Tanqueadas (5)                 │
+│ ( ) Incluir las notas              │
+│ VISTA PREVIA                       │
+│ Fecha,Tipo,Odómetro (km),…         │
+│ 2026-04-20,Aditivo,,…,'=SUMA(…     │
+│ Y 9 filas más                      │
+│                        [ Exportar ]│
+└────────────────────────────────────┘
+```
+
+- Un archivo por conjunto, en UTF-8 con BOM, separado por comas y con punto decimal.
+- Un texto que empieza por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva un apóstrofo delante, para que una hoja de cálculo no lo ejecute como fórmula. Los números de la app no: un reembolso sigue siendo un número negativo.
+- Las notas y las estaciones van solo si se piden. Placa, VIN, mecánico y direcciones nunca.
+
+## Cifrado de los datos
+
+```
+┌────────────────────────────────────┐
+│ ‹ Cifrado de los datos             │
+│ Cifra tus registros en este        │
+│ teléfono con una clave que se      │
+│ guarda en el almacén seguro de     │
+│ Android.                           │
+│ ▣ Las fotos no se cifran.          │
+│ ▣ Si el teléfono pierde la clave,  │
+│   los registros no se pueden abrir.│
+│ ▣ Los respaldos no usan esta clave.│
+│ [Hacer un respaldo]                │
+│ ─────────────────────────────────  │
+│ Cifrar mis registros         (  )  │
+│ Desactivado                        │
+└────────────────────────────────────┘
+```
+
+- Antes de cifrar o descifrar se pide confirmar, repitiendo la advertencia.
+- Mientras trabaja dice qué hace y que no se cierre la app.
+- Donde no hay un almacén seguro que la app sepa usar, como iOS por ahora, la opción no aparece.
 
 ## Accesibilidad y formato
 

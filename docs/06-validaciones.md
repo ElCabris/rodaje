@@ -103,6 +103,6 @@ Cada fila lleva un UUIDv7, un reloj lógico híbrido (`hlc`) y el dispositivo qu
 | Migraciones | Desde cada versión publicada, con datos |
 | Widgets y *golden* | Pantallas clave en tema claro y oscuro, texto al 200 % |
 | Integración | Primer uso → tanqueadas → cambio de tablero → respaldo → restauración → mismas cifras |
-| Privacidad | Se genera un informe con marcadores en cada campo sensible y se verifica que ninguno aparezca en el PDF ni en el CSV |
+| Privacidad | Se genera un informe con marcadores en cada campo sensible y se verifica que ninguno aparezca en el PDF ni en el CSV ([`test/privacidad`](../test/privacidad/marcadores_test.dart)) |
 
 Los datos semilla son anónimos, se generan con semilla fija y están rotulados como ficticios. Nunca se cargan en la app publicada.

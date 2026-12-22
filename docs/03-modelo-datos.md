@@ -61,6 +61,7 @@ En `vehicle_specs` va también lo que el usuario decide sobre su moto, porque es
 | `purchase.odometer_m` | Lo que marcaba el tablero al comprarla. La fecha y el precio están en `vehicles` |
 | `value.current_minor` | Lo que vale hoy según el usuario; `valid_from` es el día en que lo dijo |
 | `procedure.<id>` | `shown` u `hidden`: mostrar u ocultar ese mantenimiento. Sin fila, decide la ficha según `procedures.applies_when` |
+| `sale.adjustments` | Ajustes declarados al precio de venta, en JSON: `[{"label": "Llanta trasera por cambiar", "pct": -5}]`, entre −50 % y +50 % |
 
 **Orden total y explícito.** La línea de tiempo se ordena por `(occurred_on, day_seq, id)`. La hora es opcional y sirve para proponer `day_seq`, que el usuario puede cambiar.
 
@@ -117,3 +118,26 @@ El nonce de cada trozo es el prefijo, su número (`u32` big-endian) y un byte qu
 Sin contraseña, el SHA-256 detecta daños accidentales, pero no un cambio hecho a propósito.
 
 **Restaurar.** Siempre en una base temporal, donde se comprueban las reglas del esquema, `integrity_check`, las referencias y que cada tabla vuelva a dar el mismo SHA-256. Solo entonces el usuario confirma el reemplazo, y la base anterior queda junto a la nueva en `rodaje.db.antes-de-restaurar`. **Fusionar** llega con la sincronización (reglas en [06](06-validaciones.md#respaldos-y-sincronización)).
+
+## Cifrado de la base
+
+Es opcional y se activa en la pantalla de la moto. La base se cifra con SQLite3MultipleCiphers (ChaCha20-Poly1305) y una clave de 256 bits generada al azar en el teléfono. El usuario no escribe ni recuerda ninguna contraseña.
+
+| Dónde | Qué guarda |
+|---|---|
+| `rodaje.db` | La base, cifrada o no. Lo dice su cabecera: una en claro empieza con `SQLite format 3`. No hay un ajuste aparte que pueda contradecirla |
+| `rodaje.db.v<N>.copia`, `rodaje.db.antes-de-restaurar` | Las copias que se guardan junto a la base. Se cifran y descifran con ella |
+| `noBackupFilesDir/clave_base` | La clave, cifrada con AES-GCM por una llave del Android Keystore (`rodaje_base`) que no sale del hardware. Android nunca respalda esa carpeta |
+| `attachments/` | Las fotos. **No se cifran** |
+
+**Cambiar el cifrado.** Nunca se reescribe el original:
+
+1. Se guarda la clave en el Keystore, antes de tocar ningún archivo.
+2. Con la base todavía abierta, `VACUUM INTO` copia un estado coherente de la base y de cada copia en `<archivo>.cifrado.tmp`. Cada copia se convierte con `PRAGMA rekey` y se vuelve a abrir con la clave nueva. Se comprueba `integrity_check` y que la huella de todos los datos (esquema y filas de cada tabla) sea la misma.
+3. Se cierra la base. Si quedó un diario pendiente o la huella cambió, no se reemplaza nada. Si cambió porque algo se escribió mientras tanto, se repite el paso 2 con la base ya cerrada.
+4. Cada copia ocupa el lugar de su original con un `rename`, que es atómico. La base va de última.
+5. Al descifrar, la clave se borra del Keystore solo cuando la base ya está en claro.
+
+Al abrir, se borran los `*.cifrado.tmp` que haya dejado un intento interrumpido, porque pueden estar en claro. Una copia que ya alcanzó a convertirse se reconoce y no se convierte dos veces.
+
+Si el teléfono pierde la llave del Keystore, por ejemplo al restablecerlo, la base cifrada no se puede abrir. La pantalla lo advierte antes de cifrar y propone hacer un respaldo. Los respaldos no dependen de esta clave: guardan las filas, no el archivo, y se protegen con su propia contraseña.
