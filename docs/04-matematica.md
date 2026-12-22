@@ -220,3 +220,21 @@ Ejemplo ficticio, del verificador: con nueve vigentes de $7.900.000 a $9.300.000
 El usuario registra cada comparable con precio, fecha y fuente. Los ajustes por estado, accesorios o reparaciones pendientes son porcentajes que él declara, y aparecen como renglones separados. Los anuncios son precios **pedidos**, no pagados, y el informe lo advierte.
 
 El informe muestra en bloques distintos el **valor comercial estimado** y el **dinero invertido**. La inversión no eleva el rango por sí sola.
+
+## 4.7 Vigencia de documentos y multas
+
+Los documentos periódicos (en Colombia, SOAT y tecnomecánica) son datos del `PerfilRegional`: código, nombre, categoría de su pago y duración típica. El motor solo sabe de fechas.
+
+| Días hasta el vencimiento | Estado |
+|---|---|
+| Más que el margen (30 por defecto) | Vigente |
+| Del margen a 0 (vence hoy) | Próximo |
+| Negativo | Vencido |
+| Ningún documento con fecha de vencimiento | Sin base |
+
+- **Fechas civiles.** El vencimiento es el último día que cubre, incluido, en la fecha local del teléfono. «Vence hoy» todavía cubre: 0 días, próximo.
+- **Vencimiento propuesto.** Es el día antes del aniversario: un SOAT desde el 15 de enero cubre hasta el 14 de enero siguiente. Si el aniversario no existe, como el 29 de febrero de 2025, cubre hasta el último día del mes. El formulario lo propone y el usuario copia el del documento.
+- **Renovaciones.** Manda la última renovación que ya empezó: una anterior no cuenta, aunque por un error diga que vence después. Una renovación que empieza más adelante alarga la cobertura solo si llega sin hueco. Si deja uno, hoy está vencido y se muestra cuándo empieza la nueva.
+- **Multas.** Pendientes son solo las que están en estado pendiente; su total suma el valor nominal y avisa cuántas no lo dicen. Una impugnada se cuenta aparte, y una anulada no suma. Lo pagado está en `cost_lines` (categoría `fine`) y no se vuelve a sumar aquí.
+
+Ejemplo ficticio, del verificador: con un SOAT del 15 de enero de 2025 al 14 de enero de 2026 y su renovación hasta el 14 de enero de 2027, el 1 de junio de 2026 está vigente con 227 días. Si el anterior hubiera vencido el 1 de diciembre de 2025, el 21 de diciembre estaría vencido hace 20 días, con la renovación por empezar el 15 de enero.

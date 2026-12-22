@@ -832,5 +832,328 @@
     "ajustes": {}
    }
   ]
+ },
+ "documentos": {
+  "propuestos": [
+   [
+    "2026-01-15",
+    12,
+    "2027-01-14"
+   ],
+   [
+    "2024-02-29",
+    12,
+    "2025-02-28"
+   ],
+   [
+    "2027-03-01",
+    12,
+    "2028-02-29"
+   ],
+   [
+    "2026-01-31",
+    1,
+    "2026-02-28"
+   ],
+   [
+    "2026-08-31",
+    6,
+    "2027-02-28"
+   ]
+  ],
+  "casos": [
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2025-01-15",
+      "2026-01-14"
+     ],
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vigente",
+    "vence": "2027-01-14",
+    "dias": 227,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-12-15",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2027-01-14",
+    "dias": 30,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-12-14",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vigente",
+    "vence": "2027-01-14",
+    "dias": 31,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-12-14",
+    "margen": 45,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2027-01-14",
+    "dias": 31,
+    "empieza": null
+   },
+   {
+    "hoy": "2027-01-14",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2027-01-14",
+    "dias": 0,
+    "empieza": null
+   },
+   {
+    "hoy": "2027-01-15",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vencido",
+    "vence": "2027-01-14",
+    "dias": -1,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [],
+    "estado": "sinBase",
+    "vence": null,
+    "dias": null,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-01",
+      null
+     ]
+    ],
+    "estado": "sinBase",
+    "vence": null,
+    "dias": null,
+    "empieza": null
+   },
+   {
+    "hoy": "2025-12-20",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2025-01-15",
+      "2026-01-14"
+     ],
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vigente",
+    "vence": "2027-01-14",
+    "dias": 390,
+    "empieza": null
+   },
+   {
+    "hoy": "2025-12-21",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2025-01-15",
+      "2025-12-01"
+     ],
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vencido",
+    "vence": "2025-12-01",
+    "dias": -20,
+    "empieza": "2026-01-15"
+   },
+   {
+    "hoy": "2025-12-21",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vencido",
+    "vence": null,
+    "dias": null,
+    "empieza": "2026-01-15"
+   },
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2025-01-15",
+      "2027-12-31"
+     ],
+     [
+      "2026-01-15",
+      "2027-01-14"
+     ]
+    ],
+    "estado": "vigente",
+    "vence": "2027-01-14",
+    "dias": 227,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2023-05-02",
+      "2024-05-01"
+     ],
+     [
+      "2024-05-02",
+      "2025-05-01"
+     ],
+     [
+      "2025-05-02",
+      "2026-05-01"
+     ]
+    ],
+    "estado": "vencido",
+    "vence": "2026-05-01",
+    "dias": -31,
+    "empieza": null
+   },
+   {
+    "hoy": "2025-02-28",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2024-02-29",
+      "2025-02-28"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2025-02-28",
+    "dias": 0,
+    "empieza": null
+   },
+   {
+    "hoy": "2025-03-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      "2024-02-29",
+      "2025-02-28"
+     ]
+    ],
+    "estado": "vencido",
+    "vence": "2025-02-28",
+    "dias": -1,
+    "empieza": null
+   },
+   {
+    "hoy": "2024-02-29",
+    "margen": 30,
+    "renovaciones": [
+     [
+      null,
+      "2024-03-30"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2024-03-30",
+    "dias": 30,
+    "empieza": null
+   },
+   {
+    "hoy": "2026-06-01",
+    "margen": 30,
+    "renovaciones": [
+     [
+      null,
+      "2026-07-01"
+     ]
+    ],
+    "estado": "proximo",
+    "vence": "2026-07-01",
+    "dias": 30,
+    "empieza": null
+   }
+  ],
+  "multas": {
+   "multas": [
+    [
+     "pendiente",
+     60427500
+    ],
+    [
+     "pagada",
+     30000000
+    ],
+    [
+     "anulada",
+     120000000
+    ],
+    [
+     "impugnada",
+     60427500
+    ],
+    [
+     "pendiente",
+     null
+    ],
+    [
+     "pendiente",
+     21150000
+    ]
+   ],
+   "resumen": {
+    "registradas": 6,
+    "pendientes": 3,
+    "total_pendiente": 81577500,
+    "sin_valor": 1,
+    "impugnadas": 1
+   }
+  }
  }
 }

@@ -8,6 +8,7 @@ export 'src/captura.dart';
 export 'src/comparacion.dart';
 export 'src/consumo.dart';
 export 'src/costos.dart';
+export 'src/documentos.dart';
 export 'src/estadistica.dart';
 export 'src/fecha.dart';
 export 'src/intervalos.dart';

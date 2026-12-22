@@ -286,6 +286,56 @@ check("no se extrapola fuera de los km vistos", not v4["por_km"])
 check("si a uno le falta el km, no se ajusta", v5["n"] == 10 and not v5["por_km"])
 check("sin el año de la moto no se filtra por año", v6["n"] == 9 and "c10" in v6["vigentes"], "c10 entra")
 
+# ───────── 7. Documentos y multas ─────────
+def vence_propuesto(d, n):
+    """Último día cubierto: el día antes del aniversario, o el último del mes si el aniversario no existe."""
+    a = add_months(d, n)
+    return a if a.day != d.day else a - timedelta(days=1)
+check("el SOAT cubre hasta el día antes del aniversario", vence_propuesto(date(2026, 1, 15), 12) == date(2027, 1, 14))
+check("desde un 29 de febrero cubre hasta el 28", vence_propuesto(date(2024, 2, 29), 12) == date(2025, 2, 28))
+check("hacia un año bisiesto cubre hasta el 29", vence_propuesto(date(2027, 3, 1), 12) == date(2028, 2, 29))
+
+def vigencia(docs, hoy, margen=30):
+    """Manda la última renovación que ya empezó; una futura solo alarga si llega sin hueco."""
+    docs = sorted([(d, v) for d, v in docs if v is not None], key=lambda r: (r[0] or r[1], r[1]))
+    if not docs: return ("sinBase", None, None, None)
+    empezados = [i for i, (d, _) in enumerate(docs) if d is None or d <= hoy]
+    if not empezados: return ("vencido", None, None, docs[0][0])
+    j = empezados[-1] + 1; vence = docs[j - 1][1]
+    while j < len(docs) and docs[j][0] <= vence + timedelta(days=1): vence = docs[j][1]; j += 1
+    dias = (vence - hoy).days
+    if dias < 0: return ("vencido", vence, dias, docs[j][0] if j < len(docs) else None)
+    return ("proximo" if dias <= margen else "vigente", vence, dias, None)
+D = date
+SA, SB = (D(2025, 1, 15), D(2026, 1, 14)), (D(2026, 1, 15), D(2027, 1, 14))
+VIG = [(hoy, m, docs) for hoy, m, docs in (
+    (D(2026, 6, 1), 30, [SA, SB]),                                   # la renovación manda
+    (D(2026, 12, 15), 30, [SB]), (D(2026, 12, 14), 30, [SB]),         # justo en el margen y un día antes
+    (D(2026, 12, 14), 45, [SB]),                                      # margen configurable
+    (D(2027, 1, 14), 30, [SB]), (D(2027, 1, 15), 30, [SB]),           # vence hoy; venció ayer
+    (D(2026, 6, 1), 30, []), (D(2026, 6, 1), 30, [(D(2026, 1, 1), None)]),  # sin base
+    (D(2025, 12, 20), 30, [SA, SB]),                                  # renovada antes de tiempo, sin hueco
+    (D(2025, 12, 21), 30, [(D(2025, 1, 15), D(2025, 12, 1)), SB]),    # con hueco: hoy está vencido
+    (D(2025, 12, 21), 30, [SB]),                                      # la primera aún no empieza
+    (D(2026, 6, 1), 30, [(D(2025, 1, 15), D(2027, 12, 31)), SB]),     # una anterior no cuenta aunque diga más
+    (D(2026, 6, 1), 30, [(D(2023, 5, 2), D(2024, 5, 1)), (D(2024, 5, 2), D(2025, 5, 1)), (D(2025, 5, 2), D(2026, 5, 1))]),
+    (D(2025, 2, 28), 30, [(D(2024, 2, 29), D(2025, 2, 28))]), (D(2025, 3, 1), 30, [(D(2024, 2, 29), D(2025, 2, 28))]),
+    (D(2024, 2, 29), 30, [(None, D(2024, 3, 30))]),                   # cuenta el 29 de febrero
+    (D(2026, 6, 1), 30, [(None, D(2026, 7, 1))]))]
+check("la renovación vigente manda sobre las vencidas", vigencia([SA, SB], D(2026, 6, 1)) == ("vigente", D(2027, 1, 14), 227, None))
+check("vence hoy: próximo, 0 días", vigencia([SB], D(2027, 1, 14))[:3] == ("proximo", D(2027, 1, 14), 0))
+check("renovar antes de tiempo alarga la cobertura", vigencia([SA, SB], D(2025, 12, 20))[1] == D(2027, 1, 14))
+check("un hueco antes de la nueva deja hoy vencido", vigencia([(D(2025, 1, 15), D(2025, 12, 1)), SB], D(2025, 12, 21)) == ("vencido", D(2025, 12, 1), -20, D(2026, 1, 15)))
+check("sin fecha de vencimiento no hay base", vigencia([(D(2026, 1, 1), None)], D(2026, 6, 1))[0] == "sinBase")
+
+def resumir_multas(ms):
+    pend = [v for e, v in ms if e == "pendiente"]
+    return dict(registradas=len(ms), pendientes=len(pend), total_pendiente=sum(v for v in pend if v is not None),
+                sin_valor=sum(v is None for v in pend), impugnadas=sum(e == "impugnada" for e, _ in ms))
+MULTAS = [("pendiente", 60_427_500), ("pagada", 30_000_000), ("anulada", 120_000_000), ("impugnada", 60_427_500), ("pendiente", None), ("pendiente", 21_150_000)]
+RM = resumir_multas(MULTAS)
+check("lo pagado, anulado o impugnado no se debe", RM["total_pendiente"] == 81_577_500 and RM["pendientes"] == 3, f"${RM['total_pendiente'] / 100:,.0f} en {RM['pendientes']} pendientes")
+
 # ───────── Vectores compartidos ─────────
 (HERE / "vectores.json").write_text(json.dumps({
     "nota": "Datos ficticios de prueba. No representan consumos reales de ninguna moto.",
@@ -317,5 +367,11 @@ check("sin el año de la moto no se filtra por año", v6["n"] == 9 and "c10" in 
                                      ((date(2026, 3, 1), date(2026, 4, 1)), 1, date(2026, 3, 30)), ((date(2024, 1, 1), date(2025, 1, 1)), 12, date(2024, 3, 1)))],
         "costos": {"a": ga, "km_a": ka, "b": gb, "km_b": kb, "diferencias": dif, "delta": pa / pb - 1}},
     "valoracion": {"hoy": str(HOY_V), "comparables": [c | dict(fecha=str(c["fecha"])) for c in C], "casos": V_CASOS},
+    "documentos": {
+        "propuestos": [[str(d), n, str(vence_propuesto(d, n))] for d, n in ((D(2026, 1, 15), 12), (D(2024, 2, 29), 12), (D(2027, 3, 1), 12), (D(2026, 1, 31), 1), (D(2026, 8, 31), 6))],
+        "casos": [dict(hoy=str(h), margen=m, renovaciones=[[d and str(d), v and str(v)] for d, v in docs],
+                       **dict(zip(("estado", "vence", "dias", "empieza"), (x if not isinstance(x, date) else str(x) for x in vigencia(docs, h, m)))))
+                  for h, m, docs in VIG],
+        "multas": {"multas": [list(x) for x in MULTAS], "resumen": RM}},
 }, ensure_ascii=False, indent=1) + "\n")
 print(f"\n{OK} comprobaciones superadas; vectores.json escrito")
