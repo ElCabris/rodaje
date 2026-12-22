@@ -1,9 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodaje/composicion.dart';
+import 'package:rodaje/data/adjuntos/almacen.dart';
+import 'package:rodaje/data/adjuntos/igualar_cifrado.dart';
+import 'package:rodaje/data/adjuntos/sobre_de_foto.dart';
 import 'package:rodaje/data/db/apertura.dart';
 import 'package:rodaje/data/db/base.dart';
 import 'package:rodaje/data/db/cifrado.dart';
@@ -119,6 +124,155 @@ void main() {
     llavero.guardada = null;
     await expectLater(cifrado().desactivar(), throwsA(isA<BaseIlegible>()));
     expect(estaCifrada(archivo), isTrue);
+  });
+
+  group('fotos', () {
+    /// Una «foto» que empieza como un JPEG. Devuelve su nombre y sus bytes.
+    (String, Uint8List) foto(String texto) {
+      final bytes = Uint8List.fromList([
+        0xFF,
+        0xD8,
+        0xFF,
+        ...utf8.encode('JFIF Exif $texto ' * 50),
+      ]);
+      return (AlmacenDeAdjuntos.junto(archivo).guardar(bytes), bytes);
+    }
+
+    Uint8List enDisco(String sha) =>
+        AlmacenDeAdjuntos.junto(archivo).archivo(sha).readAsBytesSync();
+
+    test(
+      'activar las cifra con la base y desactivar las deja idénticas',
+      () async {
+        final (a, bytesA) = foto('a');
+        final (b, bytesB) = foto('b');
+        final c = cifrado();
+        await c.activar();
+        for (final (sha, bytes) in [(a, bytesA), (b, bytesB)]) {
+          expect(enDisco(sha).take(3), isNot([0xFF, 0xD8, 0xFF]));
+          expect(esFotoCifrada(enDisco(sha)), isTrue);
+          expect(
+            AlmacenDeAdjuntos.junto(archivo, clave: llavero.guardada).leer(sha),
+            bytes,
+          );
+        }
+        final abiertaCifrada = await abrirBase(
+          archivo,
+          clave: llavero.guardada,
+        );
+        abierta = abiertaCifrada;
+
+        await c.desactivar();
+        expect(llavero.guardada, isNull);
+        expect(enDisco(a), bytesA);
+        expect(enDisco(b), bytesB);
+      },
+    );
+
+    test(
+      'si se interrumpe al activar, al abrir vuelven a quedar en claro',
+      () async {
+        final (a, bytes) = foto('a');
+        final falla = cifrado(cerrar: () async => throw StateError('ocupada'));
+        await expectLater(falla.activar(), throwsStateError);
+        expect(estaCifrada(archivo), isFalse);
+        expect(esFotoCifrada(enDisco(a)), isTrue, reason: 'ya iban cifradas');
+        expect(eventos, contains('abrir de nuevo'));
+
+        // Lo que hace la app al abrir la base, todavía en claro.
+        await igualarCifradoDeFotos(archivo, clave: null, llavero: llavero);
+        expect(enDisco(a), bytes);
+      },
+    );
+
+    test(
+      'si se interrumpe al desactivar, al abrir vuelven a quedar cifradas',
+      () async {
+        final (a, bytes) = foto('a');
+        await cifrado().activar();
+        abierta = await abrirBase(archivo, clave: llavero.guardada);
+        final falla = cifrado(cerrar: () async => throw StateError('ocupada'));
+        await expectLater(falla.desactivar(), throwsStateError);
+        expect(estaCifrada(archivo), isTrue);
+        expect(llavero.guardada, isNotNull, reason: 'no se borró la clave');
+        expect(enDisco(a), bytes, reason: 'ya iban en claro');
+
+        await igualarCifradoDeFotos(
+          archivo,
+          clave: llavero.guardada,
+          llavero: llavero,
+        );
+        expect(esFotoCifrada(enDisco(a)), isTrue);
+        expect(
+          AlmacenDeAdjuntos.junto(archivo, clave: llavero.guardada).leer(a),
+          bytes,
+        );
+      },
+    );
+  });
+
+  test('en la app, una foto de un registro se ve igual cifrada o no', () async {
+    final bytes = Uint8List.fromList([
+      0xFF,
+      0xD8,
+      0xFF,
+      ...utf8.encode('foto ficticia ' * 50),
+    ]);
+    final sha = AlmacenDeAdjuntos.junto(archivo).guardar(bytes);
+    final escritor = await Escritor.crear(abierta!, dispositivo: 'prueba');
+    await escritor.transaccion((e) async {
+      await e.insertar(
+        abierta!.entries,
+        EntriesCompanion.insert(
+          id: 'r1',
+          vehicleId: 'v1',
+          kind: 'wash',
+          occurredOn: '2026-04-20',
+          createdAt: 0,
+          updatedAt: 0,
+          hlc: '',
+          deviceId: '',
+        ),
+      );
+      await e.insertar(
+        abierta!.attachments,
+        AttachmentsCompanion.insert(
+          id: 'f1',
+          entryId: 'r1',
+          sha256: sha,
+          mime: 'image/jpeg',
+          bytes: bytes.length,
+          kind: 'photo',
+          createdAt: 0,
+          updatedAt: 0,
+          hlc: '',
+          deviceId: '',
+        ),
+      );
+    });
+    await abierta!.close();
+    abierta = null;
+    final c = ProviderContainer(
+      overrides: [
+        archivoBaseProvider.overrideWith((_) => archivo),
+        llaveroProvider.overrideWithValue(llavero),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(entornoProvider, (_, _) {});
+    await c.read(entornoProvider.future);
+    final enDisco = AlmacenDeAdjuntos.junto(archivo).archivo(sha);
+    expect(await c.read(fotosProvider).leer(sha), bytes);
+
+    await c.read(cifradoProvider).activar();
+    await c.read(entornoProvider.future);
+    expect(esFotoCifrada(enDisco.readAsBytesSync()), isTrue);
+    expect(await c.read(fotosProvider).leer(sha), bytes);
+
+    await c.read(cifradoProvider).desactivar();
+    await c.read(entornoProvider.future);
+    expect(enDisco.readAsBytesSync(), bytes);
+    expect(await c.read(fotosProvider).leer(sha), bytes);
   });
 
   test('la app abre la base con la clave que diga el archivo', () async {

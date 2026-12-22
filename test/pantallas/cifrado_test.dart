@@ -53,51 +53,63 @@ void main() {
     final cifrado = _CifradoDePrueba()..pausa = Completer();
     final app = await enCifrado(tester, cifrado);
     expect(
-      find.text('Las fotos no se cifran: siguen como archivos aparte.'),
+      find.text(
+        'Las fotos también se cifran, después de quitarles la ubicación y los '
+        'datos de la cámara.',
+      ),
       findsOneWidget,
     );
 
-    await app.bajarHasta('Cifrar mis registros');
-    await app.tocar('Cifrar mis registros');
-    expect(find.text('¿Cifrar tus registros?'), findsOneWidget);
+    await app.bajarHasta('Cifrar mis registros y fotos');
+    await app.tocar('Cifrar mis registros y fotos');
+    expect(find.text('¿Cifrar tus registros y fotos?'), findsOneWidget);
     // La rueda gira mientras trabaja: no hay que esperar a que se quede quieta.
     await tester.tap(find.text('Cifrar'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-      find.text('Cifrando tus registros. No cierres la app.'),
+      find.text('Cifrando tus registros y fotos. No cierres la app.'),
       findsOneWidget,
     );
     cifrado.pausa!.complete();
     cifrado.pausa = null;
     await tester.pumpAndSettle();
-    expect(find.text('Tus registros quedaron cifrados'), findsOneWidget);
     expect(
-      find.text('Activado: tus registros están cifrados en este teléfono'),
+      find.text('Tus registros y fotos quedaron cifrados'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Activado: tus registros y fotos están cifrados en este teléfono',
+      ),
       findsOneWidget,
     );
 
-    await app.tocar('Cifrar mis registros');
+    await app.tocar('Cifrar mis registros y fotos');
     expect(find.text('¿Quitar el cifrado?'), findsOneWidget);
     await app.tocar('Quitar el cifrado');
-    expect(find.text('Tus registros quedaron sin cifrar'), findsOneWidget);
+    expect(
+      find.text('Tus registros y fotos quedaron sin cifrar'),
+      findsOneWidget,
+    );
     expect(cifrado.actual, EstadoCifrado.enClaro);
   });
 
   testWidgets('cancelar no cambia nada; un fallo lo dice', (tester) async {
     final cifrado = _CifradoDePrueba();
     final app = await enCifrado(tester, cifrado);
-    await app.bajarHasta('Cifrar mis registros');
-    await app.tocar('Cifrar mis registros');
+    await app.bajarHasta('Cifrar mis registros y fotos');
+    await app.tocar('Cifrar mis registros y fotos');
     await app.tocar('Cancelar');
     expect(cifrado.actual, EstadoCifrado.enClaro);
 
     cifrado.fallo = Exception('ficticio');
-    await app.tocar('Cifrar mis registros');
+    await app.tocar('Cifrar mis registros y fotos');
     await app.tocar('Cifrar');
     expect(
       find.text(
-        'No se pudo cambiar el cifrado. Tus registros siguen como estaban.',
+        'No se pudo cambiar el cifrado. Tus registros y fotos siguen como '
+        'estaban.',
       ),
       findsOneWidget,
     );
@@ -121,7 +133,7 @@ void main() {
 
   testWidgets('a 200 % de texto no se corta nada', (tester) async {
     final app = await enCifrado(tester, _CifradoDePrueba(), escala: 2);
-    await app.bajarHasta('Cifrar mis registros');
+    await app.bajarHasta('Cifrar mis registros y fotos');
     expect(tester.takeException(), isNull);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });

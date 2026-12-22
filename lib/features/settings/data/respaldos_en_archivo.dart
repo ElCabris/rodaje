@@ -63,7 +63,10 @@ final class RespaldosEnArchivo implements Respaldos {
       nombreRespaldo(ahora),
       await crearRespaldo(
         base,
-        adjuntos: AlmacenDeAdjuntos.junto(await archivo()),
+        adjuntos: AlmacenDeAdjuntos.junto(
+          await archivo(),
+          clave: await clave(),
+        ),
         contrasena: contrasena,
         alAvanzar: alAvanzar,
       ),

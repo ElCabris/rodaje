@@ -4294,7 +4294,7 @@ abstract class Textos {
   /// No description provided for @cifradoActivado.
   ///
   /// In es, this message translates to:
-  /// **'Activado: tus registros están cifrados en este teléfono'**
+  /// **'Activado: tus registros y fotos están cifrados en este teléfono'**
   String get cifradoActivado;
 
   /// No description provided for @cifradoDesactivado.
@@ -4306,25 +4306,25 @@ abstract class Textos {
   /// No description provided for @cifradoExplicacion.
   ///
   /// In es, this message translates to:
-  /// **'Cifra tus registros en este teléfono con una clave que se guarda en el almacén seguro de Android. No tienes que recordar ninguna contraseña.'**
+  /// **'Cifra tus registros y fotos en este teléfono con una clave que se guarda en el almacén seguro de Android. No tienes que recordar ninguna contraseña.'**
   String get cifradoExplicacion;
 
   /// No description provided for @cifrarLaBase.
   ///
   /// In es, this message translates to:
-  /// **'Cifrar mis registros'**
+  /// **'Cifrar mis registros y fotos'**
   String get cifrarLaBase;
 
   /// No description provided for @cifradoFotos.
   ///
   /// In es, this message translates to:
-  /// **'Las fotos no se cifran: siguen como archivos aparte.'**
+  /// **'Las fotos también se cifran, después de quitarles la ubicación y los datos de la cámara.'**
   String get cifradoFotos;
 
   /// No description provided for @cifradoPerderClave.
   ///
   /// In es, this message translates to:
-  /// **'Si el teléfono pierde la clave, por ejemplo al restablecerlo, los registros cifrados no se pueden abrir. Guarda un respaldo con contraseña.'**
+  /// **'Si el teléfono pierde la clave, por ejemplo al restablecerlo, los registros y fotos cifrados no se pueden abrir. Guarda un respaldo con contraseña.'**
   String get cifradoPerderClave;
 
   /// No description provided for @cifradoRespaldos.
@@ -4342,7 +4342,7 @@ abstract class Textos {
   /// No description provided for @cifrarPregunta.
   ///
   /// In es, this message translates to:
-  /// **'¿Cifrar tus registros?'**
+  /// **'¿Cifrar tus registros y fotos?'**
   String get cifrarPregunta;
 
   /// No description provided for @descifrarPregunta.
@@ -4354,7 +4354,7 @@ abstract class Textos {
   /// No description provided for @descifrarDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Tus registros quedarán sin cifrar en este teléfono.'**
+  /// **'Tus registros y fotos quedarán sin cifrar en este teléfono.'**
   String get descifrarDetalle;
 
   /// No description provided for @cifrar.
@@ -4372,7 +4372,7 @@ abstract class Textos {
   /// No description provided for @cifrando.
   ///
   /// In es, this message translates to:
-  /// **'Cifrando tus registros. No cierres la app.'**
+  /// **'Cifrando tus registros y fotos. No cierres la app.'**
   String get cifrando;
 
   /// No description provided for @descifrando.
@@ -4384,19 +4384,19 @@ abstract class Textos {
   /// No description provided for @baseCifrada.
   ///
   /// In es, this message translates to:
-  /// **'Tus registros quedaron cifrados'**
+  /// **'Tus registros y fotos quedaron cifrados'**
   String get baseCifrada;
 
   /// No description provided for @baseDescifrada.
   ///
   /// In es, this message translates to:
-  /// **'Tus registros quedaron sin cifrar'**
+  /// **'Tus registros y fotos quedaron sin cifrar'**
   String get baseDescifrada;
 
   /// No description provided for @cifradoFallo.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo cambiar el cifrado. Tus registros siguen como estaban.'**
+  /// **'No se pudo cambiar el cifrado. Tus registros y fotos siguen como estaban.'**
   String get cifradoFallo;
 
   /// No description provided for @exportarCsv.

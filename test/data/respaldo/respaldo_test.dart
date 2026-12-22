@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:path/path.dart' as p;
 import 'package:rodaje/data/adjuntos/almacen.dart';
+import 'package:rodaje/data/adjuntos/sobre_de_foto.dart';
 import 'package:rodaje/data/adjuntos/sin_uso.dart';
 import 'package:rodaje/data/db/ajustes.dart';
 import 'package:rodaje/data/db/apertura.dart';
@@ -346,6 +347,51 @@ void main() {
       base = await abrirBase(archivo);
       expect(guardadas(), contains(vigente));
     });
+
+    test(
+      'cifradas en el teléfono, viajan legibles y vuelven cifradas',
+      () async {
+        await llenar(base);
+        final [inicial, vigente, _] = await adjuntar();
+        final clave = ClaveBase('cd' * 32);
+        AlmacenDeAdjuntos.junto(
+          archivo,
+          clave: clave,
+        ).convertir(cifradas: true);
+
+        final r = await crearRespaldo(
+          base,
+          adjuntos: AlmacenDeAdjuntos.junto(archivo, clave: clave),
+          kdf: _kdf,
+        );
+        // El respaldo lo protege su propia contraseña, no la clave del teléfono.
+        final zip = ZipDecoder().decodeBytes(r);
+        expect(
+          zip.findFile('attachments/$vigente')!.content,
+          utf8.encode('foto ficticia 1 ' * 200),
+        );
+
+        await base.close();
+        archivo.deleteSync();
+        almacen.borrar();
+        base = await abrirBase(archivo, clave: clave);
+        await base.customSelect('SELECT 1').get();
+        final lista = await preparar(r, contrasena: null, clave: clave);
+        expect(lista.resumen.fotosFaltantes, isEmpty);
+        await reemplazarBase(
+          lista,
+          actual: base,
+          archivo: archivo,
+          clave: clave,
+        );
+        base = await abrirBase(archivo, clave: clave);
+        final cifrado = AlmacenDeAdjuntos.junto(archivo, clave: clave);
+        for (final (i, sha) in [(0, inicial), (1, vigente)]) {
+          expect(esFotoCifrada(cifrado.archivo(sha).readAsBytesSync()), isTrue);
+          expect(cifrado.leer(sha), utf8.encode('foto ficticia $i ' * 200));
+        }
+      },
+    );
 
     test('un nombre de foto no puede salirse de su carpeta', () async {
       final zip = ZipDecoder().decodeBytes(await respaldar(contrasena: null));

@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'core/fotos.dart';
+import 'data/adjuntos/igualar_cifrado.dart';
 import 'data/adjuntos/almacen.dart';
 import 'data/adjuntos/fotos_del_telefono.dart';
 import 'data/adjuntos/sin_uso.dart';
@@ -85,6 +86,11 @@ final entornoProvider = FutureProvider<Entorno>((ref) async {
   ref.onDispose(entorno.base.close);
   // Al abrir no hay ningún formulario con fotos a medio guardar.
   await borrarFotosSinUso(entorno.base, archivo);
+  await igualarCifradoDeFotos(
+    archivo,
+    clave: clave,
+    llavero: ref.read(llaveroProvider),
+  );
   return entorno;
 });
 
@@ -503,10 +509,13 @@ final conciliadorProvider = Provider<void>((ref) {
   ref.onDispose(() => espera?.cancel());
 });
 
+/// Con la base cifrada, las fotos también.
 final fotosProvider = Provider<Fotos>(
   (ref) => FotosDelTelefono(
-    () async =>
-        AlmacenDeAdjuntos.junto(await ref.read(archivoBaseProvider.future)),
+    () async => AlmacenDeAdjuntos.junto(
+      await ref.read(archivoBaseProvider.future),
+      clave: await ref.read(claveBaseProvider.future),
+    ),
   ),
 );
 

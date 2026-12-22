@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/core/fotos.dart';
+import 'package:rodaje/data/adjuntos/almacen.dart';
+import 'package:rodaje/data/adjuntos/fotos_del_telefono.dart';
+import 'package:rodaje/data/db/apertura.dart';
 import 'package:rodaje/features/garage/data/motos_drift.dart';
 import 'package:rodaje/features/maintenance/data/taller_drift.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
@@ -83,5 +87,17 @@ void main() {
     await File('${carpeta.path}/${'a' * 64}').writeAsBytes([1, 2, 3]);
     expect(await fotos.leer('a' * 64), [1, 2, 3]);
     expect(await fotos.leer('z' * 64), isNull);
+  });
+
+  test('con las fotos cifradas, el PDF recibe la foto en claro', () async {
+    final almacen = AlmacenDeAdjuntos(carpeta, clave: ClaveBase('9f' * 32));
+    final bytes = utf8.encode('foto ficticia ' * 40);
+    final sha = almacen.guardar(bytes);
+    expect(almacen.archivo(sha).readAsBytesSync(), isNot(bytes));
+    final delTelefono = FotosDeMotoDrift(
+      p.base,
+      FotosDelTelefono(() async => almacen),
+    );
+    expect(await delTelefono.leer(sha), bytes);
   });
 }

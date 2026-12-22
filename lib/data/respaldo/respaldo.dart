@@ -39,10 +39,14 @@ Future<Uint8List> crearRespaldo(
   final creado = ahora();
   alAvanzar?.call(EtapaRespaldo.leer);
   final (tablas, fotos) = await _leerTodo(base);
-  final carpeta = adjuntos.carpeta.path;
+  final carpeta = adjuntos.carpeta.path, hex = adjuntos.clave?.hex;
   return _enIsolate(alAvanzar, (avisar) async {
     avisar(EtapaRespaldo.fotos);
-    final almacen = AlmacenDeAdjuntos(Directory(carpeta));
+    // En el respaldo van en claro: lo protege su propia contraseña.
+    final almacen = AlmacenDeAdjuntos(
+      Directory(carpeta),
+      clave: hex == null ? null : ClaveBase(hex),
+    );
     final leidas = {for (final sha in fotos) sha: almacen.leer(sha)};
     final paquete = Paquete(
       esquema: versionEsquema,
@@ -225,9 +229,13 @@ Future<RestauracionEnArchivo> prepararRestauracion(
       await _llenar(BaseRodaje(conectar(temporal, clave)), paquete);
     }
     final carpeta = _fotosDe(temporal).carpeta.path;
-    final fotos = paquete.adjuntos;
+    final fotos = paquete.adjuntos, hex = clave?.hex;
     await Isolate.run(() {
-      final almacen = AlmacenDeAdjuntos(Directory(carpeta));
+      // Como la base que las acompaña: cifradas si ella lo está.
+      final almacen = AlmacenDeAdjuntos(
+        Directory(carpeta),
+        clave: hex == null ? null : ClaveBase(hex),
+      );
       fotos.values.forEach(almacen.guardar);
     });
     // Al abrirla se migra si hace falta, con las mismas comprobaciones que una

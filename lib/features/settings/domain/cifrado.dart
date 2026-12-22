@@ -5,8 +5,8 @@ enum EstadoCifrado {
   cifrada,
 }
 
-/// Cifrar la base en reposo con una clave que nadie escribe: se genera al azar
-/// y se guarda en el almacén seguro del sistema. Las fotos no se cifran.
+/// Cifrar la base y las fotos en reposo con una clave que nadie escribe: se
+/// genera al azar y se guarda en el almacén seguro del sistema.
 abstract interface class CifradoDeBase {
   Future<EstadoCifrado> estado();
 
