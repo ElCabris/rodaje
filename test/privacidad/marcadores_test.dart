@@ -209,6 +209,12 @@ void main() {
   test('el PDF no lleva ningún dato privado, aunque se incluya todo', () async {
     final s = await pdf(todo);
     expectSinComprimir(s);
+    // Y el que de verdad se comparte, comprimido, tiene lo mismo.
+    final compartido = await generarInformePdf(
+      armarInforme(await datos(), todo, hoy: hoy),
+      t,
+    );
+    expect(textoDelPdf(compartido), textoDelPdf(latin1.encode(s)));
     for (final m in [..._siempreFuera, ..._notas, _estacion, 'NOTA-FALLA']) {
       expect(s, isNot(contains(m)), reason: m);
     }

@@ -199,10 +199,15 @@ void main() {
     expect(s, isNot(contains('Tampoco las notas')));
   });
 
-  test('comprimido es un PDF válido y más pequeño', () async {
-    final a = await generarInformePdf(completo(), t);
-    final b = await generarInformePdf(completo(), t, comprimir: false);
-    expect(latin1.decode(a.sublist(0, 5)), '%PDF-');
-    expect(a.length, lessThan(b.length));
-  });
+  test(
+    'comprimido es un PDF válido, más pequeño y con el mismo texto',
+    () async {
+      final a = await generarInformePdf(completo(), t);
+      final b = await generarInformePdf(completo(), t, comprimir: false);
+      expect(latin1.decode(a.sublist(0, 5)), '%PDF-');
+      expect(latin1.decode(a), contains('/FlateDecode'));
+      expect(a.length, lessThan(b.length));
+      expect(textoDelPdf(a), textoDelPdf(b));
+    },
+  );
 }
