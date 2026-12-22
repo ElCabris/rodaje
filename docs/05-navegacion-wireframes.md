@@ -25,6 +25,7 @@ flowchart LR
   VC --> VA[Valoración]
   VC --> IV[Informe de venta]
   VC --> CSV[Exportar a CSV]
+  G --> IM[Importar desde CSV]
   G --> CF[Respaldo, avisos y cifrado]
   G --> TP[Consejos]
 ```
@@ -321,22 +322,58 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 - Un texto que empieza por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva un apóstrofo delante, para que una hoja de cálculo no lo ejecute como fórmula. Los números de la app no: un reembolso sigue siendo un número negativo.
 - Las notas y las estaciones van solo si se piden. Placa, VIN, mecánico y direcciones nunca.
 
+## Importar desde CSV
+
+```
+┌────────────────────────────────────┐
+│ ‹ Importar desde CSV               │
+│ [Elegir archivo]                   │
+│ ▤ otra-app.csv                     │
+│   4 filas · De otra app            │
+│ QUÉ CONTIENE                       │
+│ [Tanqueadas │ Gastos │ Lecturas]   │
+│ COLUMNAS DEL ARCHIVO               │
+│ Fecha            [Fecha        ▾]  │
+│ Odómetro (km)    [Kilometraje  ▾]  │
+│ Galones          [Galones      ▾]  │
+│ ORDEN DE LA FECHA                  │
+│ [Día/mes: 20/04 │ Mes/día: 04/20]  │
+│ SEPARADOR DECIMAL                  │
+│ [Coma: 1.234,5 │ Punto: 1,234.5]   │
+│ ────────────────────────────────── │
+│ ANTES DE IMPORTAR                  │
+│ ↓ Se importarán 2 registros        │
+│ ⧉ 1 posible duplicado              │
+│ Importar también los posibles  ( ) │
+│   duplicados                       │
+│ ⊘ 1 con errores: no se importa     │
+│ Fila 4 · La fecha 30/02/2026 no    │
+│   existe                           │
+│           [Importar 2 registros]   │
+└────────────────────────────────────┘
+```
+
+- Nada se escribe hasta tocar *Importar*. Lo que sale en la vista previa, con sus ids, es lo que se guarda, en una sola transacción que se puede deshacer desde el aviso.
+- El orden de la fecha solo aparece si hay fechas con el año al final, y el separador decimal solo si el archivo no es de Rodaje.
+- Cada fila que no entra o queda por revisar dice por qué: la regla que incumple, la cifra que no se entiende o el CSV que le corresponde.
+
 ## Cifrado de los datos
 
 ```
 ┌────────────────────────────────────┐
 │ ‹ Cifrado de los datos             │
-│ Cifra tus registros en este        │
-│ teléfono con una clave que se      │
+│ Cifra tus registros y fotos en     │
+│ este teléfono con una clave que se │
 │ guarda en el almacén seguro de     │
 │ Android.                           │
-│ ▣ Las fotos no se cifran.          │
+│ ▣ Las fotos también se cifran,     │
+│   sin ubicación ni datos de cámara.│
 │ ▣ Si el teléfono pierde la clave,  │
 │   los registros no se pueden abrir.│
 │ ▣ Los respaldos no usan esta clave.│
 │ [Hacer un respaldo]                │
 │ ─────────────────────────────────  │
-│ Cifrar mis registros         (  )  │
+│ Cifrar mis registros y fotos  (  ) │
 │ Desactivado                        │
 └────────────────────────────────────┘
 ```

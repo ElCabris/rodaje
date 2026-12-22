@@ -25,7 +25,7 @@ Ya se puede estimar un rango de precio de venta con anuncios anotados a mano, co
 | Si está cifrada | Lo dice la cabecera del archivo, no un ajuste | Un ajuste podría quedar desincronizado y abrir con la clave equivocada |
 | Cambiar el cifrado | Sobre una copia, que se abre con la clave nueva y se compara fila por fila antes de reemplazar el original con un `rename`. Las copias de migración y de restauración se convierten con la base | Si algo falla queda la base de antes, entera, y ninguna copia queda en claro |
 | La clave, antes | Se guarda antes de tocar ningún archivo, y al descifrar se borra solo cuando la base ya está en claro | Un corte en medio no deja una base cifrada sin su clave |
-| Fotos | No se cifran, y la pantalla lo dice antes de cifrar | Cifrarlas obligaría a reescribir cada foto en cada cambio |
+| Fotos | No se cifran, y la pantalla lo dice antes de cifrar. Cambió en la [fase 5](13-fase-5.md#fotos-cifradas): ahora se cifran con la base | Cifrarlas obligaría a reescribir cada foto en cada cambio |
 | iOS | La opción no aparece | Todavía no hay un llavero para iOS |
 
 ## Qué se comprobó
@@ -76,9 +76,9 @@ Se suma a las listas de las fases [1](09-fase-1.md#validación-en-un-teléfono-r
 
 ## Lo que todavía no hace
 
-- **Importar CSV.** Solo se exporta.
+- **Importar CSV**: llegó con la [fase 5](13-fase-5.md#importar-desde-csv).
 - **Consumo en el informe.** El informe no tiene una sección de tanqueadas ni de consumo.
 - **Letras fuera de Latin-1 en el PDF.** Un nombre en otro alfabeto sale con `?`. Hace falta incluir una fuente.
-- **Cifrado en iOS** y cifrado de las fotos.
+- **Cifrado en iOS.** Las fotos se cifran desde la [fase 5](13-fase-5.md#fotos-cifradas).
 - **Recuperar una base cifrada sin su clave.** Si el teléfono pierde la llave del Keystore, solo queda restaurar un respaldo.
 - **Precios en línea.** La valoración usa solo los anuncios que anota el dueño.

@@ -2,7 +2,7 @@
 
 Aplicación móvil open source y offline-first para llevar el historial técnico, operativo y financiero de una o varias motocicletas.
 
-**Estado:** fase 4. Se puede registrar el uso diario (tanqueadas, gastos, odómetro) y los mantenimientos con sus repuestos y facturas, ver el consumo y el costo por km, compararlo entre periodos, saber cuánto cuesta tener la moto, revisar alertas con su sustento, saber qué le toca a cada moto y respaldar o restaurar todo. Para vender, se puede estimar un rango de precio con anuncios anotados, compartir un informe en PDF sin los datos privados y exportar a CSV. Los registros se pueden cifrar en el teléfono. Todavía no se ha probado en un teléfono físico.
+**Estado:** fase 5, la versión 1 completa. Se puede registrar el uso diario (tanqueadas, gastos, odómetro) y los mantenimientos con sus repuestos y facturas, ver el consumo y el costo por km, compararlo entre periodos, saber cuánto cuesta tener la moto, revisar alertas con su sustento, saber qué le toca a cada moto y respaldar o restaurar todo. Para vender, se puede estimar un rango de precio con anuncios anotados, compartir un informe en PDF sin los datos privados y exportar a CSV. Se pueden traer tanqueadas, gastos y lecturas desde un CSV de Rodaje o de otra app, con una vista previa antes de guardar. Los registros y las fotos se pueden cifrar en el teléfono. Todavía no se ha probado en un teléfono físico.
 
 ## Documentos
 
@@ -18,6 +18,7 @@ Aplicación móvil open source y offline-first para llevar el historial técnico
 10. [Resultados de la fase 2](docs/10-fase-2.md)
 11. [Resultados de la fase 3](docs/11-fase-3.md)
 12. [Resultados de la fase 4](docs/12-fase-4.md)
+13. [Resultados de la fase 5](docs/13-fase-5.md)
 
 El esquema, las fórmulas y los umbrales se comprueban con (requiere `pip install -r docs/verificacion/requirements.txt`):
 

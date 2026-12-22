@@ -95,6 +95,8 @@ respaldo-2026-12-21.bmoto
 └─ attachments/<sha256>            las fotos de los registros vigentes, sin comprimir de nuevo
 ```
 
+Las fotos van descifradas dentro del paquete, que protege la contraseña del respaldo y no la clave del teléfono: así se puede restaurar en otro. Al restaurar quedan como la base, cifradas si ella lo está.
+
 | `formato` | Contenido |
 |---|---|
 | 1 | Solo tablas. Se sigue leyendo |
@@ -128,7 +130,7 @@ Es opcional y se activa en la pantalla de la moto. La base se cifra con SQLite3M
 | `rodaje.db` | La base, cifrada o no. Lo dice su cabecera: una en claro empieza con `SQLite format 3`. No hay un ajuste aparte que pueda contradecirla |
 | `rodaje.db.v<N>.copia`, `rodaje.db.antes-de-restaurar` | Las copias que se guardan junto a la base. Se cifran y descifran con ella |
 | `noBackupFilesDir/clave_base` | La clave, cifrada con AES-GCM por una llave del Android Keystore (`rodaje_base`) que no sale del hardware. Android nunca respalda esa carpeta |
-| `attachments/` | Las fotos. **No se cifran** |
+| `adjuntos/` | Las fotos. Se cifran con la base ([abajo](#fotos-cifradas)) |
 
 **Cambiar el cifrado.** Nunca se reescribe el original:
 
@@ -139,5 +141,21 @@ Es opcional y se activa en la pantalla de la moto. La base se cifra con SQLite3M
 5. Al descifrar, la clave se borra del Keystore solo cuando la base ya está en claro.
 
 Al abrir, se borran los `*.cifrado.tmp` que haya dejado un intento interrumpido, porque pueden estar en claro. Una copia que ya alcanzó a convertirse se reconoce y no se convierte dos veces.
+
+### Fotos cifradas
+
+Con la base cifrada, cada foto se guarda así:
+
+| Bytes | Qué es |
+|---|---|
+| 4 | `RDJF` |
+| 1 | Versión del formato: 1 |
+| 24 | Nonce al azar |
+| n | La foto, ya sin metadatos, cifrada con XChaCha20-Poly1305 |
+| 16 | Etiqueta de autenticación |
+
+La llave es `HKDF-SHA256(clave de la base, sal vacía, info = "rodaje/adjuntos/1")`, 32 bytes. Los datos asociados son el encabezado y el nombre del archivo, que sigue siendo el SHA-256 de la foto en claro: un archivo cambiado de nombre o alterado no se descifra. Una foto en claro nunca empieza por `RDJF`, así que la app lee las dos clases y sabe cuál es cuál con los primeros cinco bytes.
+
+Al activar el cifrado, las fotos se cifran antes que la base; al quitarlo, se descifran antes que la base y la clave se borra al final. Cada foto se escribe aparte, se lee de vuelta y se compara su SHA-256 con el de la anterior antes de reemplazarla con un `rename`. Al abrir la app, las que hayan quedado distintas de la base se convierten. El detalle está en la [fase 5](13-fase-5.md#fotos-cifradas).
 
 Si el teléfono pierde la llave del Keystore, por ejemplo al restablecerlo, la base cifrada no se puede abrir. La pantalla lo advierte antes de cifrar y propone hacer un respaldo. Los respaldos no dependen de esta clave: guardan las filas, no el archivo, y se protegen con su propia contraseña.
