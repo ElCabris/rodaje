@@ -32,6 +32,13 @@ class VenderPantalla extends ConsumerWidget {
             onTap: () => context.push(Rutas.valoracion),
           ),
           ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(t.informeDeVenta),
+            subtitle: Text(t.informeDeVentaResumen),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Rutas.informe),
+          ),
+          ListTile(
             leading: const Icon(Icons.table_view_outlined),
             title: Text(t.exportarCsv),
             subtitle: Text(t.exportarCsvResumen),

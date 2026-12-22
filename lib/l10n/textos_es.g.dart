@@ -2315,6 +2315,88 @@ class TextosEs extends Textos {
   String get informeTitulo => 'Informe de la moto';
 
   @override
+  String get informeIncluir => 'Incluir';
+
+  @override
+  String get resumenGeneral => 'Marca, modelo, año y kilometraje';
+
+  @override
+  String resumenMantenimiento(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n mantenimientos',
+      one: '1 mantenimiento',
+      zero: 'Sin mantenimientos anotados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resumenFinanciero => 'Lo pagado cada año, por grupo';
+
+  @override
+  String resumenPendientes(int fallas, int planes) {
+    return 'Fallas sin arreglar: $fallas. Mantenimientos vencidos: $planes.';
+  }
+
+  @override
+  String resumenFotos(int elegidas, int total) {
+    return '$elegidas de $total elegidas';
+  }
+
+  @override
+  String get sinFotosGuardadas => 'No hay fotos en los registros de esta moto.';
+
+  @override
+  String get seOmitira => 'El PDF dirá que omitiste esta sección.';
+
+  @override
+  String get elegirTodas => 'Elegir todas';
+
+  @override
+  String get quitarTodas => 'Quitar todas';
+
+  @override
+  String get ocultoPorPrivacidad => 'Oculto por privacidad';
+
+  @override
+  String get placaYVin => 'Placa y VIN';
+
+  @override
+  String get estacionesYDirecciones =>
+      'Estaciones, talleres, mecánicos y direcciones';
+
+  @override
+  String get nuncaEnInforme => 'No salen nunca en el informe.';
+
+  @override
+  String get incluirNotasMantenimiento =>
+      'Incluir las notas de los mantenimientos';
+
+  @override
+  String get notasSoloSiIncluyes => 'Son privadas: solo van si las incluyes.';
+
+  @override
+  String get informeAvisoPie =>
+      'El PDF aclara que los datos los anotaste tú y que nadie más los verificó.';
+
+  @override
+  String get exportarPdf => 'Exportar PDF';
+
+  @override
+  String get compartir => 'Compartir';
+
+  @override
+  String get preparandoInforme => 'Preparando el informe…';
+
+  @override
+  String get informeNoSePreparo => 'No se pudo preparar el informe.';
+
+  @override
+  String get vistaPreviaExacta => 'Esto es exactamente lo que se comparte.';
+
+  @override
   String informeGenerado(String fecha) {
     return 'Generado con Rodaje el $fecha.';
   }

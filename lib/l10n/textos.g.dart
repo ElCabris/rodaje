@@ -3883,6 +3883,138 @@ abstract class Textos {
   /// **'Informe de la moto'**
   String get informeTitulo;
 
+  /// No description provided for @informeIncluir.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir'**
+  String get informeIncluir;
+
+  /// No description provided for @resumenGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca, modelo, año y kilometraje'**
+  String get resumenGeneral;
+
+  /// No description provided for @resumenMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Sin mantenimientos anotados} =1{1 mantenimiento} other{{n} mantenimientos}}'**
+  String resumenMantenimiento(int n);
+
+  /// No description provided for @resumenFinanciero.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pagado cada año, por grupo'**
+  String get resumenFinanciero;
+
+  /// No description provided for @resumenPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallas sin arreglar: {fallas}. Mantenimientos vencidos: {planes}.'**
+  String resumenPendientes(int fallas, int planes);
+
+  /// No description provided for @resumenFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'{elegidas} de {total} elegidas'**
+  String resumenFotos(int elegidas, int total);
+
+  /// No description provided for @sinFotosGuardadas.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay fotos en los registros de esta moto.'**
+  String get sinFotosGuardadas;
+
+  /// No description provided for @seOmitira.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF dirá que omitiste esta sección.'**
+  String get seOmitira;
+
+  /// No description provided for @elegirTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir todas'**
+  String get elegirTodas;
+
+  /// No description provided for @quitarTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar todas'**
+  String get quitarTodas;
+
+  /// No description provided for @ocultoPorPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto por privacidad'**
+  String get ocultoPorPrivacidad;
+
+  /// No description provided for @placaYVin.
+  ///
+  /// In es, this message translates to:
+  /// **'Placa y VIN'**
+  String get placaYVin;
+
+  /// No description provided for @estacionesYDirecciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Estaciones, talleres, mecánicos y direcciones'**
+  String get estacionesYDirecciones;
+
+  /// No description provided for @nuncaEnInforme.
+  ///
+  /// In es, this message translates to:
+  /// **'No salen nunca en el informe.'**
+  String get nuncaEnInforme;
+
+  /// No description provided for @incluirNotasMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir las notas de los mantenimientos'**
+  String get incluirNotasMantenimiento;
+
+  /// No description provided for @notasSoloSiIncluyes.
+  ///
+  /// In es, this message translates to:
+  /// **'Son privadas: solo van si las incluyes.'**
+  String get notasSoloSiIncluyes;
+
+  /// No description provided for @informeAvisoPie.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF aclara que los datos los anotaste tú y que nadie más los verificó.'**
+  String get informeAvisoPie;
+
+  /// No description provided for @exportarPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar PDF'**
+  String get exportarPdf;
+
+  /// No description provided for @compartir.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get compartir;
+
+  /// No description provided for @preparandoInforme.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando el informe…'**
+  String get preparandoInforme;
+
+  /// No description provided for @informeNoSePreparo.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo preparar el informe.'**
+  String get informeNoSePreparo;
+
+  /// No description provided for @vistaPreviaExacta.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto es exactamente lo que se comparte.'**
+  String get vistaPreviaExacta;
+
   /// No description provided for @informeGenerado.
   ///
   /// In es, this message translates to:

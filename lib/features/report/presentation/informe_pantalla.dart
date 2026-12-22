@@ -1,0 +1,307 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
+
+import '../../../composicion.dart';
+import '../../../core/formato.dart';
+import '../../../data/pdf/informe_pdf.dart';
+import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_registro.dart';
+import '../../../rutas.dart';
+import '../../planner/domain/agenda.dart' show PlanEnAgenda;
+import '../../timeline/domain/registro.dart' show TipoRegistro;
+import '../domain/informe.dart';
+import 'informe_vista_previa.dart';
+
+/// Elegir qué se comparte en el informe de venta. Lo privado no se puede
+/// marcar: el generador ni siquiera lo recibe.
+class InformePantalla extends ConsumerStatefulWidget {
+  const InformePantalla({super.key});
+
+  @override
+  ConsumerState<InformePantalla> createState() => _InformePantallaState();
+}
+
+class _InformePantallaState extends ConsumerState<InformePantalla> {
+  var _seleccion = const SeleccionInforme();
+  var _preparando = false;
+
+  /// El PDF con lo elegido. `null` si no se pudo preparar.
+  Future<Uint8List?> _preparar() async {
+    final t = Textos.of(context);
+    final mensajero = ScaffoldMessenger.of(context);
+    final d = ref.read(datosInformeProvider);
+    if (d == null) return null;
+    setState(() => _preparando = true);
+    try {
+      final fotos = await ref.read(fotosDeMotoProvider.future);
+      final bytes = {
+        for (final f in d.elegidas(_seleccion))
+          f.sha256: ?await fotos.leer(f.sha256),
+      };
+      final informe = armarInforme(
+        d,
+        _seleccion,
+        hoy: ref.read(hoyProvider)(),
+        bytes: bytes,
+      );
+      return await generarInformePdf(informe, t);
+    } on Object {
+      mensajero
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(t.informeNoSePreparo)));
+      return null;
+    } finally {
+      if (mounted) setState(() => _preparando = false);
+    }
+  }
+
+  String get _nombre => 'rodaje-informe-${ref.read(hoyProvider)()}.pdf';
+
+  Future<void> _vistaPrevia() async {
+    final pdf = await _preparar();
+    if (pdf == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => InformeVistaPrevia(pdf: pdf, nombre: _nombre),
+      ),
+    );
+  }
+
+  Future<void> _exportar() async {
+    final t = Textos.of(context);
+    final mensajero = ScaffoldMessenger.of(context);
+    final pdf = await _preparar();
+    if (pdf == null) return;
+    if (await ref.read(guardarArchivoProvider)(_nombre, pdf)) {
+      mensajero
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(t.archivoGuardado)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Textos.of(context);
+    final estilo = Theme.of(context).textTheme;
+    final d = ref.watch(datosInformeProvider);
+    if (d == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final s = _seleccion;
+    final vencidos = [
+      for (final p in d.agenda?.planes ?? const <PlanEnAgenda>[])
+        if (p.situacion.estado == EstadoPlan.vencido) p,
+    ];
+    final rango = d.valoracion.rango.valor;
+    final elegidas = d.elegidas(s).length;
+
+    Widget seccion(SeccionInforme x, String titulo, String resumen) {
+      final marcada = s.secciones.contains(x);
+      return CheckboxListTile(
+        value: marcada,
+        onChanged: (_) => setState(() => _seleccion = s.alternar(x)),
+        title: Text(titulo),
+        subtitle: Text(marcada ? resumen : '$resumen\n${t.seOmitira}'),
+        contentPadding: EdgeInsets.zero,
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(t.informeDeVenta)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Text(t.informeIncluir, style: estilo.titleSmall),
+          seccion(SeccionInforme.general, t.seccionGeneral, t.resumenGeneral),
+          seccion(
+            SeccionInforme.mantenimiento,
+            t.seccionMantenimiento,
+            t.resumenMantenimiento(
+              d.linea.where((r) => r.tipo == TipoRegistro.mantenimiento).length,
+            ),
+          ),
+          seccion(
+            SeccionInforme.financiero,
+            t.seccionFinanciero,
+            t.resumenFinanciero,
+          ),
+          seccion(
+            SeccionInforme.pendientes,
+            t.seccionPendientes,
+            t.resumenPendientes(
+              d.fallas.where((f) => f.pendiente).length,
+              vencidos.length,
+            ),
+          ),
+          seccion(
+            SeccionInforme.valoracion,
+            t.seccionValoracion,
+            rango == null
+                ? '${t.anunciosVigentes(d.valoracion.vigentes)} '
+                      '${t.faltanAnuncios(d.valoracion.faltan)}'
+                : '${Formato.dinero(rango.bajoFinal)} – '
+                      '${Formato.dinero(rango.altoFinal)}',
+          ),
+          if (rango == null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => context.push(Rutas.anuncio()),
+                icon: const Icon(Icons.add),
+                label: Text(t.agregarAnuncio),
+              ),
+            ),
+          if (d.fotos.isEmpty)
+            ListTile(
+              enabled: false,
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(t.seccionFotos),
+              subtitle: Text(t.sinFotosGuardadas),
+              contentPadding: EdgeInsets.zero,
+            )
+          else ...[
+            seccion(
+              SeccionInforme.fotos,
+              t.seccionFotos,
+              t.resumenFotos(elegidas, d.fotos.length),
+            ),
+            if (s.secciones.contains(SeccionInforme.fotos)) ...[
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => setState(
+                    () => _seleccion = s.con(
+                      fotos: elegidas == d.fotos.length
+                          ? const {}
+                          : {for (final f in d.fotos) f.sha256},
+                    ),
+                  ),
+                  child: Text(
+                    elegidas == d.fotos.length ? t.quitarTodas : t.elegirTodas,
+                  ),
+                ),
+              ),
+              for (final f in d.fotos)
+                _FotoParaElegir(
+                  foto: f,
+                  elegida: s.fotos.contains(f.sha256),
+                  alCambiar: (si) => setState(
+                    () => _seleccion = s.con(
+                      fotos: si
+                          ? {...s.fotos, f.sha256}
+                          : ({...s.fotos}..remove(f.sha256)),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+          const SizedBox(height: 16),
+          Text(t.ocultoPorPrivacidad, style: estilo.titleSmall),
+          ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: Text(t.placaYVin),
+            subtitle: Text(t.nuncaEnInforme),
+            contentPadding: EdgeInsets.zero,
+          ),
+          ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: Text(t.estacionesYDirecciones),
+            subtitle: Text(t.nuncaEnInforme),
+            contentPadding: EdgeInsets.zero,
+          ),
+          SwitchListTile(
+            value: s.conNotas,
+            onChanged: (v) => setState(() => _seleccion = s.con(conNotas: v)),
+            title: Text(t.incluirNotasMantenimiento),
+            subtitle: Text(t.notasSoloSiIncluyes),
+            contentPadding: EdgeInsets.zero,
+          ),
+          const SizedBox(height: 8),
+          Text(t.informeAvisoPie, style: estilo.bodySmall),
+          const SizedBox(height: 16),
+          if (_preparando)
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                children: [
+                  const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(t.preparandoInforme)),
+                ],
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                OutlinedButton(
+                  onPressed: _vistaPrevia,
+                  child: Text(t.vistaPrevia),
+                ),
+                FilledButton(onPressed: _exportar, child: Text(t.exportarPdf)),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FotoParaElegir extends ConsumerWidget {
+  const _FotoParaElegir({
+    required this.foto,
+    required this.elegida,
+    required this.alCambiar,
+  });
+
+  final FotoDeMoto foto;
+  final bool elegida;
+  final ValueChanged<bool> alCambiar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Textos.of(context);
+    final ruta = ref.watch(fotosProvider).ruta(foto.sha256);
+    final etiqueta = (foto.esFactura ? t.facturaDe : t.fotoDe)(
+      textoTipoRegistro(t, foto.tipo),
+      Formato.fecha(foto.fecha),
+    );
+    return CheckboxListTile(
+      value: elegida,
+      onChanged: (v) => alCambiar(v ?? false),
+      title: Text(etiqueta),
+      contentPadding: EdgeInsets.zero,
+      secondary: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: FutureBuilder(
+            future: ruta,
+            builder: (_, r) => r.data == null
+                ? const SizedBox.square(dimension: 56)
+                : Image.file(
+                    File(r.data!),
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    cacheWidth: 168,
+                    errorBuilder: (_, _, _) => const SizedBox.square(
+                      dimension: 56,
+                      child: Icon(Icons.broken_image_outlined),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
