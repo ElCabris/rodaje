@@ -7,6 +7,7 @@ import 'package:uuid/data.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/fotos.dart';
+import '../../features/expenses/domain/gasto.dart';
 import '../../features/timeline/domain/registro.dart';
 import 'base.dart';
 import 'escritura.dart';
@@ -110,6 +111,20 @@ Future<void> actualizarRegistro(
   );
 }
 
+/// La línea de dinero de un gasto, sin identificador ni registro.
+CostLinesCompanion costoDeGasto(BorradorGasto b) => CostLinesCompanion(
+  categoryCode: Value(switch (b.detalle) {
+    GastoGeneral(:final categoria) => categoria,
+    Lavada() => 'wash',
+    Aditivo() => 'additive',
+  }),
+  amountMinor: Value(b.importeConSigno!),
+  isRefund: Value(b.esReembolso ? 1 : 0),
+  recurrence: Value(b.recurrente ? 'recurring' : 'extraordinary'),
+  accrualFrom: Value(b.cubre == null ? null : '${b.cubre!.desde}'),
+  accrualTo: Value(b.cubre == null ? null : '${b.cubre!.hasta}'),
+);
+
 /// La única línea de dinero de una tanqueada o de un gasto.
 Future<String> lineaDeCosto(BaseRodaje base, String registroId) async =>
     (await (base.select(base.costLines)..where(
@@ -142,10 +157,20 @@ Future<String?> lugarLlamado(
 }
 
 /// Las fotos de un registro, en el orden en que se agregaron.
-Future<List<Foto>> fotosDe(BaseRodaje base, String registroId) async => [
+Future<List<Foto>> fotosDe(BaseRodaje base, String registroId) =>
+    _fotos(base, (x) => x.entryId.equals(registroId));
+
+/// Las fotos de un documento.
+Future<List<Foto>> fotosDeDocumento(BaseRodaje base, String documentoId) =>
+    _fotos(base, (x) => x.documentId.equals(documentoId));
+
+Future<List<Foto>> _fotos(
+  BaseRodaje base,
+  Expression<bool> Function(Attachments) deQuien,
+) async => [
   for (final f
       in await (base.select(base.attachments)
-            ..where((x) => x.entryId.equals(registroId) & x.deletedAt.isNull())
+            ..where((x) => deQuien(x) & x.deletedAt.isNull())
             ..orderBy([(x) => OrderingTerm.asc(x.id)]))
           .get())
     Foto(
@@ -163,28 +188,55 @@ Future<void> guardarFotos(
   BaseRodaje base,
   String registroId,
   List<Foto> fotos,
-) async {
-  final tabla = base.attachments;
-  final antes = await fotosDe(base, registroId);
+) async => _guardarFotos(
+  e,
+  fotos,
+  antes: await fotosDe(base, registroId),
+  tabla: base.attachments,
+  clase: (f) => f.esFactura ? 'receipt' : 'photo',
+  duena: AttachmentsCompanion(entryId: Value(registroId)),
+);
+
+/// Deja las fotos de un documento como en [fotos].
+Future<void> guardarFotosDeDocumento(
+  Escritura e,
+  BaseRodaje base,
+  String documentoId,
+  List<Foto> fotos,
+) async => _guardarFotos(
+  e,
+  fotos,
+  antes: await fotosDeDocumento(base, documentoId),
+  tabla: base.attachments,
+  clase: (_) => 'document',
+  duena: AttachmentsCompanion(documentId: Value(documentoId)),
+);
+
+Future<void> _guardarFotos(
+  Escritura e,
+  List<Foto> fotos, {
+  required List<Foto> antes,
+  required Attachments tabla,
+  required String Function(Foto) clase,
+  required AttachmentsCompanion duena,
+}) async {
   await borrarSobrantes(e, tabla, antes.map((f) => f.id), {
     for (final f in fotos) f.id,
   });
   for (final f in fotos) {
-    final clase = AttachmentsCompanion(
-      kind: Value(f.esFactura ? 'receipt' : 'photo'),
-    );
+    final tipo = AttachmentsCompanion(kind: Value(clase(f)));
     await (f.id == null
         ? e.insertar(
             tabla,
-            clase.copyWith(
+            duena.copyWith(
               id: Value(nuevoId()),
-              entryId: Value(registroId),
+              kind: tipo.kind,
               sha256: Value(f.sha256),
               mime: Value(f.mime),
               bytes: Value(f.bytes),
             ),
           )
-        : e.actualizar(tabla, f.id!, clase, motivo: motivoCorreccion));
+        : e.actualizar(tabla, f.id!, tipo, motivo: motivoCorreccion));
   }
 }
 

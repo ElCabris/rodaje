@@ -107,7 +107,7 @@ final class GastosDrift implements RepositorioGastos {
       }
       await e.insertar(
         _base.costLines,
-        _costo(b).copyWith(id: Value(nuevoId()), entryId: Value(nuevo)),
+        costoDeGasto(b).copyWith(id: Value(nuevoId()), entryId: Value(nuevo)),
       );
       await guardarFotos(e, _base, nuevo, b.fotos);
       return nuevo;
@@ -153,7 +153,7 @@ final class GastosDrift implements RepositorioGastos {
       await e.actualizar(
         _base.costLines,
         await lineaDeCosto(_base, id),
-        _costo(b),
+        costoDeGasto(b),
         motivo: motivoCorreccion,
       );
       await guardarFotos(e, _base, id, b.fotos);
@@ -222,17 +222,4 @@ final class GastosDrift implements RepositorioGastos {
         appliedTo: Value(d.aplicadoA.codigo),
         quantityMl: Value(d.cantidadMl),
       );
-
-  static CostLinesCompanion _costo(BorradorGasto b) => CostLinesCompanion(
-    categoryCode: Value(switch (b.detalle) {
-      GastoGeneral(:final categoria) => categoria,
-      Lavada() => 'wash',
-      Aditivo() => 'additive',
-    }),
-    amountMinor: Value(b.importeConSigno!),
-    isRefund: Value(b.esReembolso ? 1 : 0),
-    recurrence: Value(b.recurrente ? 'recurring' : 'extraordinary'),
-    accrualFrom: Value(b.cubre == null ? null : '${b.cubre!.desde}'),
-    accrualTo: Value(b.cubre == null ? null : '${b.cubre!.hasta}'),
-  );
 }

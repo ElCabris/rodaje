@@ -24,6 +24,8 @@ import 'data/db/registros.dart';
 import 'features/analysis/data/alertas_drift.dart';
 import 'features/analysis/domain/alertas.dart';
 import 'features/analysis/domain/propiedad.dart';
+import 'features/documents/data/documentos_drift.dart';
+import 'features/documents/domain/documentos.dart';
 import 'features/expenses/data/gastos_drift.dart';
 import 'features/expenses/domain/gasto.dart';
 import 'features/expenses/domain/resumen_gastos.dart';
@@ -105,6 +107,7 @@ final class Entorno {
       planes = PlanesDrift(base, escritor),
       alertas = AlertasDrift(base, escritor),
       anuncios = AnunciosDrift(base, escritor),
+      documentos = DocumentosDrift(base, escritor),
       avisos = AvisosDrift(base),
       importacion = ImportacionDrift(
         escritor,
@@ -136,6 +139,7 @@ final class Entorno {
   final RepositorioPlanes planes;
   final RepositorioAlertas alertas;
   final RepositorioAnuncios anuncios;
+  final RepositorioDocumentos documentos;
   final RepositorioAvisos avisos;
   final DestinoImportacion importacion;
 }
