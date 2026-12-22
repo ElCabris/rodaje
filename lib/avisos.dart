@@ -7,7 +7,10 @@ import 'package:motor/motor.dart';
 
 import 'composicion.dart';
 import 'core/avisos.dart';
+import 'core/formato.dart';
 import 'data/avisos/avisador_local.dart';
+import 'features/documents/domain/avisos_documentos.dart';
+import 'features/documents/domain/documentos.dart';
 import 'features/garage/domain/moto.dart';
 import 'features/planner/domain/agenda.dart';
 import 'features/settings/domain/recordatorio.dart';
@@ -40,10 +43,14 @@ final avisosProvider = Provider<List<Aviso>?>((ref) {
   final hoy = ref.watch(hoyProvider)();
   final motos = ref.watch(motosProvider).value;
   final agendas = ref.watch(agendasProvider);
-  if (motos == null || agendas == null) return null;
+  final documentos = ref.watch(documentosDeTodasProvider).value;
+  if (motos == null || agendas == null || documentos == null) return null;
+  final perfil = ref.watch(perfilRegionalProvider);
   final deMotos = [
-    for (final m in motos)
+    for (final m in motos) ...[
       if (agendas[m.id] case final agenda?) ..._deLaMoto(m, agenda, hoy),
+      ..._documentosDe(m, documentos, perfil, hoy),
+    ],
   ]..sort((a, b) => a.fecha.compareTo(b.fecha));
   return [
     if (ajustes.respaldo.proximoAviso(hoy) case final dia?)
@@ -69,6 +76,41 @@ final avisosProvider = Provider<List<Aviso>?>((ref) {
 const _maximo = 40;
 
 typedef _DeMoto = ({Fecha fecha, String titulo, String texto, String ruta});
+
+/// SOAT, tecnomecánica y los propios: compiten con los demás por el límite.
+Iterable<_DeMoto> _documentosDe(
+  Moto m,
+  List<Documento> todos,
+  PerfilRegional perfil,
+  Fecha hoy,
+) => [
+  for (final a in avisosDeDocumentos(
+    situacionLegal(
+      [
+        for (final d in todos)
+          if (d.motoId == m.id) d,
+      ],
+      const [],
+      perfil: perfil,
+      hoy: hoy,
+    ),
+    hoy,
+  ))
+    (
+      fecha: a.dia,
+      titulo: _textos.avisoDocumento(m.apodo, a.nombre),
+      texto: switch (a.motivo) {
+        MotivoAvisoDocumento.vencido => _textos.avisoDocVencido(
+          Formato.fecha(a.vence),
+        ),
+        _ => _textos.avisoDocVence(
+          a.dia.diasHasta(a.vence),
+          Formato.fecha(a.vence),
+        ),
+      },
+      ruta: Rutas.deMoto(Rutas.documentos, m.id),
+    ),
+];
 
 Iterable<_DeMoto> _deLaMoto(Moto m, Agenda agenda, Fecha hoy) sync* {
   for (final a in avisosDe(agenda, hoy)) {

@@ -234,6 +234,11 @@ final propiedadProvider = Provider<AnalisisPropiedad?>((ref) {
 final anunciosProvider = _deLaActiva((e, id) => e.anuncios.observar(id));
 
 final documentosProvider = _deLaActiva((e, id) => e.documentos.observar(id));
+
+/// Los de todas las motos, para los avisos.
+final documentosDeTodasProvider = StreamProvider<List<Documento>>((ref) async* {
+  yield* (await ref.watch(entornoProvider.future)).documentos.observarTodos();
+});
 final multasProvider = _deLaActiva((e, id) => e.documentos.observarMultas(id));
 
 /// Moneda y documentos periódicos del país. La app nació en Colombia; otro

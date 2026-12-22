@@ -84,6 +84,48 @@ void main() {
     expect(find.text('Contraseña'), findsOneWidget);
   });
 
+  testWidgets('avisa antes de que venza el SOAT y abre sus documentos', (
+    tester,
+  ) async {
+    final app = await AppDePrueba.abrir(tester);
+    ponerHoy(app, 0);
+    await app.crearMoto();
+    await app.bajarHasta('Documentos y multas');
+    await app.tocar('Documentos y multas');
+    await app.tocar(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('SOAT'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.widgetWithText(FilledButton, 'Registrar'),
+      ),
+    );
+    await app.tocar('Guardar');
+    await app.esperarAviso();
+    await app.tocar(find.byType(BackButton));
+    await irAAvisos(app);
+    await app.tocar('Avisar con notificaciones');
+
+    final vence = vencimientoPropuesto(app.hoy, 12);
+    final soat = [
+      for (final a in app.avisador.programados)
+        if (a.ruta.startsWith(Rutas.documentos)) a,
+    ];
+    expect(
+      [for (final a in soat) a.fecha],
+      [vence.masDias(-30), vence, vence.masDias(1)],
+    );
+    expect(soat.first.titulo, 'La Negra: SOAT');
+    expect(soat.first.texto, startsWith('Vence en 30 días, el '));
+    expect(soat[1].texto, 'Vence hoy');
+    expect(soat.last.texto, startsWith('Venció el '));
+
+    app.avisador.tocar(soat.first.ruta);
+    await tester.pumpAndSettle();
+    expect(find.text('Multas'), findsOneWidget);
+  });
+
   testWidgets('los avisos con el texto al 200 %', (tester) async {
     final app = await AppDePrueba.abrir(tester, escala: 2);
     await app.crearMoto();
