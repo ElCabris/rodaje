@@ -46,6 +46,30 @@ Los textos de la app están en `lib/l10n/app_es.arb`; al cambiarlos hay que ejec
 
 Las reglas para contribuir están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+### Compartir un APK
+
+Un APK para instalar en otros teléfonos se firma con la clave de publicación, que nunca entra al repositorio. Android solo acepta una actualización firmada con la misma clave: si se pierde, quien tenga la app tendría que desinstalarla, y perder sus datos, para instalar la siguiente versión. Guárdala con una copia fuera del computador.
+
+```
+keytool -genkeypair -keystore rodaje-publicacion.jks -storetype PKCS12 \
+  -alias rodaje -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Rodaje"
+```
+
+El archivo `key.properties` dice dónde está y con qué se abre:
+
+```
+storeFile=/ruta/absoluta/rodaje-publicacion.jks
+storePassword=…
+keyAlias=rodaje
+keyPassword=…
+```
+
+```
+RODAJE_FIRMA=/ruta/a/key.properties flutter build apk --release
+```
+
+Sin `RODAJE_FIRMA` ni `android/key.properties`, el release se firma con la clave de depuración, que sirve para probar pero no para compartir. Antes de publicar un APK, compara su certificado con `apksigner verify --print-certs`.
+
 ## Diferencias con los requisitos originales
 
 | Requisito | En el diseño | Motivo |

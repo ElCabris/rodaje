@@ -1,8 +1,18 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// La clave de publicación nunca entra al repositorio: se lee del archivo que
+// diga RODAJE_FIRMA, o de android/key.properties. Ver «Compartir un APK» en el
+// README.
+val firma = (System.getenv("RODAJE_FIRMA")?.let { file(it) } ?: rootProject.file("key.properties"))
+    .takeIf { it.exists() }
+    ?.let { f -> Properties().apply { FileInputStream(f).use { load(it) } } }
 
 android {
     namespace = "app.rodaje"
@@ -27,10 +37,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (firma != null) {
+            create("publicacion") {
+                storeFile = file(firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Firma de depuración hasta que exista una clave de publicación.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sin la clave de publicación, la de depuración: sirve para probar,
+            // no para compartir, porque nadie podría actualizar después.
+            signingConfig = signingConfigs.getByName(if (firma != null) "publicacion" else "debug")
         }
     }
 }
