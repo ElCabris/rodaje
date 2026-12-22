@@ -58,5 +58,24 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Incluir las notas'), findsNothing);
+
+    // Los documentos: el número de póliza solo si se pide.
+    await app.tocar('Documentos (0)');
+    expect(
+      find.textContaining(
+        r'Documento,Desde,Vence,Entidad,Fecha de pago,Importe ($)',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Número'), findsNothing);
+    await app.tocar('Incluir números de póliza o comparendo y notas');
+    expect(find.textContaining('Número,Nota'), findsOneWidget);
+    await app.tocar('Multas (0)');
+    expect(
+      find.textContaining(
+        r'Fecha,Motivo,Valor ($),Estado,Fecha de pago,Importe ($),Número,Nota',
+      ),
+      findsOneWidget,
+    );
   });
 }

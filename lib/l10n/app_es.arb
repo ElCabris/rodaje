@@ -1133,5 +1133,22 @@
   "@informeMultasN": {"placeholders": {"n": {"type": "int"}}},
   "informeDocHasta": "{estado}, hasta el {fecha}",
   "@informeDocHasta": {"placeholders": {"estado": {"type": "String"}, "fecha": {"type": "String"}}},
-  "informeDocSinDeclarar": "Sin vigencia declarada"
+  "informeDocSinDeclarar": "Sin vigencia declarada",
+  "colDocumento": "Documento",
+  "colDesde": "Desde",
+  "colVence": "Vence",
+  "colEntidad": "Entidad",
+  "colMotivo": "Motivo",
+  "colValor": "Valor ($)",
+  "colEstado": "Estado",
+  "colFechaPago": "Fecha de pago",
+  "colNumero": "Número",
+  "conjuntoDocumentos": "Documentos ({n})",
+  "@conjuntoDocumentos": {"placeholders": {"n": {"type": "int"}}},
+  "conjuntoMultas": "Multas ({n})",
+  "@conjuntoMultas": {"placeholders": {"n": {"type": "int"}}},
+  "incluirNumerosYNotas": "Incluir números de póliza o comparendo y notas",
+  "claseDocumentos": "Documentos",
+  "claseMultas": "Multas",
+  "pagoVinculado": "El pago ya estaba en tus gastos: se vincula sin anotarlo otra vez"
 }

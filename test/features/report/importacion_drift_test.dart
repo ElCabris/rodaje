@@ -4,6 +4,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/data/csv/csv.dart';
+import 'package:rodaje/features/documents/data/documentos_drift.dart';
 import 'package:rodaje/features/expenses/data/gastos_drift.dart';
 import 'package:rodaje/features/fuel/data/combustible_drift.dart';
 import 'package:rodaje/features/report/data/importacion_drift.dart';
@@ -30,7 +31,13 @@ void main() {
     combustible = CombustibleDrift(p.base, p.escritor);
     gastos = GastosDrift(p.base, p.escritor);
     bitacora = BitacoraDrift(p.base, p.escritor);
-    importacion = ImportacionDrift(p.escritor, combustible, gastos, bitacora);
+    importacion = ImportacionDrift(
+      p.escritor,
+      combustible,
+      gastos,
+      bitacora,
+      DocumentosDrift(p.base, p.escritor),
+    );
   });
 
   Future<VistaPrevia> previa(String csv) async {

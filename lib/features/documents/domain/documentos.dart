@@ -12,8 +12,12 @@ final class Pago {
     required this.registroId,
     required this.fecha,
     required this.importe,
+    this.lineaId = '',
   });
   final String registroId;
+
+  /// La línea de costo: la única fuente del dinero.
+  final String lineaId;
   final Fecha fecha;
 
   /// Centésimas.
@@ -59,10 +63,14 @@ final class Documento {
   PeriodoDocumento get periodo => (desde: desde, vence: vence);
 
   /// Los propios se agrupan por su nombre: dos con el mismo son renovaciones.
-  String get clave => tipo == codigoDocumentoPropio
-      ? '$tipo:${nombrePropio!.trim().toLowerCase()}'
-      : tipo;
+  String get clave => claveDocumento(tipo, nombrePropio);
 }
+
+/// El tipo, o el nombre si es uno propio: lo que agrupa las renovaciones.
+String claveDocumento(String tipo, String? nombrePropio) =>
+    tipo == codigoDocumentoPropio
+    ? '$tipo:${(nombrePropio ?? '').trim().toLowerCase()}'
+    : tipo;
 
 final class BorradorDocumento {
   const BorradorDocumento({
@@ -98,6 +106,9 @@ Set<FaltaEnDocumento> revisarDocumento(BorradorDocumento b) => {
 
 /// Un pago validado como cualquier gasto, listo para guardarse con lo suyo.
 typedef PagoNuevo = ({BorradorGasto borrador, RevisionGasto revision});
+
+/// Un pago que ya está en los gastos, para vincularlo sin anotarlo dos veces.
+typedef PagoAnotado = ({String lineaId, Fecha fecha});
 
 /// Lo que va a los gastos al pagar un documento: en la categoría que dice el
 /// perfil, repartido entre los días que cubre. `[desde, vence + 1)`.
@@ -280,6 +291,9 @@ abstract interface class RepositorioDocumentos {
   /// También quita el gasto que se anotó con él.
   Future<Deshacer> borrar(String id);
 
+  /// Vincula un gasto de la moto que todavía no es de nadie. Para importar.
+  Future<void> vincularPago(String id, String lineaId);
+
   Stream<List<Multa>> observarMultas(String motoId);
 
   /// Pendiente si no se dice otro [estado].
@@ -305,4 +319,7 @@ abstract interface class RepositorioDocumentos {
 
   /// También quita lo pagado, si se anotó.
   Future<Deshacer> borrarMulta(String id);
+
+  /// Pagada con un gasto que ya estaba anotado. Para importar.
+  Future<void> marcarPagadaCon(String id, PagoAnotado pago);
 }

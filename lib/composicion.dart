@@ -114,6 +114,7 @@ final class Entorno {
         CombustibleDrift(base, escritor),
         GastosDrift(base, escritor),
         BitacoraDrift(base, escritor),
+        DocumentosDrift(base, escritor),
       );
 
   static Future<Entorno> abrir(BaseRodaje base) async {

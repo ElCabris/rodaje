@@ -1,5 +1,6 @@
 import 'package:motor/motor.dart';
 
+import '../../documents/domain/documentos.dart';
 import '../../expenses/domain/gasto.dart';
 import '../../expenses/domain/revisar_gasto.dart';
 import '../../fuel/domain/revisar.dart';
@@ -10,8 +11,9 @@ import 'csv.dart';
 
 /// Lo que se puede traer de un CSV. Del historial solo salen las lecturas del
 /// odómetro: sus demás filas no traen lo necesario, como el volumen de una
-/// tanqueada o los trabajos de un mantenimiento.
-enum ClaseImportacion { tanqueadas, gastos, lecturas }
+/// tanqueada o los trabajos de un mantenimiento. Los documentos y las multas
+/// solo se reconocen en los CSV que exporta Rodaje.
+enum ClaseImportacion { tanqueadas, gastos, lecturas, documentos, multas }
 
 /// Los datos de cada clase, en el orden en que se muestran.
 const columnasDe = <ClaseImportacion, List<ColumnaCsv>>{
@@ -43,7 +45,30 @@ const columnasDe = <ClaseImportacion, List<ColumnaCsv>>{
     ColumnaCsv.odometro,
     ColumnaCsv.tipo,
   ],
+  ClaseImportacion.documentos: [
+    ColumnaCsv.documento,
+    ColumnaCsv.desde,
+    ColumnaCsv.vence,
+    ColumnaCsv.entidad,
+    ColumnaCsv.fechaPago,
+    ColumnaCsv.importe,
+    ColumnaCsv.numero,
+    ColumnaCsv.nota,
+  ],
+  ClaseImportacion.multas: [
+    ColumnaCsv.fecha,
+    ColumnaCsv.motivo,
+    ColumnaCsv.valor,
+    ColumnaCsv.estadoMulta,
+    ColumnaCsv.fechaPago,
+    ColumnaCsv.importe,
+    ColumnaCsv.numero,
+    ColumnaCsv.nota,
+  ],
 };
+
+/// Las que vienen solo de una exportación propia: no se eligen a mano.
+const clasesPropias = {ClaseImportacion.documentos, ClaseImportacion.multas};
 
 /// Un CSV ya partido en celdas. La primera fila es el encabezado.
 final class ArchivoCsv {
@@ -135,7 +160,8 @@ final class Mapeo {
       hay(ColumnaCsv.total),
     ].where((x) => x).length;
     return {
-      if (!hay(ColumnaCsv.fecha)) FaltaEnMapeo.fecha,
+      if (clase != ClaseImportacion.documentos && !hay(ColumnaCsv.fecha))
+        FaltaEnMapeo.fecha,
       ...switch (clase) {
         ClaseImportacion.tanqueadas when tres < 2 => {FaltaEnMapeo.dosDeTres},
         ClaseImportacion.gastos when !hay(ColumnaCsv.importe) => {
@@ -155,6 +181,8 @@ final class TextosCsv {
   const TextosCsv({
     required this.encabezados,
     required this.tipos,
+    this.estadosMulta = const {},
+    this.multa = 'Multa',
     this.si = 'sí',
     this.no = 'no',
   });
@@ -163,6 +191,12 @@ final class TextosCsv {
 
   /// El nombre de cada tipo de registro en la columna «Tipo».
   final Map<String, TipoRegistro> tipos;
+
+  /// El nombre de cada estado en la columna «Estado» de las multas.
+  final Map<String, EstadoMulta> estadosMulta;
+
+  /// La descripción del gasto de una multa sin motivo.
+  final String multa;
   final String si;
   final String no;
 }
@@ -201,7 +235,10 @@ final class ImportadorRodaje implements Importador {
   ClaseImportacion? detectar(ArchivoCsv archivo) {
     final propios = _propios;
     final cols = [for (final e in archivo.encabezados) propios[_normal(e)]];
-    if (cols.contains(null) || !cols.contains(ColumnaCsv.fecha)) return null;
+    if (cols.contains(null)) return null;
+    if (cols.contains(ColumnaCsv.documento)) return ClaseImportacion.documentos;
+    if (!cols.contains(ColumnaCsv.fecha)) return null;
+    if (cols.contains(ColumnaCsv.estadoMulta)) return ClaseImportacion.multas;
     if (cols.contains(ColumnaCsv.tipo)) return ClaseImportacion.lecturas;
     if (cols.contains(ColumnaCsv.litros) || cols.contains(ColumnaCsv.galones)) {
       return ClaseImportacion.tanqueadas;
@@ -430,6 +467,9 @@ final class ContextoImportacion {
     this.lineas = const [],
     this.categorias = const [],
     this.capacidadMl,
+    this.documentos = const [],
+    this.multas = const [],
+    this.perfil = perfilColombia,
   });
 
   final Fecha hoy;
@@ -441,6 +481,11 @@ final class ContextoImportacion {
   final List<LineaCosto> lineas;
   final List<CategoriaGasto> categorias;
   final int? capacidadMl;
+
+  /// Los de la moto, para reconocer uno repetido y los pagos ya vinculados.
+  final List<Documento> documentos;
+  final List<Multa> multas;
+  final PerfilRegional perfil;
 }
 
 enum TipoProblema {
@@ -489,7 +534,12 @@ enum MotivoOmision {
 }
 
 /// Lo que se anota en la vista previa sin que vaya a la marca «por revisar».
-enum NotaDeFila { categoriaComoOtros }
+enum NotaDeFila {
+  categoriaComoOtros,
+
+  /// El pago ya estaba en los gastos: se vincula en vez de anotarlo otra vez.
+  pagoVinculado,
+}
 
 enum EstadoFila { lista, conAdvertencias, duplicada, conErrores, omitida }
 
@@ -512,6 +562,33 @@ final class GastoListo extends FilaLista {
   const GastoListo(super.id, this.borrador, this.revision);
   final BorradorGasto borrador;
   final RevisionGasto revision;
+  @override
+  Fecha get fecha => borrador.fecha;
+}
+
+/// Un documento con su pago: nuevo en [pago], o ya anotado en [anotado].
+final class DocumentoListo extends FilaLista {
+  const DocumentoListo(super.id, this.borrador, {this.pago, this.anotado});
+  final BorradorDocumento borrador;
+  final PagoNuevo? pago;
+  final PagoAnotado? anotado;
+  @override
+  Fecha get fecha => borrador.desde ?? borrador.vence!;
+}
+
+/// Una multa en su estado. Pagada lleva [pago] o [anotado].
+final class MultaLista extends FilaLista {
+  const MultaLista(
+    super.id,
+    this.borrador,
+    this.estado, {
+    this.pago,
+    this.anotado,
+  });
+  final BorradorMulta borrador;
+  final EstadoMulta estado;
+  final PagoNuevo? pago;
+  final PagoAnotado? anotado;
   @override
   Fecha get fecha => borrador.fecha;
 }
@@ -605,6 +682,8 @@ FilaRevisada _revisar(
     ClaseImportacion.tanqueadas => _tanqueada(c),
     ClaseImportacion.gastos => _gasto(c, contexto.categorias),
     ClaseImportacion.lecturas => _lectura(c),
+    ClaseImportacion.documentos => _documento(c, contexto.perfil),
+    ClaseImportacion.multas => _multa(c),
   };
   final FilaLista contenido;
   final List<Hallazgo> hallazgos;
@@ -706,6 +785,20 @@ FilaRevisada _revisar(
       );
       hallazgos = todos;
       notas = const [];
+    case _Documento(:final borrador, :final pagado):
+      final r = _documentoListo(borrador, pagado, contexto, sim, nuevoId());
+      (contenido, hallazgos, notas) = (r.$1, r.$2, r.$3);
+    case _Multa(:final borrador, :final estado, :final pagado):
+      final r = _multaLista(
+        borrador,
+        estado,
+        pagado,
+        c.textos,
+        contexto,
+        sim,
+        nuevoId(),
+      );
+      (contenido, hallazgos, notas) = (r.$1, r.$2, r.$3);
   }
 
   final estado = hallazgos.any((h) => h.bloquea)
@@ -732,49 +825,245 @@ FilaRevisada _revisar(
 
 bool _esDuplicado(Hallazgo h) => h.codigo == Codigo.l6;
 
+const _repetido = Hallazgo(Codigo.l6, Gravedad.advierte);
+
+typedef _Fila = (FilaLista, List<Hallazgo>, List<NotaDeFila>);
+
+/// Repetido si ya hay uno igual. Su pago se vincula si ya estaba en los
+/// gastos: el mismo día, por lo mismo y en su categoría.
+_Fila _documentoListo(
+  BorradorDocumento b,
+  _Pagado? pagado,
+  ContextoImportacion contexto,
+  _Simulacion sim,
+  String id,
+) {
+  final hallazgos = [
+    if (sim.documentos.contains(_documentoVisto(b))) _repetido,
+  ];
+  if (pagado == null) return (DocumentoListo(id, b), hallazgos, const []);
+  final tipo = contexto.perfil.documento(b.tipo);
+  final categoria = tipo?.categoria ?? categoriaDocumentoPropio;
+  if (sim.lineaLibre(pagado, categoria) case final anotado?) {
+    return (
+      DocumentoListo(id, b, anotado: anotado),
+      hallazgos,
+      const [NotaDeFila.pagoVinculado],
+    );
+  }
+  final pago = revisarPago(
+    gastoDeDocumento(
+      b,
+      fecha: pagado.fecha,
+      importe: pagado.importe,
+      categoria: categoria,
+      descripcion: tipo?.nombre ?? b.nombrePropio ?? b.tipo,
+    ),
+    hoy: contexto.hoy,
+    linea: sim.linea,
+    tableros: contexto.tableros,
+  );
+  return (
+    DocumentoListo(id, b, pago: pago),
+    [...hallazgos, ...pago.revision.hallazgos],
+    const [],
+  );
+}
+
+_Fila _multaLista(
+  BorradorMulta b,
+  EstadoMulta estado,
+  _Pagado? pagado,
+  TextosCsv textos,
+  ContextoImportacion contexto,
+  _Simulacion sim,
+  String id,
+) {
+  final hallazgos = [
+    if (sim.multas.any((m) => _mismaMulta(m, _multaVista(b)))) _repetido,
+  ];
+  if (pagado == null) return (MultaLista(id, b, estado), hallazgos, const []);
+  if (sim.lineaLibre(pagado, categoriaMultas) case final anotado?) {
+    return (
+      MultaLista(id, b, estado, anotado: anotado),
+      hallazgos,
+      const [NotaDeFila.pagoVinculado],
+    );
+  }
+  final pago = revisarPago(
+    gastoDeMulta(
+      fecha: pagado.fecha,
+      importe: pagado.importe,
+      descripcion: b.motivo ?? textos.multa,
+    ),
+    hoy: contexto.hoy,
+    linea: sim.linea,
+    tableros: contexto.tableros,
+  );
+  return (
+    MultaLista(id, b, estado, pago: pago),
+    [...hallazgos, ...pago.revision.hallazgos],
+    const [],
+  );
+}
+
+/// Lo que hace igual a un documento: el mismo, con las mismas fechas.
+typedef _DocumentoVisto = ({String clave, Fecha? desde, Fecha? vence});
+
+_DocumentoVisto _documentoVisto(BorradorDocumento b) => (
+  clave: claveDocumento(b.tipo, b.nombrePropio),
+  desde: b.desde,
+  vence: b.vence,
+);
+
+typedef _MultaVista = ({
+  Fecha fecha,
+  String? referencia,
+  String? motivo,
+  int? valor,
+});
+
+_MultaVista _multaVista(BorradorMulta b) => (
+  fecha: b.fecha,
+  referencia: b.referencia,
+  motivo: b.motivo,
+  valor: b.valor,
+);
+
+/// El mismo día y el mismo número de comparendo; sin número en las dos, el
+/// mismo motivo y valor.
+bool _mismaMulta(_MultaVista a, _MultaVista b) =>
+    a.fecha == b.fecha &&
+    (a.referencia != null && b.referencia != null
+        ? a.referencia == b.referencia
+        : a.motivo == b.motivo && a.valor == b.valor);
+
 /// La moto tal como quedaría con las filas que ya se aceptaron.
 final class _Simulacion {
   _Simulacion(ContextoImportacion c)
     : linea = [...c.linea],
       tanqueadas = [...c.tanqueadas],
-      pagos = [for (final l in c.lineas) (l.fecha, l.importe)];
+      pagos = [for (final l in c.lineas) (l.fecha, l.importe)],
+      _lineas = c.lineas,
+      documentos = {
+        for (final d in c.documentos)
+          (clave: d.clave, desde: d.desde, vence: d.vence),
+      },
+      multas = [
+        for (final m in c.multas)
+          (
+            fecha: m.fecha,
+            referencia: m.referencia,
+            motivo: m.motivo,
+            valor: m.valor,
+          ),
+      ],
+      _usadas = {
+        for (final d in c.documentos) ?d.pago?.lineaId,
+        for (final m in c.multas) ?m.pago?.lineaId,
+      };
 
   final List<Registro> linea;
   final List<RegistroTanqueada> tanqueadas;
   final List<(Fecha, int?)> pagos;
+  final Set<_DocumentoVisto> documentos;
+  final List<_MultaVista> multas;
+  final List<LineaCosto> _lineas;
+
+  /// Las líneas de costo que ya tiene un documento o una multa.
+  final Set<String> _usadas;
+
+  /// Un gasto ya anotado que ningún documento ni multa tiene todavía.
+  PagoAnotado? lineaLibre(_Pagado p, String categoria) {
+    for (final l in _lineas) {
+      if (l.fecha == p.fecha &&
+          l.importe == p.importe &&
+          l.categoria == categoria &&
+          !_usadas.contains(l.id)) {
+        return (lineaId: l.id, fecha: l.fecha);
+      }
+    }
+    return null;
+  }
 
   void agregar(FilaLista f) {
-    final (tipo, ubicacion, importe) = switch (f) {
-      TanqueadaLista(:final revision) => (
-        TipoRegistro.tanqueada,
-        revision.ubicacion,
-        revision.valores!.total,
-      ),
-      GastoListo(:final borrador, :final revision) => (
-        borrador.detalle.tipo,
-        revision.ubicacion,
-        borrador.importeConSigno,
-      ),
-      LecturaLista(:final ubicacion) => (TipoRegistro.lectura, ubicacion, null),
-    };
+    switch (f) {
+      case TanqueadaLista(:final borrador, :final revision):
+        final v = revision.valores!;
+        final u = revision.ubicacion;
+        _enLinea(f.id, f.fecha, TipoRegistro.tanqueada, u, v.total);
+        tanqueadas.add(
+          RegistroTanqueada(
+            id: f.id,
+            fecha: borrador.fecha,
+            ml: v.ml,
+            completa: borrador.completa,
+            total: v.total,
+            unidad: borrador.unidad,
+            precioUnitario: v.precioUnitario,
+            tableroId: u.tableroId,
+            lecturaM: u.lecturaM,
+            totalM: u.totalM,
+          ),
+        );
+      case GastoListo(:final borrador, :final revision):
+        _enLinea(
+          f.id,
+          f.fecha,
+          borrador.detalle.tipo,
+          revision.ubicacion,
+          borrador.importeConSigno,
+        );
+      case LecturaLista(:final ubicacion):
+        _enLinea(f.id, f.fecha, TipoRegistro.lectura, ubicacion, null);
+      case DocumentoListo(:final borrador, :final pago, :final anotado):
+        documentos.add(_documentoVisto(borrador));
+        _pago(f.id, pago, anotado);
+      case MultaLista(:final borrador, :final pago, :final anotado):
+        multas.add(_multaVista(borrador));
+        _pago(f.id, pago, anotado);
+    }
+  }
+
+  void _pago(String id, PagoNuevo? pago, PagoAnotado? anotado) {
+    if (anotado != null) _usadas.add(anotado.lineaId);
+    if (pago == null) return;
+    final b = pago.borrador;
+    _enLinea(
+      '$id-pago',
+      b.fecha,
+      b.detalle.tipo,
+      pago.revision.ubicacion,
+      b.importeConSigno,
+    );
+  }
+
+  void _enLinea(
+    String id,
+    Fecha fecha,
+    TipoRegistro tipo,
+    Ubicacion ubicacion,
+    int? importe,
+  ) {
     // El mismo renumerado que hará la base al escribir.
     for (final (i, r) in linea.indexed) {
       if (ubicacion.renumerar[r.id] case final orden?) {
         linea[i] = _conOrden(r, orden);
       }
     }
-    final nuevo = Registro(
-      id: f.id,
-      tipo: tipo,
-      fecha: f.fecha,
-      orden: ubicacion.orden,
-      tableroId: ubicacion.tableroId,
-      lecturaM: ubicacion.lecturaM,
-      totalM: ubicacion.totalM,
-      importe: importe,
-    );
     linea
-      ..add(nuevo)
+      ..add(
+        Registro(
+          id: id,
+          tipo: tipo,
+          fecha: fecha,
+          orden: ubicacion.orden,
+          tableroId: ubicacion.tableroId,
+          lecturaM: ubicacion.lecturaM,
+          totalM: ubicacion.totalM,
+          importe: importe,
+        ),
+      )
       ..sort(
         (a, b) => a.fecha != b.fecha
             ? a.fecha.compareTo(b.fecha)
@@ -782,24 +1071,7 @@ final class _Simulacion {
             ? a.orden.compareTo(b.orden)
             : a.id.compareTo(b.id),
       );
-    if (importe != null) pagos.add((f.fecha, importe));
-    if (f case TanqueadaLista(:final borrador, :final revision)) {
-      final v = revision.valores!;
-      tanqueadas.add(
-        RegistroTanqueada(
-          id: f.id,
-          fecha: borrador.fecha,
-          ml: v.ml,
-          completa: borrador.completa,
-          total: v.total,
-          unidad: borrador.unidad,
-          precioUnitario: v.precioUnitario,
-          tableroId: ubicacion.tableroId,
-          lecturaM: ubicacion.lecturaM,
-          totalM: ubicacion.totalM,
-        ),
-      );
-    }
+    if (importe != null) pagos.add((fecha, importe));
   }
 }
 
@@ -852,6 +1124,22 @@ final class _Lectura extends _Convertida {
   final int lecturaM;
 }
 
+/// Lo pagado según el archivo: cuándo y cuánto.
+typedef _Pagado = ({Fecha fecha, int importe});
+
+final class _Documento extends _Convertida {
+  const _Documento(this.borrador, this.pagado);
+  final BorradorDocumento borrador;
+  final _Pagado? pagado;
+}
+
+final class _Multa extends _Convertida {
+  const _Multa(this.borrador, this.estado, this.pagado);
+  final BorradorMulta borrador;
+  final EstadoMulta estado;
+  final _Pagado? pagado;
+}
+
 /// Las celdas de una fila, leídas según el mapeo. Cada lectura que falla deja
 /// su problema anotado y devuelve `null`.
 final class _Celdas {
@@ -874,10 +1162,11 @@ final class _Celdas {
     return mapeo.propio ? sinNeutralizar(s) : s;
   }
 
-  Fecha? fecha() {
-    final s = crudo(ColumnaCsv.fecha);
+  /// La de [c]. Vacía, es un problema solo si es [obligatoria].
+  Fecha? fecha([ColumnaCsv c = ColumnaCsv.fecha, bool obligatoria = true]) {
+    final s = crudo(c);
     if (s.isEmpty) {
-      problema(TipoProblema.falta, ColumnaCsv.fecha);
+      if (obligatoria) problema(TipoProblema.falta, c);
       return null;
     }
     final m = RegExp(
@@ -892,15 +1181,51 @@ final class _Celdas {
         ? (d[3]!, d[2]!, d[1]!)
         : (d[3]!, d[1]!, d[2]!);
     if (anio == null) {
-      problema(TipoProblema.fechaIlegible, ColumnaCsv.fecha);
+      problema(TipoProblema.fechaIlegible, c);
       return null;
     }
     try {
       return Fecha(int.parse(anio), int.parse(mes!), int.parse(dia!));
     } on FormatException {
-      problema(TipoProblema.fechaInexistente, ColumnaCsv.fecha);
+      problema(TipoProblema.fechaInexistente, c);
       return null;
     }
+  }
+
+  /// Fecha e importe del pago, los dos o ninguno. Sin importe vale
+  /// [siNoDice]; con [obligatorio], ninguno es un problema.
+  _Pagado? pagado({bool obligatorio = false, int? siNoDice}) {
+    final fecha = this.fecha(ColumnaCsv.fechaPago, false);
+    final importe = positivo(ColumnaCsv.importe, 100) ?? siNoDice;
+    if (fecha != null && importe != null) {
+      return (fecha: fecha, importe: importe);
+    }
+    final vacias =
+        crudo(ColumnaCsv.fechaPago).isEmpty &&
+        crudo(ColumnaCsv.importe).isEmpty;
+    if (obligatorio || !vacias) {
+      if (crudo(ColumnaCsv.fechaPago).isEmpty) {
+        problema(TipoProblema.falta, ColumnaCsv.fechaPago);
+      }
+      if (importe == null && crudo(ColumnaCsv.importe).isEmpty) {
+        problema(TipoProblema.falta, ColumnaCsv.importe);
+      }
+    }
+    return null;
+  }
+
+  /// Vacío es pendiente, como al anotarla.
+  EstadoMulta? estadoMulta() {
+    final s = _normal(crudo(ColumnaCsv.estadoMulta));
+    if (s.isEmpty) return EstadoMulta.pendiente;
+    for (final MapEntry(:key, :value) in textos.estadosMulta.entries) {
+      if (_normal(key) == s) return value;
+    }
+    for (final e in EstadoMulta.values) {
+      if (e.name == s) return e;
+    }
+    problema(TipoProblema.valorDesconocido, ColumnaCsv.estadoMulta);
+    return null;
   }
 
   num? numero(ColumnaCsv c, {bool obligatorio = false}) {
@@ -1071,6 +1396,70 @@ _Convertida _lectura(_Celdas c) {
     return _ConProblemas(c.problemas);
   }
   return _Lectura(fecha, lecturaM);
+}
+
+_Convertida _documento(_Celdas c, PerfilRegional perfil) {
+  final nombre = c.texto(ColumnaCsv.documento);
+  if (nombre == null) c.problema(TipoProblema.falta, ColumnaCsv.documento);
+  final buscado = _normal(nombre ?? '');
+  final tipo = perfil.documentos
+      .where(
+        (d) =>
+            _normal(d.nombre) == buscado ||
+            _normal(d.nombreLargo) == buscado ||
+            d.codigo == buscado,
+      )
+      .firstOrNull;
+  final b = BorradorDocumento(
+    tipo: tipo?.codigo ?? codigoDocumentoPropio,
+    nombrePropio: tipo == null ? nombre : null,
+    desde: c.fecha(ColumnaCsv.desde, false),
+    vence: c.fecha(ColumnaCsv.vence, false),
+    entidad: c.texto(ColumnaCsv.entidad),
+    referencia: c.texto(ColumnaCsv.numero),
+    nota: c.texto(ColumnaCsv.nota),
+  );
+  final pagado = c.pagado();
+  if (c.problemas.isEmpty) {
+    for (final f in revisarDocumento(b)) {
+      switch (f) {
+        case FaltaEnDocumento.nombre:
+          c.problema(TipoProblema.falta, ColumnaCsv.documento);
+        case FaltaEnDocumento.fecha:
+          c.problema(TipoProblema.falta, ColumnaCsv.vence);
+        case FaltaEnDocumento.venceAntes:
+          c.problema(TipoProblema.fueraDeRango, ColumnaCsv.vence);
+      }
+    }
+  }
+  if (c.problemas.isNotEmpty) return _ConProblemas(c.problemas);
+  return _Documento(b, pagado);
+}
+
+_Convertida _multa(_Celdas c) {
+  final fecha = c.fecha();
+  final valor = c.positivo(ColumnaCsv.valor, 100);
+  final estado = c.estadoMulta();
+  final pagado = estado == EstadoMulta.pagada
+      ? c.pagado(obligatorio: true, siNoDice: valor)
+      : null;
+  if (fecha != null && pagado != null && pagado.fecha < fecha) {
+    c.problema(TipoProblema.fueraDeRango, ColumnaCsv.fechaPago);
+  }
+  if (c.problemas.isNotEmpty || fecha == null || estado == null) {
+    return _ConProblemas(c.problemas);
+  }
+  return _Multa(
+    BorradorMulta(
+      fecha: fecha,
+      motivo: c.texto(ColumnaCsv.motivo),
+      referencia: c.texto(ColumnaCsv.numero),
+      valor: valor,
+      nota: c.texto(ColumnaCsv.nota),
+    ),
+    estado,
+    pagado,
+  );
 }
 
 // ---------------------------------------------------------------------------

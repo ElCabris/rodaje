@@ -55,11 +55,15 @@ class _ExportarCsvPantallaState extends ConsumerState<ExportarCsvPantalla> {
     final lineas = ref.watch(lineasCostoProvider).value;
     final tanqueadas = ref.watch(tanqueadasProvider).value;
     final categorias = ref.watch(categoriasProvider).value;
+    final documentos = ref.watch(documentosProvider).value;
+    final multas = ref.watch(multasProvider).value;
     if (moto == null ||
         linea == null ||
         lineas == null ||
         tanqueadas == null ||
-        categorias == null) {
+        categorias == null ||
+        documentos == null ||
+        multas == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
@@ -72,6 +76,12 @@ class _ExportarCsvPantallaState extends ConsumerState<ExportarCsvPantalla> {
         tanqueadas,
         conPrivados: _privados,
       ),
+      ConjuntoCsv.documentos => tablaDocumentos(
+        documentos,
+        ref.watch(perfilRegionalProvider),
+        conPrivados: _privados,
+      ),
+      ConjuntoCsv.multas => tablaMultas(multas, conPrivados: _privados),
     };
     final encabezados = [for (final c in tabla.columnas) textoColumnaCsv(t, c)];
     List<List<Object?>> traducir(Iterable<List<Object?>> filas) => [
@@ -85,6 +95,7 @@ class _ExportarCsvPantallaState extends ConsumerState<ExportarCsvPantalla> {
     final privado = switch (_conjunto) {
       ConjuntoCsv.historial => t.incluirNotas,
       ConjuntoCsv.tanqueadas => t.incluirEstaciones,
+      ConjuntoCsv.documentos || ConjuntoCsv.multas => t.incluirNumerosYNotas,
       ConjuntoCsv.gastos => null,
     };
 
@@ -108,6 +119,11 @@ class _ExportarCsvPantallaState extends ConsumerState<ExportarCsvPantalla> {
                     ConjuntoCsv.tanqueadas,
                     t.conjuntoTanqueadas(tanqueadas.length),
                   ),
+                  (
+                    ConjuntoCsv.documentos,
+                    t.conjuntoDocumentos(documentos.length),
+                  ),
+                  (ConjuntoCsv.multas, t.conjuntoMultas(multas.length)),
                 ])
                   RadioListTile(
                     value: valor,

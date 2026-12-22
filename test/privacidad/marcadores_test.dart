@@ -299,6 +299,15 @@ void main() {
         tanqueadas,
         conPrivados: conPrivados,
       ),
+      ConjuntoCsv.documentos => tablaDocumentos(
+        await c.read(documentosProvider.future),
+        perfilColombia,
+        conPrivados: conPrivados,
+      ),
+      ConjuntoCsv.multas => tablaMultas(
+        await c.read(multasProvider.future),
+        conPrivados: conPrivados,
+      ),
     };
     return utf8.decode(
       escribirCsv(
@@ -313,10 +322,25 @@ void main() {
   test('ningún CSV lleva datos privados por defecto', () async {
     for (final conjunto in ConjuntoCsv.values) {
       final s = await csv(conjunto, conPrivados: false);
-      for (final m in [..._siempreFuera, ..._notas, _estacion, 'NOTA-FALLA']) {
+      for (final m in [
+        ..._siempreFuera,
+        ..._notas,
+        ..._deDocumentos,
+        _estacion,
+        'NOTA-FALLA',
+      ]) {
         expect(s, isNot(contains(m)), reason: '$m en ${conjunto.name}');
       }
     }
+    // Control: los documentos y las multas sí salen, sin lo privado.
+    expect(
+      await csv(ConjuntoCsv.documentos, conPrivados: false),
+      contains('SOAT'),
+    );
+    expect(
+      await csv(ConjuntoCsv.multas, conPrivados: false),
+      contains('MOTIVO-SECRETO'),
+    );
     // Control: el historial sí trae lo que se comparte.
     expect(
       await csv(ConjuntoCsv.historial, conPrivados: false),
@@ -331,7 +355,17 @@ void main() {
       final tanqueadas = await csv(ConjuntoCsv.tanqueadas, conPrivados: true);
       expect(historial, allOf([for (final n in _notas) contains(n)]));
       expect(tanqueadas, contains(_estacion));
-      for (final s in [historial, tanqueadas]) {
+      final documentos = await csv(ConjuntoCsv.documentos, conPrivados: true);
+      final multas = await csv(ConjuntoCsv.multas, conPrivados: true);
+      expect(
+        documentos,
+        allOf(contains('POLIZA-SECRETA'), contains('NOTA-DOCUMENTO')),
+      );
+      expect(
+        multas,
+        allOf(contains('COMPARENDO-SECRETO'), contains('NOTA-MULTA')),
+      );
+      for (final s in [historial, tanqueadas, documentos, multas]) {
         for (final m in _siempreFuera) {
           expect(s, isNot(contains(m)), reason: m);
         }

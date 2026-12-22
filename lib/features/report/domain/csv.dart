@@ -1,10 +1,11 @@
 import 'package:motor/motor.dart';
 
+import '../../documents/domain/documentos.dart';
 import '../../expenses/domain/gasto.dart' show CategoriaGasto;
 import '../../fuel/domain/tanqueada.dart';
 import '../../timeline/domain/registro.dart';
 
-enum ConjuntoCsv { historial, gastos, tanqueadas }
+enum ConjuntoCsv { historial, gastos, tanqueadas, documentos, multas }
 
 enum ColumnaCsv {
   fecha,
@@ -27,6 +28,15 @@ enum ColumnaCsv {
   faltoAnterior,
   nota,
   estacion,
+  documento,
+  desde,
+  vence,
+  entidad,
+  motivo,
+  valor,
+  estadoMulta,
+  fechaPago,
+  numero,
 }
 
 /// Una cifra que escribe la app, con punto decimal y sin separador de miles.
@@ -59,7 +69,7 @@ final class Cifra {
 
 /// Una tabla lista para escribir. Cada celda es un texto del usuario, una
 /// [Cifra], `null`, o un valor que la pantalla traduce: `bool`, [TipoRegistro],
-/// [GrupoCosto] o [UnidadVolumen].
+/// [GrupoCosto], [UnidadVolumen] o [EstadoMulta].
 final class TablaCsv {
   const TablaCsv(this.columnas, this.filas);
   final List<ColumnaCsv> columnas;
@@ -158,3 +168,63 @@ TablaCsv tablaTanqueadas(
       ],
   ],
 );
+
+Cifra? _dia(Fecha? f) => f == null ? null : Cifra('$f');
+
+/// Cada documento con su pago, si se anotó. El número de póliza o de
+/// certificado y la nota solo con [conPrivados]. Lo pagado también sale en el
+/// CSV de gastos: al importar se vincula, no se anota dos veces.
+TablaCsv tablaDocumentos(
+  List<Documento> documentos,
+  PerfilRegional perfil, {
+  bool conPrivados = false,
+}) => TablaCsv(
+  [
+    ColumnaCsv.documento,
+    ColumnaCsv.desde,
+    ColumnaCsv.vence,
+    ColumnaCsv.entidad,
+    ColumnaCsv.fechaPago,
+    ColumnaCsv.importe,
+    if (conPrivados) ...[ColumnaCsv.numero, ColumnaCsv.nota],
+  ],
+  [
+    for (final d in documentos)
+      [
+        perfil.documento(d.tipo)?.nombre ?? d.nombrePropio ?? d.tipo,
+        _dia(d.desde),
+        _dia(d.vence),
+        d.entidad,
+        _dia(d.pago?.fecha),
+        if (d.pago case final p?) _pesos(p.importe) else null,
+        if (conPrivados) ...[d.referencia, d.nota],
+      ],
+  ],
+);
+
+/// Cada multa con su estado. El número de comparendo y la nota solo con
+/// [conPrivados].
+TablaCsv tablaMultas(List<Multa> multas, {bool conPrivados = false}) =>
+    TablaCsv(
+      [
+        ColumnaCsv.fecha,
+        ColumnaCsv.motivo,
+        ColumnaCsv.valor,
+        ColumnaCsv.estadoMulta,
+        ColumnaCsv.fechaPago,
+        ColumnaCsv.importe,
+        if (conPrivados) ...[ColumnaCsv.numero, ColumnaCsv.nota],
+      ],
+      [
+        for (final m in multas)
+          [
+            Cifra('${m.fecha}'),
+            m.motivo,
+            if (m.valor case final v?) _pesos(v) else null,
+            m.estado,
+            _dia(m.fechaPago),
+            if (m.pago case final p?) _pesos(p.importe) else null,
+            if (conPrivados) ...[m.referencia, m.nota],
+          ],
+      ],
+    );

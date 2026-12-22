@@ -6,6 +6,7 @@ import '../features/report/domain/valoracion.dart';
 import '../features/timeline/domain/registro.dart';
 import 'textos.g.dart';
 import 'textos_analisis.dart';
+import 'textos_documentos.dart';
 import 'textos_registro.dart';
 
 String textoFuera(Textos t, FueraDeRango f) => switch (f) {
@@ -38,12 +39,23 @@ String textoColumnaCsv(Textos t, ColumnaCsv c) => switch (c) {
   ColumnaCsv.faltoAnterior => t.colFaltoAnterior,
   ColumnaCsv.nota => t.colNota,
   ColumnaCsv.estacion => t.colEstacion,
+  ColumnaCsv.documento => t.colDocumento,
+  ColumnaCsv.desde => t.colDesde,
+  ColumnaCsv.vence => t.colVence,
+  ColumnaCsv.entidad => t.colEntidad,
+  ColumnaCsv.motivo => t.colMotivo,
+  ColumnaCsv.valor => t.colValor,
+  ColumnaCsv.estadoMulta => t.colEstado,
+  ColumnaCsv.fechaPago => t.colFechaPago,
+  ColumnaCsv.numero => t.colNumero,
 };
 
 /// Lo que escribe la exportación, para reconocerlo al importar.
 TextosCsv textosCsv(Textos t) => TextosCsv(
   encabezados: {for (final c in ColumnaCsv.values) c: textoColumnaCsv(t, c)},
   tipos: {for (final x in TipoRegistro.values) textoTipoRegistro(t, x): x},
+  estadosMulta: {for (final e in EstadoMulta.values) textoEstadoMulta(t, e): e},
+  multa: t.multa,
   si: t.si,
   no: t.no,
 );
@@ -55,5 +67,6 @@ Object? celdaCsv(Textos t, Object? c) => switch (c) {
   final GrupoCosto g => textoGrupo(t, g),
   UnidadVolumen.galon => 'gal',
   UnidadVolumen.litro => 'L',
+  final EstadoMulta e => textoEstadoMulta(t, e),
   _ => c,
 };

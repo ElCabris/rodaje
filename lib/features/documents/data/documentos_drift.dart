@@ -16,7 +16,8 @@ const _estados = {
 
 /// Lo pagado, solo si su gasto sigue en la bitácora.
 const _pago =
-    'c.entry_id AS pago_registro, c.amount_minor AS pago_importe, '
+    'c.id AS pago_linea, c.entry_id AS pago_registro, '
+    'c.amount_minor AS pago_importe, '
     'e.occurred_on AS pago_fecha';
 const _conPago =
     'LEFT JOIN cost_lines c ON c.id = x.cost_line_id AND c.deleted_at IS NULL '
@@ -72,6 +73,7 @@ final class DocumentosDrift implements RepositorioDocumentos {
     if (fecha == null) return null;
     return Pago(
       registroId: f.read('pago_registro'),
+      lineaId: f.read('pago_linea'),
       fecha: Fecha.leer(fecha),
       importe: f.read('pago_importe'),
     );
@@ -138,6 +140,37 @@ final class DocumentosDrift implements RepositorioDocumentos {
     )..where((r) => r.id.equals(linea.entryId))).getSingle();
     if (registro.deletedAt == null) await e.borrar(_base.entries, registro.id);
   }
+
+  /// La línea es de un gasto vigente de la moto, y ningún documento ni multa
+  /// la tiene ya: así el mismo dinero no cuenta dos veces.
+  Future<void> _exigirLineaLibre(String motoId, String lineaId) async {
+    final libre = await _base
+        .customSelect(
+          'SELECT 1 FROM cost_lines c JOIN entries e ON e.id = c.entry_id '
+          'WHERE c.id = ? AND e.vehicle_id = ? '
+          'AND c.deleted_at IS NULL AND e.deleted_at IS NULL '
+          'AND NOT EXISTS (SELECT 1 FROM vehicle_documents d '
+          'WHERE d.cost_line_id = c.id AND d.deleted_at IS NULL) '
+          'AND NOT EXISTS (SELECT 1 FROM vehicle_fines f '
+          'WHERE f.cost_line_id = c.id AND f.deleted_at IS NULL)',
+          variables: [Variable(lineaId), Variable(motoId)],
+        )
+        .getSingleOrNull();
+    if (libre == null) throw ArgumentError('Ese pago no se puede vincular');
+  }
+
+  @override
+  Future<void> vincularPago(String id, String lineaId) =>
+      _escritor.transaccion((e) async {
+        final d = await _filaDocumento(id);
+        if (d.costLineId != null) throw StateError('Ya tiene su pago');
+        await _exigirLineaLibre(d.vehicleId, lineaId);
+        await e.actualizar(
+          _base.vehicleDocuments,
+          id,
+          VehicleDocumentsCompanion(costLineId: Value(lineaId)),
+        );
+      });
 
   Future<VehicleDocument> _filaDocumento(String id) => (_base.select(
     _base.vehicleDocuments,
@@ -355,6 +388,26 @@ final class DocumentosDrift implements RepositorioDocumentos {
       ),
     );
   }
+
+  @override
+  Future<void> marcarPagadaCon(String id, PagoAnotado pago) =>
+      _escritor.transaccion((e) async {
+        final m = await _filaMulta(id);
+        if (m.costLineId != null) throw StateError('Ya tiene su pago');
+        if (pago.fecha < Fecha.leer(m.issuedOn)) {
+          throw ArgumentError('No se paga una multa antes de que la pongan');
+        }
+        await _exigirLineaLibre(m.vehicleId, pago.lineaId);
+        await e.actualizar(
+          _base.vehicleFines,
+          id,
+          VehicleFinesCompanion(
+            status: const Value('paid'),
+            paidOn: Value(pago.fecha.toString()),
+            costLineId: Value(pago.lineaId),
+          ),
+        );
+      });
 
   @override
   Future<Deshacer> borrarMulta(String id) async {

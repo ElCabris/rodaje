@@ -5820,6 +5820,96 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Sin vigencia declarada'**
   String get informeDocSinDeclarar;
+
+  /// No description provided for @colDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento'**
+  String get colDocumento;
+
+  /// No description provided for @colDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get colDesde;
+
+  /// No description provided for @colVence.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence'**
+  String get colVence;
+
+  /// No description provided for @colEntidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Entidad'**
+  String get colEntidad;
+
+  /// No description provided for @colMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get colMotivo;
+
+  /// No description provided for @colValor.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor (\$)'**
+  String get colValor;
+
+  /// No description provided for @colEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get colEstado;
+
+  /// No description provided for @colFechaPago.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de pago'**
+  String get colFechaPago;
+
+  /// No description provided for @colNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Número'**
+  String get colNumero;
+
+  /// No description provided for @conjuntoDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos ({n})'**
+  String conjuntoDocumentos(int n);
+
+  /// No description provided for @conjuntoMultas.
+  ///
+  /// In es, this message translates to:
+  /// **'Multas ({n})'**
+  String conjuntoMultas(int n);
+
+  /// No description provided for @incluirNumerosYNotas.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir números de póliza o comparendo y notas'**
+  String get incluirNumerosYNotas;
+
+  /// No description provided for @claseDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get claseDocumentos;
+
+  /// No description provided for @claseMultas.
+  ///
+  /// In es, this message translates to:
+  /// **'Multas'**
+  String get claseMultas;
+
+  /// No description provided for @pagoVinculado.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago ya estaba en tus gastos: se vincula sin anotarlo otra vez'**
+  String get pagoVinculado;
 }
 
 class _TextosDelegate extends LocalizationsDelegate<Textos> {

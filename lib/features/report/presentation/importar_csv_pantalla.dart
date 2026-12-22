@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:motor/motor.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../composicion.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/hallazgos.dart';
 import '../../../data/csv/csv.dart';
 import '../../../data/db/registros.dart' show nuevoId;
 import '../../../l10n/textos.g.dart';
+import '../../../l10n/textos_documentos.dart';
 import '../../../l10n/textos_venta.dart';
 import '../../expenses/domain/gasto.dart';
 import '../domain/csv.dart';
@@ -112,12 +114,17 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
     final tanqueadas = ref.watch(tanqueadasProvider).value;
     final lineas = ref.watch(lineasCostoProvider).value;
     final categorias = ref.watch(categoriasProvider).value;
+    final documentos = ref.watch(documentosProvider).value;
+    final multas = ref.watch(multasProvider).value;
+    final perfil = ref.watch(perfilRegionalProvider);
     if (moto == null ||
         linea == null ||
         tableros == null ||
         tanqueadas == null ||
         lineas == null ||
-        categorias == null) {
+        categorias == null ||
+        documentos == null ||
+        multas == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final archivo = _archivo, mapeo = _mapeo;
@@ -134,6 +141,9 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
               lineas: lineas,
               categorias: categorias,
               capacidadMl: moto.capacidadMl,
+              documentos: documentos,
+              multas: multas,
+              perfil: perfil,
             ),
             textos: textosCsv(t),
             nuevoId: nuevoId,
@@ -184,7 +194,7 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
             ..._mapeoEditable(t, archivo, mapeo),
             const Divider(height: 32),
             if (previa != null)
-              ..._resumen(t, previa, nombres)
+              ..._resumen(t, previa, nombres, perfil)
             else
               for (final f in mapeo.faltan)
                 ListTile(
@@ -233,28 +243,34 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
       const SizedBox(height: 8),
       Text(t.queContiene, style: estilo.titleMedium),
       const SizedBox(height: 8),
-      SegmentedButton<ClaseImportacion>(
-        segments: [
-          ButtonSegment(
-            value: ClaseImportacion.tanqueadas,
-            label: Text(t.claseTanqueadas),
-          ),
-          ButtonSegment(
-            value: ClaseImportacion.gastos,
-            label: Text(t.claseGastos),
-          ),
-          ButtonSegment(
-            value: ClaseImportacion.lecturas,
-            label: Text(t.claseLecturas),
-          ),
-        ],
-        selected: {mapeo.clase},
-        onSelectionChanged: _importando
-            ? null
-            : (s) => setState(
-                () => _mapeo = _importador!.mapear(archivo, s.single),
-              ),
-      ),
+      if (clasesPropias.contains(mapeo.clase))
+        Text(switch (mapeo.clase) {
+          ClaseImportacion.documentos => t.claseDocumentos,
+          _ => t.claseMultas,
+        })
+      else
+        SegmentedButton<ClaseImportacion>(
+          segments: [
+            ButtonSegment(
+              value: ClaseImportacion.tanqueadas,
+              label: Text(t.claseTanqueadas),
+            ),
+            ButtonSegment(
+              value: ClaseImportacion.gastos,
+              label: Text(t.claseGastos),
+            ),
+            ButtonSegment(
+              value: ClaseImportacion.lecturas,
+              label: Text(t.claseLecturas),
+            ),
+          ],
+          selected: {mapeo.clase},
+          onSelectionChanged: _importando
+              ? null
+              : (s) => setState(
+                  () => _mapeo = _importador!.mapear(archivo, s.single),
+                ),
+        ),
       const SizedBox(height: 16),
       Text(t.columnasDelArchivo, style: estilo.titleMedium),
       for (final c in columnas)
@@ -338,8 +354,10 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
     Textos t,
     VistaPrevia previa,
     Map<String, String> nombres,
+    PerfilRegional perfil,
   ) {
     final estilo = Theme.of(context).textTheme;
+    String describir(FilaLista f) => _describir(t, f, nombres, perfil);
     final advertencias = previa.cuantas(EstadoFila.conAdvertencias);
     final duplicadas = previa.cuantas(EstadoFila.duplicada);
     final errores = previa.cuantas(EstadoFila.conErrores);
@@ -386,7 +404,7 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
         for (final f in muestra)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(_describir(f, nombres)),
+            child: Text(describir(f)),
           ),
       ],
       if (conProblemas.isNotEmpty) ...[
@@ -404,7 +422,7 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
             title: Text(
               [
                 t.filaN(f.numero),
-                if (f.contenido case final c?) _describir(c, nombres),
+                if (f.contenido case final c?) describir(c),
               ].join(' · '),
             ),
             subtitle: Text(_motivos(t, f).join('\n')),
@@ -415,28 +433,48 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
     ];
   }
 
-  static String _describir(FilaLista f, Map<String, String> nombres) =>
-      switch (f) {
-        TanqueadaLista(:final borrador, :final revision) => [
-          Formato.fecha(borrador.fecha),
-          if (borrador.lecturaM case final m?) Formato.km(m),
-          Formato.volumen(revision.valores!.ml, borrador.unidad),
-          Formato.dinero(revision.valores!.total),
-        ].join(' · '),
-        GastoListo(:final borrador) => [
-          Formato.fecha(borrador.fecha),
-          switch (borrador.detalle) {
-            GastoGeneral(:final categoria) => nombres[categoria] ?? categoria,
-            _ => '',
-          },
-          ?borrador.descripcion,
-          Formato.dinero(borrador.importeConSigno ?? 0),
-        ].join(' · '),
-        LecturaLista(:final fecha, :final ubicacion) => [
-          Formato.fecha(fecha),
-          Formato.km(ubicacion.lecturaM ?? 0),
-        ].join(' · '),
-      };
+  static String _describir(
+    Textos t,
+    FilaLista f,
+    Map<String, String> nombres,
+    PerfilRegional perfil,
+  ) => switch (f) {
+    TanqueadaLista(:final borrador, :final revision) => [
+      Formato.fecha(borrador.fecha),
+      if (borrador.lecturaM case final m?) Formato.km(m),
+      Formato.volumen(revision.valores!.ml, borrador.unidad),
+      Formato.dinero(revision.valores!.total),
+    ].join(' · '),
+    GastoListo(:final borrador) => [
+      Formato.fecha(borrador.fecha),
+      switch (borrador.detalle) {
+        GastoGeneral(:final categoria) => nombres[categoria] ?? categoria,
+        _ => '',
+      },
+      ?borrador.descripcion,
+      Formato.dinero(borrador.importeConSigno ?? 0),
+    ].join(' · '),
+    LecturaLista(:final fecha, :final ubicacion) => [
+      Formato.fecha(fecha),
+      Formato.km(ubicacion.lecturaM ?? 0),
+    ].join(' · '),
+    DocumentoListo(:final borrador, :final pago) => [
+      perfil.documento(borrador.tipo)?.nombre ??
+          borrador.nombrePropio ??
+          borrador.tipo,
+      [
+        if (borrador.desde case final d?) Formato.fecha(d),
+        if (borrador.vence case final v?) Formato.fecha(v),
+      ].join(' – '),
+      if (pago case final p?) Formato.dinero(p.borrador.importeConSigno ?? 0),
+    ].join(' · '),
+    MultaLista(:final borrador, :final estado) => [
+      Formato.fecha(borrador.fecha),
+      ?borrador.motivo,
+      if (borrador.valor case final v?) Formato.dinero(v),
+      textoEstadoMulta(t, estado),
+    ].join(' · '),
+  };
 
   static List<String> _motivos(Textos t, FilaRevisada f) => [
     for (final p in f.problemas)
@@ -464,6 +502,7 @@ class _ImportarCsvPantallaState extends ConsumerState<ImportarCsvPantalla> {
     for (final n in f.notas)
       switch (n) {
         NotaDeFila.categoriaComoOtros => t.categoriaComoOtros,
+        NotaDeFila.pagoVinculado => t.pagoVinculado,
       },
     if (f.omision case final o?)
       switch (o) {

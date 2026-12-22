@@ -3603,4 +3603,55 @@ class TextosEs extends Textos {
 
   @override
   String get informeDocSinDeclarar => 'Sin vigencia declarada';
+
+  @override
+  String get colDocumento => 'Documento';
+
+  @override
+  String get colDesde => 'Desde';
+
+  @override
+  String get colVence => 'Vence';
+
+  @override
+  String get colEntidad => 'Entidad';
+
+  @override
+  String get colMotivo => 'Motivo';
+
+  @override
+  String get colValor => 'Valor (\$)';
+
+  @override
+  String get colEstado => 'Estado';
+
+  @override
+  String get colFechaPago => 'Fecha de pago';
+
+  @override
+  String get colNumero => 'Número';
+
+  @override
+  String conjuntoDocumentos(int n) {
+    return 'Documentos ($n)';
+  }
+
+  @override
+  String conjuntoMultas(int n) {
+    return 'Multas ($n)';
+  }
+
+  @override
+  String get incluirNumerosYNotas =>
+      'Incluir números de póliza o comparendo y notas';
+
+  @override
+  String get claseDocumentos => 'Documentos';
+
+  @override
+  String get claseMultas => 'Multas';
+
+  @override
+  String get pagoVinculado =>
+      'El pago ya estaba en tus gastos: se vincula sin anotarlo otra vez';
 }

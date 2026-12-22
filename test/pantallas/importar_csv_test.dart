@@ -83,6 +83,39 @@ void main() {
     expect(find.text('Importar 3 registros'), findsOneWidget);
   });
 
+  testWidgets('documentos y multas de Rodaje: se reconocen y se importan', (
+    tester,
+  ) async {
+    final app = await abrir(
+      tester,
+      'Documento,Desde,Vence,Entidad,Fecha de pago,Importe (\$)\n'
+      'SOAT,2026-03-01,2027-02-28,Aseguradora Ficticia,2026-03-01,400000\n'
+      "'=Permiso ficticio,,2026-12-31,,,\n",
+    );
+    expect(find.text('2 filas · Exportación de Rodaje'), findsOneWidget);
+    expect(find.text('Documentos'), findsOneWidget);
+    // Vienen solo de Rodaje: no se ofrece leerlas como otra cosa.
+    expect(find.text('Tanqueadas'), findsNothing);
+    await app.bajarHasta('Antes de importar');
+    expect(
+      find.text(r'SOAT · 1 mar 2026 – 28 feb 2027 · $ 400.000'),
+      findsOneWidget,
+    );
+    expect(find.text('=Permiso ficticio · 31 dic 2026'), findsOneWidget);
+    await app.bajarHasta('Importar 2 registros');
+    await app.tocar('Importar 2 registros');
+    expect(find.text('Se importaron 2 registros'), findsOneWidget);
+    final n = (await tester.runAsync(
+      () => app.base
+          .customSelect(
+            'SELECT count(*) AS n FROM vehicle_documents d '
+            'JOIN cost_lines c ON c.id = d.cost_line_id',
+          )
+          .getSingle(),
+    ))!.read<int>('n');
+    expect(n, 1, reason: 'el SOAT llega con su pago');
+  });
+
   testWidgets('deshacer quita lo importado', (tester) async {
     final app = await abrir(tester, _csv);
     await app.bajarHasta('Importar 2 registros');
