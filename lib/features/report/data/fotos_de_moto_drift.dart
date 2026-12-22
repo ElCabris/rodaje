@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
 import 'package:motor/motor.dart';
 
@@ -42,8 +40,5 @@ final class FotosDeMotoDrift implements FotosDeMoto {
       });
 
   @override
-  Future<Uint8List?> leer(String sha256) async {
-    final archivo = File(await _fotos.ruta(sha256));
-    return await archivo.exists() ? archivo.readAsBytes() : null;
-  }
+  Future<Uint8List?> leer(String sha256) => _fotos.leer(sha256);
 }

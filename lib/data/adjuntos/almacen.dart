@@ -61,6 +61,12 @@ final class AlmacenDeAdjuntos {
     return sha256Hex(bytes) == sha256 ? bytes : null;
   }
 
+  /// [leer] en otro isolate: comprobar una foto no traba la pantalla.
+  Future<Uint8List?> leerAparte(String sha256) {
+    final ruta = carpeta.path;
+    return Isolate.run(() => AlmacenDeAdjuntos(Directory(ruta)).leer(sha256));
+  }
+
   /// Guarda bytes ya limpios y devuelve su nombre.
   String guardar(Uint8List bytes) {
     final sha256 = sha256Hex(bytes);

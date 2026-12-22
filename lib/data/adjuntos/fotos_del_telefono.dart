@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -42,8 +43,8 @@ final class FotosDelTelefono implements Fotos {
   );
 
   @override
-  Future<String> ruta(String sha256) async =>
-      (await _almacen()).archivo(sha256).path;
+  Future<Uint8List?> leer(String sha256) async =>
+      (await _almacen()).leerAparte(sha256);
 
   /// El selector deja en la carpeta temporal copias con todos sus datos,
   /// incluida la ubicación. Se borran las que aparezcan mientras trabaja.

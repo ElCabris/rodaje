@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Una foto ya guardada y sin datos personales.
 final class Foto {
   const Foto({
@@ -33,8 +35,8 @@ abstract interface class Fotos {
 
   Future<List<Foto>> elegir();
 
-  /// Dónde está el archivo de una foto.
-  Future<String> ruta(String sha256);
+  /// La foto, descifrada si hace falta. `null` si no está o se dañó.
+  Future<Uint8List?> leer(String sha256);
 }
 
 /// La foto está en un formato del que no se sabe quitar los datos personales.

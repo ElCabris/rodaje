@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -258,8 +257,8 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
 }
 
 /// Se pide una vez por foto, no en cada redibujo.
-final _rutaProvider = FutureProvider.autoDispose.family<String, String>(
-  (ref, sha256) => ref.watch(fotosProvider).ruta(sha256),
+final _fotoProvider = FutureProvider.autoDispose.family<Uint8List?, String>(
+  (ref, sha256) => ref.watch(fotosProvider).leer(sha256),
 );
 
 class _FotoParaElegir extends ConsumerWidget {
@@ -276,7 +275,7 @@ class _FotoParaElegir extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Textos.of(context);
-    final ruta = ref.watch(_rutaProvider(foto.sha256)).value;
+    final imagen = ref.watch(_fotoProvider(foto.sha256));
     final etiqueta = (foto.esFactura ? t.facturaDe : t.fotoDe)(
       textoTipoRegistro(t, foto.tipo),
       Formato.fecha(foto.fecha),
@@ -289,21 +288,30 @@ class _FotoParaElegir extends ConsumerWidget {
       secondary: ExcludeSemantics(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: ruta == null
-              ? const SizedBox.square(dimension: 56)
-              : Image.file(
-                  File(ruta),
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                  cacheWidth: 168,
-                  errorBuilder: (_, _, _) => const SizedBox.square(
-                    dimension: 56,
-                    child: Icon(Icons.broken_image_outlined),
-                  ),
-                ),
+          child: switch (imagen) {
+            AsyncData(value: final bytes?) => Image.memory(
+              bytes,
+              width: 56,
+              height: 56,
+              fit: BoxFit.cover,
+              cacheWidth: 168,
+              errorBuilder: (_, _, _) => const _SinFoto(),
+            ),
+            AsyncLoading() => const SizedBox.square(dimension: 56),
+            _ => const _SinFoto(),
+          },
         ),
       ),
     );
   }
+}
+
+class _SinFoto extends StatelessWidget {
+  const _SinFoto();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 56,
+    child: Icon(Icons.broken_image_outlined),
+  );
 }

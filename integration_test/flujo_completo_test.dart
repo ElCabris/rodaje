@@ -53,7 +53,7 @@ final class _Galeria implements Fotos {
   }
 
   @override
-  Future<String> ruta(String sha256) async => _almacen.archivo(sha256).path;
+  Future<Uint8List?> leer(String sha256) async => _almacen.leer(sha256);
 }
 
 /// `test/data/adjuntos/foto_con_datos.jpg`: en el teléfono no se puede leer.

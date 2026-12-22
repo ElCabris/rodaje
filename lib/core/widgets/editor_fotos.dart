@@ -113,7 +113,7 @@ class GaleriaFotos extends StatelessWidget {
       for (final (i, f) in fotos.indexed)
         Miniatura(
           key: ValueKey(f.sha256),
-          ruta: origen.ruta(f.sha256),
+          bytes: origen.leer(f.sha256),
           etiqueta: Textos.of(context).fotoN(i + 1),
           alQuitar: alQuitar == null ? null : () => alQuitar!(i),
         ),

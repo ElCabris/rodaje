@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:rodaje/core/fotos.dart';
 
@@ -23,6 +24,8 @@ final class FotosDePrueba implements Fotos {
   }
 
   @override
-  Future<String> ruta(String sha256) async =>
-      '${carpeta?.path ?? '/no-existe'}/$sha256';
+  Future<Uint8List?> leer(String sha256) async {
+    final f = File('${carpeta?.path ?? '/no-existe'}/$sha256');
+    return f.existsSync() ? f.readAsBytesSync() : null;
+  }
 }
