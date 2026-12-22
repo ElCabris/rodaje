@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rodaje/data/csv/csv.dart';
@@ -84,5 +85,66 @@ void main() {
       ].map((c) => c.texto),
       ['8900000', '1.2', '0.5', '0'],
     );
+  });
+
+  group('leerCsv', () {
+    Uint8List u(String t) => utf8.encode(t);
+
+    test('lee lo que escribe la app, con el BOM y los apóstrofos', () {
+      final bytes = escribirCsv(
+        ['Fecha', 'Título', 'Importe (\$)'],
+        [
+          [const Cifra('2026-04-15'), '=SUMA(A1:A9)', const Cifra('-12.5')],
+          [const Cifra('2026-04-16'), 'Dice "hola", y\nsigue', null],
+        ],
+      );
+      expect(leerCsv(bytes), [
+        ['Fecha', 'Título', 'Importe (\$)'],
+        ['2026-04-15', "'=SUMA(A1:A9)", '-12.5'],
+        ['2026-04-16', 'Dice "hola", y\nsigue', ''],
+      ]);
+    });
+
+    test('punto y coma de Excel en Colombia, con coma decimal', () {
+      expect(leerCsv(u('Fecha;Galones;Total\n15/04/2026;1,8;28.800,50\n')), [
+        ['Fecha', 'Galones', 'Total'],
+        ['15/04/2026', '1,8', '28.800,50'],
+      ]);
+    });
+
+    test('tabulador, fin de línea CR y líneas vacías', () {
+      expect(leerCsv(u('a\tb\r\r1\t2\r\t\r')), [
+        ['a', 'b'],
+        ['1', '2'],
+      ]);
+    });
+
+    test('un archivo de Excel en Windows-1252 conserva las tildes', () {
+      final bytes = Uint8List.fromList([
+        ...latin1.encode('Categor'), 0xED, 0x61, 0x3B, // ía;
+        ...latin1.encode('Nota\r\nOtros;'), 0x93, 0x61, 0x94, // “a”
+      ]);
+      expect(leerCsv(bytes), [
+        ['Categoría', 'Nota'],
+        ['Otros', '\u201Ca\u201D'],
+      ]);
+    });
+
+    test('vacío, comillas sin cerrar o demasiado grande no se leen', () {
+      Matcher motivo(MotivoCsvIlegible m) =>
+          throwsA(isA<CsvIlegible>().having((e) => e.motivo, 'motivo', m));
+      expect(
+        () => leerCsv(u('\u{FEFF} \r\n')),
+        motivo(MotivoCsvIlegible.vacio),
+      );
+      expect(
+        () => leerCsv(u('a,b\n"1,2\n')),
+        motivo(MotivoCsvIlegible.comillasSinCerrar),
+      );
+      expect(
+        () => leerCsv(Uint8List(maximoBytesCsv + 1)),
+        motivo(MotivoCsvIlegible.muyGrande),
+      );
+    });
   });
 }
