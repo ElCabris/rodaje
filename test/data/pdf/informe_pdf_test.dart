@@ -87,14 +87,28 @@ void main() {
           ], desde: Fecha(2025, 3, 1)),
     pendientes: omitidas.contains(SeccionInforme.pendientes)
         ? null
-        : PendientesInforme([
-            FallaInforme(
-              fecha: Fecha(2026, 10, 1),
-              sintoma: 'Ruido al frenar 🙃',
-              gravedad: GravedadFalla.moderada,
-              parte: ParteDeMoto.frenos,
-            ),
-          ], const []),
+        : PendientesInforme(
+            fallas: [
+              FallaInforme(
+                fecha: Fecha(2026, 10, 1),
+                sintoma: 'Ruido al frenar 🙃',
+                gravedad: GravedadFalla.moderada,
+                parte: ParteDeMoto.frenos,
+              ),
+            ],
+            vencidos: const [
+              PlanVencido(
+                Procedimiento(
+                  id: 'p',
+                  nombre: 'Aceite de motor',
+                  accion: Accion.reemplazar,
+                ),
+                pasadoM: 400000,
+              ),
+            ],
+            planes: 3,
+            planesSinBase: 1,
+          ),
     valoracion: !conValoracion
         ? null
         : ValoracionInforme(
@@ -191,6 +205,8 @@ void main() {
       'Distancia recorrida 15.000 km',
       '1 sep 2026 15.000 km Preventivo Cambiar llanta trasera (90/90)',
       'Consumo promedio 100,0 km/gal',
+      'Cambiar aceite de motor: vencido hace 400 km',
+      '1 plan no tiene datos suficientes para saber si venció.',
       'Ruido al frenar ?',
       'Frenos · Hay que revisarla pronto',
       r'$ 7.980.000 a $ 8.835.000',
@@ -283,6 +299,39 @@ void main() {
     );
     expect('El propietario omitió esta sección.'.allMatches(s), hasLength(2));
     expect(s, isNot(contains('Ruido al frenar')));
+  });
+
+  test('distingue no tener planes, no deber nada y no saberlo', () async {
+    Future<String> con({required int planes, int sinBase = 0}) => texto(
+      InformeVenta(
+        generado: hoy,
+        omitidas: const [
+          SeccionInforme.general,
+          SeccionInforme.mantenimiento,
+          SeccionInforme.consumo,
+          SeccionInforme.financiero,
+          SeccionInforme.documentos,
+          SeccionInforme.fotos,
+        ],
+        conNotas: false,
+        pendientes: PendientesInforme(planes: planes, planesSinBase: sinBase),
+      ),
+    );
+    const nada = 'Ningún mantenimiento planeado está vencido.';
+    const sinPlanes = 'No hay planes de mantenimiento anotados';
+    const noSeSabe = '2 planes no tienen datos suficientes';
+
+    final ninguno = await con(planes: 0);
+    expect(ninguno, contains(sinPlanes));
+    expect(ninguno, isNot(contains(nada)));
+
+    final alDia = await con(planes: 2);
+    expect(alDia, contains(nada));
+    expect(alDia, isNot(contains(sinPlanes)));
+
+    final sinBase = await con(planes: 2, sinBase: 2);
+    expect(sinBase, contains(noSeSabe));
+    expect(sinBase, isNot(contains(nada)));
   });
 
   test('dice hasta cuándo se midió el consumo si ya es antiguo', () async {

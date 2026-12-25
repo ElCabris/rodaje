@@ -114,7 +114,9 @@ void main() {
       'No hay mantenimientos anotados.',
       'No hay tanqueadas anotadas.',
       'Todavía no hay gastos anotados.',
-      'No hay reparaciones pendientes anotadas.',
+      'No hay fallas sin arreglar anotadas.',
+      'No hay planes de mantenimiento anotados: no se puede saber si alguno '
+          'está vencido.',
     ]);
     expect(
       s,

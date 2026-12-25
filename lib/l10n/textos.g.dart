@@ -4267,12 +4267,6 @@ abstract class Textos {
   /// **'Qué se hizo'**
   String get colQueSeHizo;
 
-  /// No description provided for @sinPendientes.
-  ///
-  /// In es, this message translates to:
-  /// **'No hay reparaciones pendientes anotadas.'**
-  String get sinPendientes;
-
   /// No description provided for @informePreventivo.
   ///
   /// In es, this message translates to:
@@ -4392,6 +4386,30 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'El propietario no incluyó la tabla de tanqueadas.'**
   String get informeSinTablaTanqueadas;
+
+  /// No description provided for @informeSinFallas.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay fallas sin arreglar anotadas.'**
+  String get informeSinFallas;
+
+  /// No description provided for @informeSinPlanes.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay planes de mantenimiento anotados: no se puede saber si alguno está vencido.'**
+  String get informeSinPlanes;
+
+  /// No description provided for @informeNadaVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún mantenimiento planeado está vencido.'**
+  String get informeNadaVencido;
+
+  /// No description provided for @informePlanesSinBase.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 plan no tiene datos suficientes para saber si venció.} other{{n} planes no tienen datos suficientes para saber si vencieron.}}'**
+  String informePlanesSinBase(int n);
 
   /// No description provided for @informeFallas.
   ///

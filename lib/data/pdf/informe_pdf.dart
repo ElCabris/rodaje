@@ -519,33 +519,34 @@ final class _Piezas {
       if (v.pasadoM case final m?) Formato.km(m),
       if (v.pasadoDias case final d?) t.diasN(d),
     ].join(' / ');
-    return p.vacio
-        ? [texto(t.sinPendientes)]
-        : [
-            if (p.fallas.isNotEmpty) ...[
-              texto(t.informeFallas, negrita: true),
-              for (final f in p.fallas) ...[
-                parrafo(f.sintoma, etiqueta: Formato.fecha(f.fecha)),
-                texto(
-                  [
-                    if (f.parte != null) textoParte(t, f.parte!),
-                    textoGravedad(t, f.gravedad),
-                  ].join(' · '),
-                  tamano: 9,
-                  gris: true,
-                ),
-              ],
-              pw.SizedBox(height: 6),
-            ],
-            if (p.planes.isNotEmpty) ...[
-              texto(t.planesVencidos, negrita: true),
-              for (final v in p.planes)
-                texto(
-                  '${textoProcedimiento(t, v.procedimiento)}'
-                  '${cuanto(v).isEmpty ? '' : ': ${t.informeVencidoHace(cuanto(v))}'}',
-                ),
-            ],
-          ];
+    return [
+      texto(t.informeFallas, negrita: true),
+      if (p.fallas.isEmpty) texto(t.informeSinFallas),
+      for (final f in p.fallas) ...[
+        parrafo(f.sintoma, etiqueta: Formato.fecha(f.fecha)),
+        texto(
+          [
+            if (f.parte != null) textoParte(t, f.parte!),
+            textoGravedad(t, f.gravedad),
+          ].join(' · '),
+          tamano: 9,
+          gris: true,
+        ),
+        pw.SizedBox(height: 3),
+      ],
+      pw.SizedBox(height: 8),
+      texto(t.planesVencidos, negrita: true),
+      if (p.planes == 0) texto(t.informeSinPlanes),
+      if (p.vencidos.isEmpty && p.planesSinBase < p.planes)
+        texto(t.informeNadaVencido),
+      for (final v in p.vencidos)
+        texto(
+          '${textoProcedimiento(t, v.procedimiento)}'
+          '${cuanto(v).isEmpty ? '' : ': ${t.informeVencidoHace(cuanto(v))}'}',
+        ),
+      if (p.planesSinBase > 0)
+        texto(t.informePlanesSinBase(p.planesSinBase), tamano: 9, gris: true),
+    ];
   }
 
   List<pw.Widget> valoracion(ValoracionInforme v) {

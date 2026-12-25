@@ -341,10 +341,22 @@ final class AnioFinanciero {
 }
 
 final class PendientesInforme {
-  const PendientesInforme(this.fallas, this.planes);
+  const PendientesInforme({
+    this.fallas = const [],
+    this.vencidos = const [],
+    this.planes = 0,
+    this.planesSinBase = 0,
+  });
+
+  /// Las que siguen sin arreglar.
   final List<FallaInforme> fallas;
-  final List<PlanVencido> planes;
-  bool get vacio => fallas.isEmpty && planes.isEmpty;
+  final List<PlanVencido> vencidos;
+
+  /// Cuántos planes de mantenimiento tiene la moto.
+  final int planes;
+
+  /// De ellos, los que no tienen con qué saber si vencieron.
+  final int planesSinBase;
 }
 
 /// Lo que declara el propietario de sus documentos y multas. Sin números de
@@ -511,6 +523,7 @@ InformeVenta armarInforme(
     for (final a in anuncios)
       if (valoracion.rango.registros.contains(a.id)) a.vistoEl,
   ]..sort();
+  final planes = agenda?.planes ?? const <PlanEnAgenda>[];
 
   return InformeVenta(
     generado: hoy,
@@ -558,7 +571,11 @@ InformeVenta armarInforme(
     pendientes: !incluye(SeccionInforme.pendientes)
         ? null
         : PendientesInforme(
-            [
+            planes: planes.length,
+            planesSinBase: planes
+                .where((p) => p.situacion.estado == EstadoPlan.sinBase)
+                .length,
+            fallas: [
               for (final f in fallas)
                 if (f.pendiente)
                   FallaInforme(
@@ -568,8 +585,8 @@ InformeVenta armarInforme(
                     parte: f.parte,
                   ),
             ],
-            [
-              for (final p in agenda?.planes ?? const <PlanEnAgenda>[])
+            vencidos: [
+              for (final p in planes)
                 if (p.situacion.estado == EstadoPlan.vencido)
                   PlanVencido(
                     p.plan.procedimiento,

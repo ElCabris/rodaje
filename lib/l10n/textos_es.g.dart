@@ -2544,9 +2544,6 @@ class TextosEs extends Textos {
   String get colQueSeHizo => 'Qué se hizo';
 
   @override
-  String get sinPendientes => 'No hay reparaciones pendientes anotadas.';
-
-  @override
   String get informePreventivo => 'Preventivo';
 
   @override
@@ -2617,6 +2614,28 @@ class TextosEs extends Textos {
   @override
   String get informeSinTablaTanqueadas =>
       'El propietario no incluyó la tabla de tanqueadas.';
+
+  @override
+  String get informeSinFallas => 'No hay fallas sin arreglar anotadas.';
+
+  @override
+  String get informeSinPlanes =>
+      'No hay planes de mantenimiento anotados: no se puede saber si alguno está vencido.';
+
+  @override
+  String get informeNadaVencido =>
+      'Ningún mantenimiento planeado está vencido.';
+
+  @override
+  String informePlanesSinBase(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n planes no tienen datos suficientes para saber si vencieron.',
+      one: '1 plan no tiene datos suficientes para saber si venció.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get informeFallas => 'Fallas sin arreglar';

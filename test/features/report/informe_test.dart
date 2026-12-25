@@ -104,6 +104,15 @@ void main() {
       ),
     ],
   );
+  final sinBase = PlanEnAgenda(
+    PlanDeMoto(
+      id: 'plan2',
+      motoId: 'm',
+      procedimiento: aceite,
+      regla: Plan(procedimientoId: 'p', intervaloM: kmAMetros(3000)),
+    ),
+    const SituacionPlan(estado: EstadoPlan.sinBase),
+  );
   final detalles = {
     'r2': DetalleMantenimiento(
       tipo: TipoIntervencion.correctivo,
@@ -191,6 +200,7 @@ void main() {
     bool conLegal = true,
     List<Anuncio>? conAnuncios,
     List<RegistroTanqueada>? conTanqueadas,
+    Agenda? conAgenda,
     List<Registro>? conLinea,
     Fecha? elDia,
   }) => armarInforme(
@@ -214,7 +224,7 @@ void main() {
           reparacionId: 'r2',
         ),
       ],
-      agenda: agenda,
+      agenda: conAgenda ?? agenda,
       lineas: lineas,
       valoracion: valorar(
         anuncios: conAnuncios ?? anuncios,
@@ -300,10 +310,23 @@ void main() {
   });
 
   test('lo pendiente: fallas sin arreglar y planes vencidos', () {
-    final p = armar(const SeleccionInforme()).pendientes!;
+    final p = armar(
+      const SeleccionInforme(),
+      conAgenda: Agenda(planes: [...agenda.planes, sinBase]),
+    ).pendientes!;
     expect([for (final f in p.fallas) f.sintoma], ['Ruido al frenar']);
-    expect(p.planes.single.procedimiento.nombre, 'Aceite de motor');
-    expect(p.planes.single.pasadoM, 400000);
+    expect(p.vencidos.single.procedimiento.nombre, 'Aceite de motor');
+    expect(p.vencidos.single.pasadoM, 400000);
+    expect((p.planes, p.planesSinBase), (2, 1));
+  });
+
+  test('sin planes se sabe que no los hay', () {
+    final p = armar(
+      const SeleccionInforme(),
+      conAgenda: const Agenda(planes: []),
+    ).pendientes!;
+    expect(p.planes, 0);
+    expect(p.vencidos, isEmpty);
   });
 
   test('la valoración, solo si se pide', () {
