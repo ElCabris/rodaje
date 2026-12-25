@@ -52,6 +52,7 @@ import 'features/report/domain/importar.dart';
 import 'features/report/data/importacion_drift.dart';
 import 'features/report/data/anuncios_drift.dart';
 import 'features/report/data/fotos_de_moto_drift.dart';
+import 'features/report/data/mantenimientos_de_moto_drift.dart';
 import 'features/report/domain/anuncios.dart';
 import 'features/report/domain/informe.dart';
 import 'features/report/domain/valoracion.dart';
@@ -108,6 +109,7 @@ final class Entorno {
       alertas = AlertasDrift(base, escritor),
       anuncios = AnunciosDrift(base, escritor),
       documentos = DocumentosDrift(base, escritor),
+      mantenimientos = MantenimientosDeMotoDrift(base),
       avisos = AvisosDrift(base),
       importacion = ImportacionDrift(
         escritor,
@@ -141,6 +143,7 @@ final class Entorno {
   final RepositorioAlertas alertas;
   final RepositorioAnuncios anuncios;
   final RepositorioDocumentos documentos;
+  final MantenimientosDeMoto mantenimientos;
   final RepositorioAvisos avisos;
   final DestinoImportacion importacion;
 }
@@ -297,6 +300,13 @@ final fotosParaInformeProvider = StreamProvider<List<FotoDeMoto>>((ref) async* {
   if (id != null) yield* fotos.observar(id);
 });
 
+final _mantenimientosParaInformeProvider =
+    StreamProvider<Map<String, DetalleMantenimiento>>((ref) async* {
+      final id = ref.watch(_idActivaProvider);
+      final entorno = await ref.watch(entornoProvider.future);
+      if (id != null) yield* entorno.mantenimientos.observar(id);
+    });
+
 /// Lo que el informe de venta puede usar de la moto activa, todavía con lo
 /// privado. `null` mientras se cargan los datos.
 final datosInformeProvider = Provider<DatosInforme?>((ref) {
@@ -309,6 +319,7 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
   final anuncios = listo(ref.watch(anunciosProvider));
   final ajustes = listo(ref.watch(ajustesVentaProvider));
   final fotos = listo(ref.watch(fotosParaInformeProvider));
+  final mantenimientos = listo(ref.watch(_mantenimientosParaInformeProvider));
   final agendas = ref.watch(agendasProvider);
   final valoracion = ref.watch(valoracionProvider);
   final legal = ref.watch(situacionLegalProvider);
@@ -320,6 +331,7 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
       anuncios == null ||
       ajustes == null ||
       fotos == null ||
+      mantenimientos == null ||
       agendas == null ||
       valoracion == null ||
       legal == null) {
@@ -336,6 +348,7 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
     anuncios: anuncios,
     ajustes: ajustes,
     fotos: fotos,
+    mantenimientos: mantenimientos,
     legal: legal,
   );
 });

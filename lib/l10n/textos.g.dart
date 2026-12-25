@@ -3874,7 +3874,7 @@ abstract class Textos {
   /// No description provided for @informeDeVentaResumen.
   ///
   /// In es, this message translates to:
-  /// **'Un PDF con lo que elijas compartir, sin tus datos privados'**
+  /// **'Un PDF con lo que elijas compartir de la moto'**
   String get informeDeVentaResumen;
 
   /// No description provided for @informeTitulo.
@@ -3931,6 +3931,24 @@ abstract class Textos {
   /// **'El PDF dirá que omitiste esta sección.'**
   String get seOmitira;
 
+  /// No description provided for @avisoDescripciones.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción de cada mantenimiento es texto libre y se comparte tal como la escribiste. Revisa que no diga nada privado.'**
+  String get avisoDescripciones;
+
+  /// No description provided for @avisoSintomas.
+  ///
+  /// In es, this message translates to:
+  /// **'El síntoma de cada falla es texto libre y se comparte tal como lo escribiste. Revisa que no diga nada privado.'**
+  String get avisoSintomas;
+
+  /// No description provided for @avisoObservaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que anotaste que se encontró en los trabajos no sale. El PDF dirá que hay observaciones que no se muestran, sin decir cuáles.'**
+  String get avisoObservaciones;
+
   /// No description provided for @elegirTodas.
   ///
   /// In es, this message translates to:
@@ -3964,7 +3982,7 @@ abstract class Textos {
   /// No description provided for @nuncaEnInforme.
   ///
   /// In es, this message translates to:
-  /// **'No salen nunca en el informe.'**
+  /// **'El informe no los incluye, pero una foto o un texto tuyo puede mostrarlos.'**
   String get nuncaEnInforme;
 
   /// No description provided for @incluirNotasMantenimiento.
@@ -4036,7 +4054,7 @@ abstract class Textos {
   /// No description provided for @informeNoIncluyeNunca.
   ///
   /// In es, this message translates to:
-  /// **'Por privacidad no se incluyen la placa, el VIN, las estaciones, los talleres, los mecánicos ni las direcciones.'**
+  /// **'Por privacidad no se incluyen los datos anotados como placa, VIN, estaciones, talleres, mecánicos ni direcciones.'**
   String get informeNoIncluyeNunca;
 
   /// No description provided for @informeSinNotas.
@@ -4044,6 +4062,12 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Tampoco las notas del propietario.'**
   String get informeSinNotas;
+
+  /// No description provided for @informeTextoLibre.
+  ///
+  /// In es, this message translates to:
+  /// **'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.'**
+  String get informeTextoLibre;
 
   /// No description provided for @informeOmitidas.
   ///
@@ -4188,6 +4212,48 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'No hay reparaciones pendientes anotadas.'**
   String get sinPendientes;
+
+  /// No description provided for @informePreventivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Preventivo'**
+  String get informePreventivo;
+
+  /// No description provided for @informeCorrectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correctivo'**
+  String get informeCorrectivo;
+
+  /// No description provided for @referenciaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'ref. {referencia}'**
+  String referenciaDe(String referencia);
+
+  /// No description provided for @unaUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'1 unidad'**
+  String get unaUnidad;
+
+  /// No description provided for @posicionAdelante.
+  ///
+  /// In es, this message translates to:
+  /// **'adelante'**
+  String get posicionAdelante;
+
+  /// No description provided for @posicionAtras.
+  ///
+  /// In es, this message translates to:
+  /// **'atrás'**
+  String get posicionAtras;
+
+  /// No description provided for @informeObservaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'El propietario anotó observaciones en algunos trabajos que no se muestran en este informe.'**
+  String get informeObservaciones;
 
   /// No description provided for @informeFallas.
   ///

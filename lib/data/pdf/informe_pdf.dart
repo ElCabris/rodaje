@@ -5,6 +5,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/formato.dart';
+import '../../features/maintenance/domain/intervencion.dart'
+    show Lado, UnidadRepuesto;
 import '../../features/report/domain/informe.dart';
 import '../../l10n/textos_documentos.dart';
 import '../../l10n/textos.g.dart';
@@ -84,6 +86,7 @@ Future<Uint8List> generarInformePdf(
           t.informeDeclarado,
           t.informeNoIncluyeNunca,
           if (!i.conNotas) t.informeSinNotas,
+          if (i.conTextoLibre) t.informeTextoLibre,
           if (i.omitidas.isNotEmpty)
             t.informeOmitidas(
               i.omitidas.map((s) => p.seccion(s).toLowerCase()).join(', '),
@@ -278,13 +281,14 @@ final class _Piezas {
     ],
   ];
 
-  static const _anchoFecha = 58.0, _anchoKm = 62.0;
-  static const _sangria = _anchoFecha + _anchoKm;
+  static const _anchoFecha = 58.0, _anchoKm = 62.0, _anchoTipo = 80.0;
+  static const _sangria = _anchoFecha + _anchoKm + _anchoTipo;
 
   /// Las columnas de un mantenimiento, para recorrerlos de un vistazo.
   pw.Widget _columnas(
     String fecha,
     String km,
+    String tipo,
     pw.Widget queSeHizo, {
     bool negrita = false,
   }) => pw.Row(
@@ -298,12 +302,20 @@ final class _Piezas {
         width: _anchoKm,
         child: texto(km, tamano: 9, negrita: negrita),
       ),
+      pw.SizedBox(
+        width: _anchoTipo,
+        child: texto(tipo, tamano: 9, negrita: negrita),
+      ),
       pw.Expanded(child: queSeHizo),
     ],
   );
 
-  List<pw.Widget> mantenimiento(List<FilaMantenimiento> filas) => [
-    if (filas.isEmpty)
+  List<pw.Widget> mantenimiento(MantenimientosInforme m) => [
+    if (m.hayObservaciones) ...[
+      texto(t.informeObservaciones, tamano: 9, gris: true),
+      pw.SizedBox(height: 4),
+    ],
+    if (m.filas.isEmpty)
       texto(t.sinMantenimientos)
     else ...[
       pw.Container(
@@ -312,11 +324,12 @@ final class _Piezas {
         child: _columnas(
           t.colFecha,
           t.colKm,
+          t.colTipo,
           texto(t.colQueSeHizo, tamano: 9, negrita: true),
           negrita: true,
         ),
       ),
-      for (final f in filas) ..._bloque(f),
+      for (final f in m.filas) ..._bloque(f),
     ],
   ];
 
@@ -324,7 +337,14 @@ final class _Piezas {
   /// con una nota más larga que la página, `pdf` crearía páginas sin fin.
   List<pw.Widget> _bloque(FilaMantenimiento f) {
     final lineas = <(String?, String)>[
-      (null, [?f.titulo, ?f.trabajos].join(': ')),
+      if (f.trabajos.isNotEmpty)
+        (
+          null,
+          [for (final p in f.trabajos) textoProcedimiento(t, p)].join('; '),
+        ),
+      if (f.repuestos.isNotEmpty)
+        (t.repuestos, f.repuestos.map(_repuesto).join('; ')),
+      if (f.descripcion case final d?) (t.descripcion, d),
       if (f.nota case final n?) (t.nota, n),
     ];
     pw.Widget linea((String?, String) l, {double sangria = 0}) =>
@@ -337,6 +357,7 @@ final class _Piezas {
       _columnas(
         Formato.fecha(f.fecha),
         f.distanciaM == null ? '' : Formato.km(f.distanciaM!),
+        f.tipo == null ? '' : textoTipoCorto(t, f.tipo!),
         arriba ? linea(lineas.first) : pw.SizedBox(),
       ),
       for (final l in lineas.skip(arriba ? 1 : 0)) linea(l, sangria: _sangria),
@@ -358,6 +379,22 @@ final class _Piezas {
   /// Cuántos renglones ocupa un texto junto a las columnas, por lo alto.
   int _renglones(String s) =>
       s.split('\n').fold(0, (n, x) => n + 1 + x.length ~/ 55);
+
+  String _repuesto(RepuestoInforme r) => [
+    r.lado == null ? r.nombre : '${r.nombre} (${_posicion(r.lado!)})',
+    ?r.marca,
+    if (r.referencia case final x?) t.referenciaDe(x),
+    r.cantidad == 1 && r.unidad == UnidadRepuesto.unidad
+        ? t.unaUnidad
+        : '${Formato.exacto(r.cantidad)} ${textoUnidad(t, r.unidad)}',
+  ].join(', ');
+
+  /// «Adelante» y no «delantero», que no concuerda con «pastillas».
+  String _posicion(Lado l) => switch (l) {
+    Lado.delantero => t.posicionAdelante,
+    Lado.trasero => t.posicionAtras,
+    Lado.izquierdo || Lado.derecho => textoLado(t, l).toLowerCase(),
+  };
 
   List<pw.Widget> financiero(List<AnioFinanciero> anios) {
     final grupos = [

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/data/pdf/informe_pdf.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
+import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/report/domain/anuncios.dart';
 import 'package:rodaje/features/report/domain/informe.dart';
 import 'package:rodaje/features/timeline/domain/registro.dart';
@@ -42,19 +43,26 @@ void main() {
             lecturaM: kmAMetros(3000),
             desde: Fecha(2026, 3, 1),
             registros: 3,
-            mantenimientos: 2,
+            mantenimientos: 1,
             tableros: 2,
           ),
     mantenimiento: omitidas.contains(SeccionInforme.mantenimiento)
         ? null
-        : [
+        : MantenimientosInforme([
             FilaMantenimiento(
               fecha: Fecha(2026, 9, 1),
               distanciaM: kmAMetros(15000),
-              trabajos: 'Cambiar aceite del motor (Llanta 90/90)',
+              tipo: TipoIntervencion.preventivo,
+              trabajos: const [
+                Procedimiento(
+                  id: 'p',
+                  nombre: 'Llanta trasera (90/90)',
+                  accion: Accion.reemplazar,
+                ),
+              ],
               nota: conNotas ? 'Nota-del-dueño' : null,
             ),
-          ],
+          ]),
     financiero: omitidas.contains(SeccionInforme.financiero)
         ? null
         : const [
@@ -143,8 +151,14 @@ void main() {
         'están verificados por terceros.',
       ),
     );
-    expect(s, contains('no se incluyen la placa, el VIN, las estaciones'));
-    expect(s, contains('Tampoco las notas del propietario.'));
+    expect(
+      s,
+      contains(
+        'Por privacidad no se incluyen los datos anotados como placa, VIN, '
+        'estaciones, talleres, mecánicos ni direcciones. '
+        'Tampoco las notas del propietario.',
+      ),
+    );
     expect(s, contains('Generado con Rodaje el 21 dic 2026.'));
   });
 
@@ -153,7 +167,7 @@ void main() {
     for (final esperado in [
       'Ficticia Uno 2022',
       'Distancia recorrida 15.000 km',
-      'Cambiar aceite del motor (Llanta 90/90)',
+      '1 sep 2026 15.000 km Preventivo Cambiar llanta trasera (90/90)',
       'Ruido al frenar ?',
       'Frenos · Hay que revisarla pronto',
       r'$ 7.980.000 - $ 8.835.000',
@@ -216,7 +230,7 @@ void main() {
           invertido: const {},
         ),
         general: i.general,
-        mantenimiento: const [],
+        mantenimiento: const MantenimientosInforme([]),
         financiero: const [],
         pendientes: const PendientesInforme([], []),
         documentos: const DocumentosInforme(

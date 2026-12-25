@@ -98,9 +98,13 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
     ];
     final rango = d.valoracion.rango.valor;
     final elegidas = d.elegidas(s).length;
+    final mantenimientos = d.mantenimientos.values;
+    final fallas = d.fallas.where((f) => f.pendiente).length;
+
+    bool incluida(SeccionInforme x) => s.secciones.contains(x);
 
     Widget seccion(SeccionInforme x, String titulo, String resumen) {
-      final marcada = s.secciones.contains(x);
+      final marcada = incluida(x);
       return CheckboxListTile(
         value: marcada,
         onChanged: (_) => setState(() => _seleccion = s.alternar(x)),
@@ -124,6 +128,12 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
               d.linea.where((r) => r.tipo == TipoRegistro.mantenimiento).length,
             ),
           ),
+          if (incluida(SeccionInforme.mantenimiento)) ...[
+            if (mantenimientos.any((m) => m.descripcion != null))
+              _Aviso(t.avisoDescripciones),
+            if (mantenimientos.any((m) => m.conObservaciones))
+              _Aviso(t.avisoObservaciones),
+          ],
           seccion(
             SeccionInforme.financiero,
             t.seccionFinanciero,
@@ -132,11 +142,10 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
           seccion(
             SeccionInforme.pendientes,
             t.seccionPendientes,
-            t.resumenPendientes(
-              d.fallas.where((f) => f.pendiente).length,
-              vencidos.length,
-            ),
+            t.resumenPendientes(fallas, vencidos.length),
           ),
+          if (incluida(SeccionInforme.pendientes) && fallas > 0)
+            _Aviso(t.avisoSintomas),
           seccion(
             SeccionInforme.documentos,
             t.seccionDocumentos,
@@ -174,7 +183,7 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
               t.seccionFotos,
               t.resumenFotos(elegidas, d.fotos.length),
             ),
-            if (s.secciones.contains(SeccionInforme.fotos)) ...[
+            if (incluida(SeccionInforme.fotos)) ...[
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
@@ -259,6 +268,29 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
       ),
     );
   }
+}
+
+/// Lo que hay que saber de una sección antes de compartirla. Aparece al
+/// marcarla, y el lector de pantalla lo dice en ese momento.
+class _Aviso extends StatelessWidget {
+  const _Aviso(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(texto)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Se pide una vez por foto, no en cada redibujo.

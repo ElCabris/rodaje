@@ -40,7 +40,6 @@ void main() {
       orden: 1000,
       lecturaM: kmAMetros(12000),
       totalM: kmAMetros(12000),
-      titulo: 'Servicio',
       detalle: 'Cambiar aceite del motor',
       nota: 'NOTA-PRIVADA',
       importe: 12000000,
@@ -87,7 +86,7 @@ void main() {
   ];
   final aceite = const Procedimiento(
     id: 'p',
-    nombre: 'Cambiar aceite del motor',
+    nombre: 'Aceite de motor',
     accion: Accion.reemplazar,
   );
   final agenda = Agenda(
@@ -103,6 +102,16 @@ void main() {
       ),
     ],
   );
+  final detalles = {
+    'r2': DetalleMantenimiento(
+      tipo: TipoIntervencion.correctivo,
+      trabajos: [aceite],
+      repuestos: const [RepuestoInforme('Aceite', marca: 'Marca ficticia')],
+      descripcion: 'Descripción libre',
+      conObservaciones: true,
+    ),
+    'r3': const DetalleMantenimiento(tipo: TipoIntervencion.revisionGeneral),
+  };
   FotoDeMoto foto(String letra, int mes) => FotoDeMoto(
     sha256: letra * 64,
     mime: 'image/jpeg',
@@ -179,6 +188,7 @@ void main() {
           anuncios: anuncios,
           ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
           fotos: [foto('a', 9), foto('b', 5)],
+          mantenimientos: detalles,
           legal: conLegal ? legal : null,
         ),
         s,
@@ -205,7 +215,8 @@ void main() {
       SeccionInforme.documentos,
       SeccionInforme.fotos,
     ]);
-    expect((i.financiero, i.documentos, i.fotos), (null, null, null));
+    expect((i.financiero, i.documentos), (null, null));
+    expect(i.fotos, isNull);
     final g = i.general!;
     expect(
       (g.marca, g.modelo, g.anio, g.cilindrajeCc),
@@ -215,18 +226,40 @@ void main() {
       (g.distanciaM, g.desde, g.registros, g.mantenimientos),
       (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
     );
+    final filas = i.mantenimiento!.filas;
     expect(
-      [for (final m in i.mantenimiento!) m.fecha],
+      [for (final m in filas) m.fecha],
       [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
       reason: 'del más reciente al más antiguo',
     );
-    expect(i.mantenimiento!.every((m) => m.nota == null), isTrue);
+    expect(filas.every((m) => m.nota == null), isTrue);
+  });
+
+  test('cada mantenimiento lleva todo lo suyo en campos propios', () {
+    final m = armar(const SeleccionInforme()).mantenimiento!;
+    final f = m.filas.last;
+    expect(f.tipo, TipoIntervencion.correctivo);
+    expect(f.trabajos.single.accion, Accion.reemplazar);
+    expect(f.repuestos.single.marca, 'Marca ficticia');
+    expect(f.descripcion, 'Descripción libre');
+    expect(m.hayObservaciones, isTrue);
+  });
+
+  test('sin el historial no se dice nada de él', () {
+    final i = armar(
+      const SeleccionInforme(conNotas: true)
+          .alternar(SeccionInforme.mantenimiento)
+          .alternar(SeccionInforme.pendientes),
+    );
+    expect(i.mantenimiento, isNull);
+    expect(i.conNotas, isFalse, reason: 'no hay notas que incluir');
+    expect(i.conTextoLibre, isFalse, reason: 'la descripción no viaja');
   });
 
   test('lo pendiente: fallas sin arreglar y planes vencidos', () {
     final p = armar(const SeleccionInforme()).pendientes!;
     expect([for (final f in p.fallas) f.sintoma], ['Ruido al frenar']);
-    expect(p.planes.single.procedimiento.nombre, 'Cambiar aceite del motor');
+    expect(p.planes.single.procedimiento.nombre, 'Aceite de motor');
     expect(p.planes.single.pasadoM, 400000);
   });
 
@@ -257,7 +290,7 @@ void main() {
           .alternar(SeccionInforme.documentos)
           .alternar(SeccionInforme.fotos),
     );
-    expect(i.mantenimiento!.last.nota, 'NOTA-PRIVADA');
+    expect(i.mantenimiento!.filas.last.nota, 'NOTA-PRIVADA');
     expect(
       [for (final a in i.financiero!) (a.anio, a.total)],
       [(2025, 36500000), (2026, 12000000)],

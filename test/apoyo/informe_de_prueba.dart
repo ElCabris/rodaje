@@ -58,7 +58,7 @@ final class InformeDePrueba {
       b,
       revisarIntervencion(b, hoy: hoy, linea: d.linea, tableros: d.tableros),
     );
-    await datos((x) => x.linea.length > d.linea.length);
+    await datos((x) => x.mantenimientos.length > d.mantenimientos.length);
   }
 
   Future<void> falla(BorradorFalla b) async {
@@ -75,8 +75,13 @@ final class InformeDePrueba {
   Future<String> pdf([SeleccionInforme s = const SeleccionInforme()]) async =>
       textoDelPdf(
         await generarInformePdf(
-          armarInforme(await datos(), s, hoy: hoy),
+          armarInforme(await datos(_alDia), s, hoy: hoy),
           lookupTextos(const Locale('es')),
         ),
       );
+
+  /// La línea de tiempo y los detalles llegan por consultas distintas.
+  static bool _alDia(DatosInforme d) =>
+      d.linea.where((r) => d.mantenimientos.containsKey(r.id)).length ==
+      d.mantenimientos.length;
 }

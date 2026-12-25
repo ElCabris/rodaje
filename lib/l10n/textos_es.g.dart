@@ -2309,7 +2309,7 @@ class TextosEs extends Textos {
 
   @override
   String get informeDeVentaResumen =>
-      'Un PDF con lo que elijas compartir, sin tus datos privados';
+      'Un PDF con lo que elijas compartir de la moto';
 
   @override
   String get informeTitulo => 'Informe de la moto';
@@ -2352,6 +2352,18 @@ class TextosEs extends Textos {
   String get seOmitira => 'El PDF dirá que omitiste esta sección.';
 
   @override
+  String get avisoDescripciones =>
+      'La descripción de cada mantenimiento es texto libre y se comparte tal como la escribiste. Revisa que no diga nada privado.';
+
+  @override
+  String get avisoSintomas =>
+      'El síntoma de cada falla es texto libre y se comparte tal como lo escribiste. Revisa que no diga nada privado.';
+
+  @override
+  String get avisoObservaciones =>
+      'Lo que anotaste que se encontró en los trabajos no sale. El PDF dirá que hay observaciones que no se muestran, sin decir cuáles.';
+
+  @override
   String get elegirTodas => 'Elegir todas';
 
   @override
@@ -2368,7 +2380,8 @@ class TextosEs extends Textos {
       'Estaciones, talleres, mecánicos y direcciones';
 
   @override
-  String get nuncaEnInforme => 'No salen nunca en el informe.';
+  String get nuncaEnInforme =>
+      'El informe no los incluye, pero una foto o un texto tuyo puede mostrarlos.';
 
   @override
   String get incluirNotasMantenimiento =>
@@ -2411,10 +2424,14 @@ class TextosEs extends Textos {
 
   @override
   String get informeNoIncluyeNunca =>
-      'Por privacidad no se incluyen la placa, el VIN, las estaciones, los talleres, los mecánicos ni las direcciones.';
+      'Por privacidad no se incluyen los datos anotados como placa, VIN, estaciones, talleres, mecánicos ni direcciones.';
 
   @override
   String get informeSinNotas => 'Tampoco las notas del propietario.';
+
+  @override
+  String get informeTextoLibre =>
+      'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.';
 
   @override
   String informeOmitidas(String secciones) {
@@ -2490,6 +2507,30 @@ class TextosEs extends Textos {
 
   @override
   String get sinPendientes => 'No hay reparaciones pendientes anotadas.';
+
+  @override
+  String get informePreventivo => 'Preventivo';
+
+  @override
+  String get informeCorrectivo => 'Correctivo';
+
+  @override
+  String referenciaDe(String referencia) {
+    return 'ref. $referencia';
+  }
+
+  @override
+  String get unaUnidad => '1 unidad';
+
+  @override
+  String get posicionAdelante => 'adelante';
+
+  @override
+  String get posicionAtras => 'atrás';
+
+  @override
+  String get informeObservaciones =>
+      'El propietario anotó observaciones en algunos trabajos que no se muestran en este informe.';
 
   @override
   String get informeFallas => 'Fallas sin arreglar';

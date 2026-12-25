@@ -43,6 +43,8 @@ const _siempreFuera = [
   'DIRECCION-SECRETA',
   'FUENTE-SECRETA',
   'APODO-SECRETO',
+  // Lo que se encontró en un trabajo: el informe solo dice que hay algo.
+  'HALLAZGO-SECRETO',
 ];
 const _notas = ['NOTA-MANTENIMIENTO', 'NOTA-TANQUEO', 'NOTA-GASTO'];
 const _estacion = 'ESTACION-SECRETA';
@@ -128,6 +130,35 @@ void main() {
         tableros: ctx.tableros,
       ),
     );
+    ctx = await contexto();
+    final conPartes = BorradorIntervencion(
+      fecha: Fecha(2026, 4, 3),
+      lecturaM: kmAMetros(11100),
+      tipo: TipoIntervencion.correctivo,
+      trabajos: const [
+        Trabajo('sistema.air_filter.clean', hallazgo: 'HALLAZGO-SECRETO'),
+      ],
+      repuestos: [
+        Repuesto(
+          'RepuestoVisible',
+          marca: 'MarcaVisible',
+          referencia: 'RefVisible',
+          importe: aCentesimas(7654321),
+        ),
+      ],
+      taller: 'TALLER-SECRETO',
+      mecanico: 'MECANICO-SECRETO',
+    );
+    await entorno.taller.guardar(
+      'v1',
+      conPartes,
+      revisarIntervencion(
+        conPartes,
+        hoy: hoy,
+        linea: ctx.linea,
+        tableros: ctx.tableros,
+      ),
+    );
     // La dirección no se puede escribir desde la app: se pone a mano.
     await p.escritor.transaccion((e) async {
       for (final l in await p.base.select(p.base.places).get()) {
@@ -188,14 +219,16 @@ void main() {
       revisarFalla(falla, hoy: hoy, linea: ctx.linea, tableros: ctx.tableros),
     );
 
-    await entorno.anuncios.agregar(
-      'v1',
-      DatosAnuncio(
-        vistoEl: Fecha(2026, 12, 1),
-        precio: aCentesimas(8000000),
-        fuente: 'FUENTE-SECRETA',
-      ),
-    );
+    for (final precio in [8000000, 8500000, 9000000]) {
+      await entorno.anuncios.agregar(
+        'v1',
+        DatosAnuncio(
+          vistoEl: Fecha(2026, 12, 1),
+          precio: aCentesimas(precio),
+          fuente: 'FUENTE-SECRETA',
+        ),
+      );
+    }
 
     await entorno.documentos.guardar(
       'v1',
@@ -224,8 +257,9 @@ void main() {
     for (var i = 0; i < 100; i++) {
       final d = c.read(datosInformeProvider);
       if (d != null &&
-          d.anuncios.isNotEmpty &&
+          d.anuncios.length == 3 &&
           d.fallas.isNotEmpty &&
+          d.mantenimientos.length == 2 &&
           d.legal?.multas.pendientes == 1) {
         return d;
       }
@@ -260,18 +294,53 @@ void main() {
       ..._soloEstado,
       _estacion,
       'NOTA-FALLA',
+      // Lo que costó un repuesto.
+      '7.654.321',
     ]) {
       expect(s, isNot(contains(m)), reason: m);
     }
     // Control: lo que sí se comparte se encuentra en el mismo archivo.
     for (final visible in [
       'TrabajoVisible',
+      'RepuestoVisible',
+      'MarcaVisible',
+      'RefVisible',
+      'observaciones',
       'FallaVisible',
       'Ficticia',
       'SOAT',
       'declarada',
     ]) {
       expect(s, contains(visible), reason: visible);
+    }
+  });
+
+  test('cada sección, sola, no trae nada de las demás', () async {
+    const propio = {
+      SeccionInforme.general: ['Ficticia', 'Registros anotados'],
+      SeccionInforme.mantenimiento: [
+        'TrabajoVisible',
+        'RepuestoVisible',
+        'observaciones',
+      ],
+      SeccionInforme.financiero: ['Lo pagado cada año'],
+      SeccionInforme.pendientes: ['FallaVisible', 'Fallas sin arreglar'],
+      SeccionInforme.documentos: ['SOAT', 'Multas pendientes'],
+      SeccionInforme.valoracion: ['Valor comercial', 'Dinero invertido'],
+    };
+    for (final sola in propio.keys) {
+      final s = textoDelPdf(
+        latin1.encode(await pdf(SeleccionInforme(secciones: {sola}))),
+      );
+      for (final MapEntry(key: seccion, value: marcas) in propio.entries) {
+        for (final m in marcas) {
+          expect(
+            s.contains(m),
+            seccion == sola,
+            reason: '«$m» con solo ${sola.name}',
+          );
+        }
+      }
     }
   });
 

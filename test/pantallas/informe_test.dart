@@ -2,8 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
+import 'package:rodaje/app.dart';
 import 'package:rodaje/composicion.dart';
+import 'package:rodaje/features/maintenance/domain/intervencion.dart';
+import 'package:rodaje/features/maintenance/domain/revisar_intervencion.dart';
 
 import '../apoyo/app_de_prueba.dart';
 import '../apoyo/texto_pdf.dart';
@@ -88,15 +93,21 @@ void main() {
       find.text('Fallas sin arreglar: 1. Mantenimientos vencidos: 0.'),
       findsOneWidget,
     );
-    expect(
-      find.text('Ningún anuncio vigente. Faltan 3 para estimar un rango.'),
-      findsOneWidget,
+    // Las descripciones y los síntomas son texto libre: se avisa.
+    expect(find.textContaining('La descripción de cada'), findsOneWidget);
+    await app.bajarHasta(
+      'El síntoma de cada falla es texto libre y se comparte tal como lo '
+      'escribiste. Revisa que no diga nada privado.',
+    );
+    await app.bajarHasta(
+      'Ningún anuncio vigente. Faltan 3 para estimar un rango.',
     );
     await app.bajarHasta('Agregar anuncio');
     expect(find.text('Agregar anuncio'), findsOneWidget);
     await app.subir();
 
     await app.tocar('Reparaciones pendientes');
+    expect(find.textContaining('El síntoma de cada falla'), findsNothing);
     expect(
       find.text(
         'Fallas sin arreglar: 1. Mantenimientos vencidos: 0.\n'
@@ -105,6 +116,7 @@ void main() {
       findsOneWidget,
     );
     // Los documentos se piden a propósito.
+    await app.bajarHasta('Documentos y multas');
     expect(
       find.text(
         'Vigencias y si hay multas pendientes, sin números de póliza ni de '
@@ -131,7 +143,13 @@ void main() {
     await app.bajarHasta('1 de 2 elegidas');
 
     await app.bajarHasta('Placa y VIN');
-    expect(find.text('No salen nunca en el informe.'), findsNWidgets(2));
+    expect(
+      find.text(
+        'El informe no los incluye, pero una foto o un texto tuyo puede '
+        'mostrarlos.',
+      ),
+      findsNWidgets(2),
+    );
 
     await app.bajarHasta('Exportar PDF');
     await tester.tap(find.text('Exportar PDF'));
@@ -146,7 +164,7 @@ void main() {
         'pendientes.',
       ),
     );
-    expect(s, contains('Cambio de bobina'));
+    expect(s, contains('Descripción: Cambio de bobina'));
     expect(s, contains('Mantenimiento del 20 abr 2026'));
     expect(s, contains('SOAT Sin vigencia declarada'));
     expect(s, contains('Multas pendientes Ninguna declarada'));
@@ -214,6 +232,47 @@ void main() {
         'multas, fotos y facturas.',
       ),
     );
+  });
+
+  /// Guarda sin pasar por los formularios, con la misma base que ve la app.
+  Future<void> guardar(
+    WidgetTester tester,
+    AppDePrueba app,
+    Future<void> Function(Entorno e, String motoId) accion,
+  ) async {
+    final c = ProviderScope.containerOf(tester.element(find.byType(RodajeApp)));
+    final moto = await app.base.select(app.base.vehicles).getSingle();
+    await accion(await c.read(entornoProvider.future), moto.id);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('avisa que las observaciones de los trabajos no se muestran', (
+    tester,
+  ) async {
+    final app = await conHistoria(tester);
+    final aviso = find.textContaining('se encontró en los trabajos no sale');
+    expect(aviso, findsNothing);
+    await guardar(tester, app, (e, id) async {
+      final b = BorradorIntervencion(
+        fecha: Fecha(2026, 4, 10),
+        trabajos: const [
+          Trabajo('sistema.air_filter.clean', hallazgo: 'muy sucio'),
+        ],
+      );
+      await e.taller.guardar(
+        id,
+        b,
+        revisarIntervencion(
+          b,
+          hoy: app.hoy,
+          linea: const [],
+          tableros: const [],
+        ),
+      );
+    });
+    expect(aviso, findsOneWidget);
+    await app.tocar('Historial de mantenimiento');
+    expect(aviso, findsNothing, reason: 'sin el historial no hay qué avisar');
   });
 
   testWidgets('a 200 % de texto no se corta nada', (tester) async {

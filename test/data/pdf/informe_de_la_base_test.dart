@@ -16,6 +16,111 @@ void main() {
   setUp(() async => i = await InformeDePrueba.abrir());
 
   const limpiarFiltro = Trabajo('sistema.air_filter.clean');
+  const cambiarFiltro = Trabajo('sistema.air_filter.replace');
+
+  void expectTodos(String s, List<String> esperados) {
+    for (final e in esperados) {
+      expect(s, contains(e));
+    }
+  }
+
+  test('dos trabajos, varios repuestos y descripción: sale todo', () async {
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 4, 2),
+        tipo: TipoIntervencion.correctivo,
+        lecturaM: kmAMetros(11000),
+        trabajos: const [
+          cambiarFiltro,
+          Trabajo('sistema.oil_filter.replace', hallazgo: 'HALLAZGO-OCULTO'),
+        ],
+        repuestos: const [
+          Repuesto(
+            'Pastillas de freno',
+            lado: Lado.delantero,
+            marca: 'Marca ficticia',
+            referencia: 'PF-123',
+            cantidad: 2,
+            importe: 4567800,
+          ),
+          Repuesto(
+            'Aceite 20W-50',
+            clase: ClaseRepuesto.lubricante,
+            cantidad: 900,
+            unidad: UnidadRepuesto.mililitro,
+          ),
+          Repuesto('Llanta', clase: ClaseRepuesto.llanta, lado: Lado.trasero),
+          Repuesto('Espejo', lado: Lado.izquierdo),
+        ],
+        manoDeObra: 9876500,
+        descripcion: 'Quedó suave y sin ruido.',
+      ),
+    );
+    final s = await i.pdf();
+    expectTodos(s, [
+      '2 abr 2026 11.000 km Correctivo Cambiar filtro de aire; Cambiar filtro '
+          'de aceite',
+      'Repuestos: Pastillas de freno (adelante), Marca ficticia, ref. PF-123, '
+          '2 unidades; Aceite 20W-50, 900 ml; Llanta (atrás), 1 unidad; '
+          'Espejo (izquierdo), 1 unidad',
+      'Descripción: Quedó suave y sin ruido.',
+      'El propietario anotó observaciones en algunos trabajos que no se '
+          'muestran en este informe.',
+      'salen tal como los escribió',
+    ]);
+    // Ni el hallazgo ni lo que costó.
+    for (final oculto in ['HALLAZGO-OCULTO', '45.678', '98.765']) {
+      expect(s, isNot(contains(oculto)), reason: oculto);
+    }
+  });
+
+  test('limpiar y cambiar la misma pieza se leen distinto', () async {
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 4, 2),
+        trabajos: const [limpiarFiltro],
+      ),
+    );
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 5, 2),
+        tipo: TipoIntervencion.revisionGeneral,
+        trabajos: const [cambiarFiltro],
+      ),
+    );
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 6, 2),
+        trabajos: const [limpiarFiltro, cambiarFiltro],
+      ),
+    );
+    expectTodos(await i.pdf(), [
+      '2 abr 2026 Preventivo Limpiar filtro de aire',
+      '2 may 2026 Revisión general Cambiar filtro de aire',
+      '2 jun 2026 Preventivo Limpiar filtro de aire; Cambiar filtro de aire',
+    ]);
+  });
+
+  test('sin nada anotado, cada sección dice qué falta', () async {
+    final s = await i.pdf(
+      const SeleccionInforme().alternar(SeccionInforme.financiero),
+    );
+    expectTodos(s, [
+      'Mantenimientos anotados 0',
+      'No hay mantenimientos anotados.',
+      'Todavía no hay gastos anotados.',
+      'No hay reparaciones pendientes anotadas.',
+    ]);
+    expect(
+      s,
+      contains(
+        'El propietario no incluyó: documentos y multas, fotos y facturas.',
+      ),
+    );
+    expect('El propietario omitió esta sección.'.allMatches(s), hasLength(2));
+    // Sin textos del propietario no hay de qué advertir.
+    expect(s, isNot(contains('salen tal como los escribió')));
+  });
 
   test('100 mantenimientos: están todos y en pocas páginas', () async {
     for (var n = 0; n < 100; n++) {
@@ -23,11 +128,15 @@ void main() {
         BorradorIntervencion(
           fecha: Fecha(2026, 3, 1).masDias(n),
           trabajos: const [limpiarFiltro],
+          repuestos: [if (n.isEven) Repuesto('Repuesto-$n')],
         ),
       );
     }
     final s = await i.pdf();
-    expect('Filtro de aire'.allMatches(s), hasLength(100));
+    expect('Limpiar filtro de aire'.allMatches(s), hasLength(100));
+    for (var n = 0; n < 100; n += 2) {
+      expect(s, contains('Repuesto-$n,'));
+    }
     expect(s, contains('Mantenimientos anotados 100'));
     final paginas = int.parse(RegExp(r'Página 1 de (\d+)').firstMatch(s)![1]!);
     expect(paginas, lessThanOrEqualTo(6));
@@ -51,6 +160,7 @@ void main() {
       await i.mantenimiento(
         BorradorIntervencion(
           fecha: Fecha(2026, 4, 2),
+          trabajos: const [limpiarFiltro],
           descripcion: largo('d'),
           nota: largo('n'),
         ),

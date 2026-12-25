@@ -5,7 +5,8 @@ import 'package:motor/motor.dart';
 import '../../documents/domain/documentos.dart';
 import '../../garage/domain/moto.dart';
 import '../../maintenance/domain/falla.dart';
-import '../../maintenance/domain/intervencion.dart' show Procedimiento;
+import '../../maintenance/domain/intervencion.dart'
+    show Lado, Procedimiento, TipoIntervencion, UnidadRepuesto;
 import '../../planner/domain/agenda.dart';
 import '../../timeline/domain/registro.dart';
 import 'anuncios.dart';
@@ -90,6 +91,51 @@ abstract interface class FotosDeMoto {
   Future<Uint8List?> leer(String sha256);
 }
 
+/// Un repuesto sin lo que costó: el dinero solo sale en lo financiero.
+final class RepuestoInforme {
+  const RepuestoInforme(
+    this.nombre, {
+    this.lado,
+    this.marca,
+    this.referencia,
+    this.cantidad = 1,
+    this.unidad = UnidadRepuesto.unidad,
+  });
+
+  final String nombre;
+  final Lado? lado;
+  final String? marca;
+  final String? referencia;
+  final double cantidad;
+  final UnidadRepuesto unidad;
+}
+
+/// Lo que se hizo en un mantenimiento, cada cosa en su campo.
+final class DetalleMantenimiento {
+  const DetalleMantenimiento({
+    required this.tipo,
+    this.trabajos = const [],
+    this.repuestos = const [],
+    this.descripcion,
+    this.conObservaciones = false,
+  });
+
+  final TipoIntervencion tipo;
+  final List<Procedimiento> trabajos;
+  final List<RepuestoInforme> repuestos;
+
+  /// Texto libre: se comparte tal como se escribió.
+  final String? descripcion;
+
+  /// Si algún trabajo tiene un hallazgo anotado. El texto no se lee.
+  final bool conObservaciones;
+}
+
+abstract interface class MantenimientosDeMoto {
+  /// Los mantenimientos vigentes de la moto, por el id de su registro.
+  Stream<Map<String, DetalleMantenimiento>> observar(String motoId);
+}
+
 // ─────────────── El modelo que recibe el generador ───────────────
 //
 // Solo tiene sitio para lo que se puede compartir. Placa, VIN, estaciones,
@@ -116,12 +162,22 @@ final class InformeVenta {
   final bool conNotas;
 
   final GeneralInforme? general;
-  final List<FilaMantenimiento>? mantenimiento;
+  final MantenimientosInforme? mantenimiento;
   final List<AnioFinanciero>? financiero;
   final PendientesInforme? pendientes;
   final DocumentosInforme? documentos;
   final ValoracionInforme? valoracion;
+
   final List<FotoInforme>? fotos;
+
+  /// Si lleva algo que el propietario redactó, y que por eso puede nombrar un
+  /// taller o a una persona.
+  bool get conTextoLibre =>
+      (pendientes?.fallas.isNotEmpty ?? false) ||
+      (mantenimiento?.filas.any(
+            (f) => f.descripcion != null || f.nota != null,
+          ) ??
+          false);
 }
 
 final class GeneralInforme {
@@ -160,19 +216,33 @@ final class GeneralInforme {
   final int tableros;
 }
 
+final class MantenimientosInforme {
+  const MantenimientosInforme(this.filas, {this.hayObservaciones = false});
+
+  /// Del más reciente al más antiguo.
+  final List<FilaMantenimiento> filas;
+
+  /// El propietario anotó hallazgos. El PDF lo dice sin mostrarlos.
+  final bool hayObservaciones;
+}
+
 final class FilaMantenimiento {
   const FilaMantenimiento({
     required this.fecha,
     this.distanciaM,
-    this.titulo,
-    this.trabajos,
+    this.tipo,
+    this.trabajos = const [],
+    this.repuestos = const [],
+    this.descripcion,
     this.nota,
   });
 
   final Fecha fecha;
   final int? distanciaM;
-  final String? titulo;
-  final String? trabajos;
+  final TipoIntervencion? tipo;
+  final List<Procedimiento> trabajos;
+  final List<RepuestoInforme> repuestos;
+  final String? descripcion;
 
   /// Solo si el usuario la incluyó.
   final String? nota;
@@ -289,6 +359,7 @@ final class DatosInforme {
     required this.anuncios,
     required this.ajustes,
     required this.fotos,
+    required this.mantenimientos,
     this.legal,
   });
 
@@ -302,6 +373,9 @@ final class DatosInforme {
   final List<Anuncio> anuncios;
   final List<Ajuste> ajustes;
   final List<FotoDeMoto> fotos;
+
+  /// Lo que se hizo en cada mantenimiento de [linea], por su id.
+  final Map<String, DetalleMantenimiento> mantenimientos;
 
   /// Documentos y multas, con lo privado: el informe solo toma el estado.
   final SituacionLegal? legal;
@@ -326,15 +400,15 @@ InformeVenta armarInforme(
   final DatosInforme(:moto, :linea, :tableros, :fallas, :agenda) = d;
   final DatosInforme(:lineas, :valoracion, :anuncios, :ajustes, :legal) = d;
   final elegidas = d.elegidas(seleccion);
-  // Pedir fotos sin elegir ninguna es no incluirlas.
-  bool incluye(SeccionInforme s) =>
-      seleccion.secciones.contains(s) &&
-      (s != SeccionInforme.fotos || elegidas.isNotEmpty) &&
-      (s != SeccionInforme.documentos || legal != null);
-  final mantenimientos = [
-    for (final r in linea.reversed)
-      if (r.tipo == TipoRegistro.mantenimiento) r,
-  ];
+  bool incluye(SeccionInforme s) => switch (s) {
+    // Pedir fotos sin elegir ninguna es no incluirlas.
+    SeccionInforme.fotos =>
+      seleccion.secciones.contains(s) && elegidas.isNotEmpty,
+    SeccionInforme.documentos =>
+      seleccion.secciones.contains(s) && legal != null,
+    _ => seleccion.secciones.contains(s),
+  };
+  final conNotas = seleccion.conNotas && incluye(SeccionInforme.mantenimiento);
   final conDistancia = [for (final r in linea) ?r.totalM];
   final lecturas = [for (final r in linea) ?r.lecturaM];
   final invertido = <GrupoCosto, int>{};
@@ -354,7 +428,7 @@ InformeVenta armarInforme(
 
   return InformeVenta(
     generado: hoy,
-    conNotas: seleccion.conNotas,
+    conNotas: conNotas,
     omitidas: [
       for (final s in SeccionInforme.values)
         if (!incluye(s)) s,
@@ -372,21 +446,14 @@ InformeVenta armarInforme(
             lecturaM: lecturas.lastOrNull,
             desde: linea.firstOrNull?.fecha,
             registros: linea.length,
-            mantenimientos: mantenimientos.length,
+            mantenimientos: linea
+                .where((r) => r.tipo == TipoRegistro.mantenimiento)
+                .length,
             tableros: tableros.length,
           ),
     mantenimiento: !incluye(SeccionInforme.mantenimiento)
         ? null
-        : [
-            for (final r in mantenimientos)
-              FilaMantenimiento(
-                fecha: r.fecha,
-                distanciaM: r.totalM,
-                titulo: r.titulo,
-                trabajos: r.detalle,
-                nota: seleccion.conNotas ? r.nota : null,
-              ),
-          ],
+        : _mantenimiento(linea, d.mantenimientos, conNotas: conNotas),
     financiero: !incluye(SeccionInforme.financiero)
         ? null
         : [
@@ -464,4 +531,27 @@ InformeVenta armarInforme(
               ),
           ],
   );
+}
+
+MantenimientosInforme _mantenimiento(
+  List<Registro> linea,
+  Map<String, DetalleMantenimiento> detalles, {
+  required bool conNotas,
+}) {
+  final registros = [
+    for (final r in linea.reversed)
+      if (r.tipo == TipoRegistro.mantenimiento) (r, detalles[r.id]),
+  ];
+  return MantenimientosInforme([
+    for (final (r, m) in registros)
+      FilaMantenimiento(
+        fecha: r.fecha,
+        distanciaM: r.totalM,
+        tipo: m?.tipo,
+        trabajos: m?.trabajos ?? const [],
+        repuestos: m?.repuestos ?? const [],
+        descripcion: m?.descripcion,
+        nota: conNotas ? r.nota : null,
+      ),
+  ], hayObservaciones: registros.any((x) => x.$2?.conObservaciones ?? false));
 }

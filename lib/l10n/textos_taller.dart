@@ -25,6 +25,13 @@ String textoTipo(Textos t, TipoIntervencion tipo) => switch (tipo) {
   TipoIntervencion.revisionGeneral => t.tipoRevisionGeneral,
 };
 
+/// Sin la explicación del formulario: «Preventivo».
+String textoTipoCorto(Textos t, TipoIntervencion tipo) => switch (tipo) {
+  TipoIntervencion.preventivo => t.informePreventivo,
+  TipoIntervencion.correctivo => t.informeCorrectivo,
+  TipoIntervencion.revisionGeneral => t.tipoRevisionGeneral,
+};
+
 String textoLado(Textos t, Lado l) => switch (l) {
   Lado.delantero => t.ladoDelantero,
   Lado.trasero => t.ladoTrasero,
