@@ -21,11 +21,11 @@ String _textoMarca(Textos t, Marca marca) => switch (marca) {
   Marca.volumenBajo => t.marcaVolumenBajo,
 };
 
-(IconData, String) _calidad(Textos t, Calidad c) => switch (c) {
-  Calidad.definitiva => (Icons.check_circle_outline, t.calidadDefinitiva),
-  Calidad.baja => (Icons.help_outline, t.calidadBaja),
-  Calidad.estimada => (Icons.change_history, t.calidadEstimada),
-  Calidad.invalida => (Icons.block, t.calidadInvalida),
+IconData _icono(Calidad c) => switch (c) {
+  Calidad.definitiva => Icons.check_circle_outline,
+  Calidad.baja => Icons.help_outline,
+  Calidad.estimada => Icons.change_history,
+  Calidad.invalida => Icons.block,
 };
 
 String _kmGal(Rendimiento r) => Formato.numero(r.kmPorGalon, decimales: 1);
@@ -67,7 +67,7 @@ class ConsumoPantalla extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.route_outlined),
               title: Text(t.autonomia),
-              subtitle: Text(_autonomia(t, a)),
+              subtitle: Text(textoAutonomia(t, a)),
             ),
           if (c.costoPorKm.valor case final costo?)
             ListTile(
@@ -108,14 +108,6 @@ class ConsumoPantalla extends ConsumerWidget {
       ],
     );
   }
-
-  String _autonomia(Textos t, Autonomia a) {
-    final lleno = '${Formato.numero(a.llenoKm)} km';
-    final reserva = a.hastaReservaKm;
-    return reserva == null
-        ? t.autonomiaValor(lleno)
-        : t.autonomiaReserva(lleno, '${Formato.numero(reserva)} km');
-  }
 }
 
 class _Promedio extends StatelessWidget {
@@ -139,7 +131,7 @@ class _Promedio extends StatelessWidget {
               child: Text(t.agregarCapacidad),
             ),
         ] else ...[
-          Text('${_kmGal(r)} ${t.kmPorGalon}', style: estilo.headlineMedium),
+          Text(textoRendimiento(t, r), style: estilo.headlineMedium),
           Text(
             t.otrasUnidades(
               Formato.numero(r.kmPorLitro, decimales: 1),
@@ -162,7 +154,7 @@ class _Tanque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Textos.of(context);
-    final (icono, calidad) = _calidad(t, v.calidad);
+    final calidad = textoCalidad(t, v.calidad);
     final r = v.rendimiento;
     final razones = [
       for (final m in v.marcas)
@@ -171,8 +163,8 @@ class _Tanque extends StatelessWidget {
             : _textoMarca(t, m),
     ].join(', ');
     return ExpansionTile(
-      leading: Icon(icono),
-      title: Text(r == null ? calidad : '${_kmGal(r)} ${t.kmPorGalon}'),
+      leading: Icon(_icono(v.calidad)),
+      title: Text(r == null ? calidad : textoRendimiento(t, r)),
       subtitle: Text(
         [
           if (cargas[v.id] case final x?) Formato.fecha(x.fecha),
