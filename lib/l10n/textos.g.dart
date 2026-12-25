@@ -3928,7 +3928,7 @@ abstract class Textos {
   /// No description provided for @resumenFinanciero.
   ///
   /// In es, this message translates to:
-  /// **'Lo pagado cada año, por grupo'**
+  /// **'Lo pagado cada año y en total, por grupo'**
   String get resumenFinanciero;
 
   /// No description provided for @resumenPendientes.
@@ -3954,6 +3954,24 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'El PDF dirá que omitiste esta sección.'**
   String get seOmitira;
+
+  /// No description provided for @valoracionNoIncluida.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF solo dirá que no incluye valoración.'**
+  String get valoracionNoIncluida;
+
+  /// No description provided for @valoracionBloqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede incluir todavía. {motivo}'**
+  String valoracionBloqueada(String motivo);
+
+  /// No description provided for @avisoRangoCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'El comprador verá el rango completo: {rango}.'**
+  String avisoRangoCompleto(String rango);
 
   /// No description provided for @avisoDescripciones.
   ///
@@ -4092,6 +4110,12 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.'**
   String get informeTextoLibre;
+
+  /// No description provided for @informeSinValoracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Este informe no incluye valoración.'**
+  String get informeSinValoracion;
 
   /// No description provided for @informeOmitidas.
   ///
@@ -4411,12 +4435,6 @@ abstract class Textos {
   /// **'Según {n} anuncios vistos entre el {desde} y el {hasta}.'**
   String anunciosEntre(int n, String desde, String hasta);
 
-  /// No description provided for @faltanAnunciosInforme.
-  ///
-  /// In es, this message translates to:
-  /// **'Anuncios vigentes: {n}. Hacen falta al menos 3 para estimar un rango.'**
-  String faltanAnunciosInforme(int n);
-
   /// No description provided for @informeAjustadoPorKm.
   ///
   /// In es, this message translates to:
@@ -4432,8 +4450,14 @@ abstract class Textos {
   /// No description provided for @informeInvertidoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Lo que el propietario anotó como pagado desde que la tiene. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.'**
-  String get informeInvertidoDetalle;
+  /// **'Lo que el propietario anotó como pagado desde que empezó a anotar, el {fecha}. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.'**
+  String informeInvertidoDetalle(String fecha);
+
+  /// No description provided for @gastoSinAnotar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin anotar'**
+  String get gastoSinAnotar;
 
   /// No description provided for @informeSinCompra.
   ///

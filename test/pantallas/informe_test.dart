@@ -12,6 +12,7 @@ import 'package:rodaje/features/fuel/domain/revisar.dart';
 import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/maintenance/domain/revisar_intervencion.dart';
+import 'package:rodaje/features/report/domain/anuncios.dart';
 
 import '../apoyo/app_de_prueba.dart';
 import '../apoyo/texto_pdf.dart';
@@ -102,9 +103,6 @@ void main() {
       'El síntoma de cada falla es texto libre y se comparte tal como lo '
       'escribiste. Revisa que no diga nada privado.',
     );
-    await app.bajarHasta(
-      'Ningún anuncio vigente. Faltan 3 para estimar un rango.',
-    );
     await app.bajarHasta('Agregar anuncio');
     expect(find.text('Agregar anuncio'), findsOneWidget);
     await app.subir();
@@ -164,7 +162,7 @@ void main() {
       s,
       contains(
         'El propietario no incluyó: consumo, historial financiero, '
-        'reparaciones pendientes.',
+        'reparaciones pendientes. Este informe no incluye valoración.',
       ),
     );
     expect(s, contains('Descripción: Cambio de bobina'));
@@ -249,12 +247,55 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> conAnuncios(WidgetTester tester, AppDePrueba app, int cuantos) =>
+      guardar(tester, app, (e, id) async {
+        for (var i = 0; i < cuantos; i++) {
+          await e.anuncios.agregar(
+            id,
+            DatosAnuncio(
+              vistoEl: Fecha(2026, 4, 1),
+              precio: aCentesimas(8000000 + 500000 * i),
+              fuente: 'Feria ficticia',
+            ),
+          );
+        }
+      });
+
   CheckboxListTile casilla(WidgetTester tester, String titulo) => tester.widget(
     find.ancestor(
       of: find.text(titulo),
       matching: find.byType(CheckboxListTile),
     ),
   );
+
+  testWidgets('la valoración se bloquea con menos de 3 anuncios, y dice por '
+      'qué', (tester) async {
+    final app = await conHistoria(tester);
+    await conAnuncios(tester, app, 2);
+    await app.bajarHasta('Valoración');
+    final bloqueada = casilla(tester, 'Valoración');
+    expect((bloqueada.value, bloqueada.onChanged), (false, null));
+    expect(
+      find.text(
+        'No se puede incluir todavía. 2 anuncios vigentes. Falta 1 para '
+        'estimar un rango.\nEl PDF solo dirá que no incluye valoración.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('El comprador verá'), findsNothing);
+
+    // Con el tercero se puede, pero sigue apagada hasta que se pida.
+    await conAnuncios(tester, app, 1);
+    expect(casilla(tester, 'Valoración').value, isFalse);
+    await app.tocar('Valoración');
+    expect(casilla(tester, 'Valoración').value, isTrue);
+    expect(
+      find.text(
+        r'El comprador verá el rango completo: $ 8.000.000 – $ 8.500.000.',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('el consumo se pide aparte, y la tabla dentro de él', (
     tester,
@@ -338,8 +379,11 @@ void main() {
 
   testWidgets('a 200 % de texto no se corta nada', (tester) async {
     final app = await conHistoria(tester, escala: 2);
+    await conAnuncios(tester, app, 3);
     await app.bajarHasta('Consumo');
     await app.tocar('Consumo');
+    await app.bajarHasta('Valoración');
+    await app.tocar('Valoración');
     await app.bajarHasta('Fotos y facturas');
     await app.tocar('Fotos y facturas');
     await app.bajarHasta('Elegir todas');

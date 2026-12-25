@@ -10,6 +10,7 @@ import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/maintenance/domain/revisar_intervencion.dart';
+import 'package:rodaje/features/report/domain/anuncios.dart';
 import 'package:rodaje/features/report/domain/informe.dart';
 import 'package:rodaje/l10n/textos.g.dart';
 
@@ -103,6 +104,19 @@ final class InformeDePrueba {
       revisarFalla(b, hoy: hoy, linea: d.linea, tableros: d.tableros),
     );
     await datos((x) => x.fallas.length > d.fallas.length);
+  }
+
+  Future<void> anuncio(int pesos) async {
+    final d = await datos();
+    await _entorno.anuncios.agregar(
+      'v1',
+      DatosAnuncio(
+        vistoEl: Fecha(2026, 12, 1),
+        precio: aCentesimas(pesos),
+        fuente: 'FUENTE-OCULTA',
+      ),
+    );
+    await datos((x) => x.anuncios.length > d.anuncios.length);
   }
 
   /// El texto del PDF que se comparte.

@@ -97,19 +97,33 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
         if (p.situacion.estado == EstadoPlan.vencido) p,
     ];
     final rango = d.valoracion.rango.valor;
+    final textoRango = rango == null
+        ? ''
+        : '${Formato.dinero(rango.bajoFinal)} – '
+              '${Formato.dinero(rango.altoFinal)}';
     final elegidas = d.elegidas(s).length;
     final mantenimientos = d.mantenimientos.values;
     final fallas = d.fallas.where((f) => f.pendiente).length;
 
     bool incluida(SeccionInforme x) => s.secciones.contains(x);
 
-    Widget seccion(SeccionInforme x, String titulo, String resumen) {
-      final marcada = incluida(x);
+    Widget seccion(
+      SeccionInforme x,
+      String titulo,
+      String resumen, {
+      String? siFalta,
+      bool sePuede = true,
+    }) {
+      final marcada = sePuede && incluida(x);
       return CheckboxListTile(
         value: marcada,
-        onChanged: (_) => setState(() => _seleccion = s.alternar(x)),
+        onChanged: sePuede
+            ? (_) => setState(() => _seleccion = s.alternar(x))
+            : null,
         title: Text(titulo),
-        subtitle: Text(marcada ? resumen : '$resumen\n${t.seOmitira}'),
+        subtitle: Text(
+          marcada ? resumen : '$resumen\n${siFalta ?? t.seOmitira}',
+        ),
         contentPadding: EdgeInsets.zero,
       );
     }
@@ -175,11 +189,16 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
             SeccionInforme.valoracion,
             t.seccionValoracion,
             rango == null
-                ? '${t.anunciosVigentes(d.valoracion.vigentes)} '
-                      '${t.faltanAnuncios(d.valoracion.faltan)}'
-                : '${Formato.dinero(rango.bajoFinal)} – '
-                      '${Formato.dinero(rango.altoFinal)}',
+                ? t.valoracionBloqueada(
+                    '${t.anunciosVigentes(d.valoracion.vigentes)} '
+                    '${t.faltanAnuncios(d.valoracion.faltan)}',
+                  )
+                : textoRango,
+            siFalta: t.valoracionNoIncluida,
+            sePuede: rango != null,
           ),
+          if (rango != null && incluida(SeccionInforme.valoracion))
+            _Aviso(t.avisoRangoCompleto(textoRango)),
           if (rango == null)
             Align(
               alignment: AlignmentDirectional.centerStart,

@@ -92,23 +92,28 @@ Future<Uint8List> generarInformePdf(
             t.informeOmitidas(
               i.omitidas.map((s) => p.seccion(s).toLowerCase()).join(', '),
             ),
+          if (i.valoracion == null) t.informeSinValoracion,
         ]),
-        for (final s in SeccionInforme.values) ...[
-          p.titulo(p.seccion(s)),
-          if (i.omitidas.contains(s))
-            p.texto(t.seccionOmitida, negrita: true)
-          else
-            ...switch (s) {
-              SeccionInforme.general => p.general(i.general!),
-              SeccionInforme.mantenimiento => p.mantenimiento(i.mantenimiento!),
-              SeccionInforme.consumo => p.consumo(i.consumo!),
-              SeccionInforme.financiero => p.financiero(i.financiero!),
-              SeccionInforme.pendientes => p.pendientes(i.pendientes!),
-              SeccionInforme.documentos => p.documentos(i.documentos!),
-              SeccionInforme.valoracion => p.valoracion(i.valoracion!),
-              SeccionInforme.fotos => p.fotos(i.fotos!),
-            },
-        ],
+        for (final s in SeccionInforme.values)
+          // La valoración que falta no deja hueco: el aviso ya lo dice.
+          if (s != SeccionInforme.valoracion || i.valoracion != null) ...[
+            p.titulo(p.seccion(s)),
+            if (i.omitidas.contains(s))
+              p.texto(t.seccionOmitida, negrita: true)
+            else
+              ...switch (s) {
+                SeccionInforme.general => p.general(i.general!),
+                SeccionInforme.mantenimiento => p.mantenimiento(
+                  i.mantenimiento!,
+                ),
+                SeccionInforme.consumo => p.consumo(i.consumo!),
+                SeccionInforme.financiero => p.financiero(i.financiero!),
+                SeccionInforme.pendientes => p.pendientes(i.pendientes!),
+                SeccionInforme.documentos => p.documentos(i.documentos!),
+                SeccionInforme.valoracion => p.valoracion(i.valoracion!),
+                SeccionInforme.fotos => p.fotos(i.fotos!),
+              },
+          ],
       ],
     ),
   );
@@ -261,7 +266,8 @@ final class _Piezas {
     SeccionInforme.fotos => t.seccionFotos,
   };
 
-  String _rango(int a, int b) => '${Formato.dinero(a)} – ${Formato.dinero(b)}';
+  /// Con «a» y no con guion, que se confunde con un signo menos.
+  String _rango(int a, int b) => '${Formato.dinero(a)} a ${Formato.dinero(b)}';
 
   String _conSigno(int c) =>
       c < 0 ? Formato.dinero(c) : '+${Formato.dinero(c)}';
@@ -456,28 +462,55 @@ final class _Piezas {
     ];
   }
 
-  List<pw.Widget> financiero(List<AnioFinanciero> anios) {
+  List<pw.Widget> financiero(FinancieroInforme f) {
+    final anios = f.anios, invertido = f.invertido;
     final grupos = [
       for (final g in GrupoCosto.values)
-        if (anios.any((a) => a.porGrupo.containsKey(g))) g,
+        if (invertido.containsKey(g)) g,
     ];
+    if (anios.isEmpty) return [texto(t.sinGastosAnotados)];
     return [
       texto(t.financieroDetalle, tamano: 9, gris: true),
       pw.SizedBox(height: 6),
-      if (anios.isEmpty)
-        texto(t.sinGastosAnotados)
-      else
-        tabla(
-          [t.colAnio, for (final g in grupos) textoGrupo(t, g), t.total],
-          [
-            for (final a in anios)
-              [
-                '${a.anio}',
-                for (final g in grupos) Formato.dinero(a.porGrupo[g] ?? 0),
-                Formato.dinero(a.total),
-              ],
+      tabla(
+        [t.colAnio, for (final g in grupos) textoGrupo(t, g), t.total],
+        [
+          for (final a in anios)
+            [
+              '${a.anio}',
+              for (final g in grupos)
+                switch (a.porGrupo[g]) {
+                  final x? => Formato.dinero(x),
+                  null => t.gastoSinAnotar,
+                },
+              Formato.dinero(a.total),
+            ],
+        ],
+      ),
+      // Entero en una página: un total suelto en la siguiente no dice nada.
+      pw.Inseparable(
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.SizedBox(height: 12),
+            texto(t.dineroInvertido, tamano: 12, negrita: true),
+            texto(
+              t.informeInvertidoDetalle(Formato.fecha(f.desde)),
+              tamano: 9,
+              gris: true,
+            ),
+            texto(t.informeSinCompra, tamano: 9, gris: true),
+            pw.SizedBox(height: 4),
+            for (final g in grupos)
+              renglon(textoGrupo(t, g), Formato.dinero(invertido[g]!)),
+            renglon(
+              t.total,
+              Formato.dinero(invertido.values.fold(0, (s, x) => s + x)),
+              negrita: true,
+            ),
           ],
         ),
+      ),
     ];
   }
 
@@ -515,9 +548,10 @@ final class _Piezas {
           ];
   }
 
-  List<pw.Widget> valoracion(ValoracionInforme v) => [
-    texto(t.valorComercial, negrita: true),
-    if (v.rango case final r?) ...[
+  List<pw.Widget> valoracion(ValoracionInforme v) {
+    final r = v.rango;
+    return [
+      texto(t.valorComercial, negrita: true),
       texto(_rango(r.bajoFinal, r.altoFinal), tamano: 16, negrita: true),
       if (v.desde != null && v.hasta != null)
         texto(
@@ -541,7 +575,7 @@ final class _Piezas {
           if (r.ajustes[a.etiqueta.trim()] case (final b, final c))
             renglon(
               t.ajusteDe(a.etiqueta, textoPorcentaje(a.porcentaje)),
-              '${_conSigno(b)} – ${_conSigno(c)}',
+              '${_conSigno(b)} a ${_conSigno(c)}',
             ),
         renglon(
           t.informeConAjustes,
@@ -549,31 +583,9 @@ final class _Piezas {
           negrita: true,
         ),
       ],
-    ] else ...[
-      texto(t.datosInsuficientes, tamano: 14, negrita: true),
-      texto(t.faltanAnunciosInforme(v.vigentes)),
-    ],
-    texto(t.preciosPedidos, gris: true),
-    // Otro bloque, separado por una raya: no es parte del valor. Sin recuadro,
-    // para que pueda partirse entre dos páginas sin romperse.
-    pw.Divider(height: 24, color: PdfColors.grey500),
-    texto(t.dineroInvertido, tamano: 12, negrita: true),
-    texto(t.informeInvertidoDetalle, tamano: 9, gris: true),
-    texto(t.informeSinCompra, tamano: 9, gris: true),
-    pw.SizedBox(height: 4),
-    if (v.invertido.isEmpty)
-      texto(t.sinGastosAnotados)
-    else ...[
-      for (final g in GrupoCosto.values)
-        if (v.invertido[g] case final x?)
-          renglon(textoGrupo(t, g), Formato.dinero(x)),
-      renglon(
-        t.total,
-        Formato.dinero(v.invertido.values.fold(0, (s, x) => s + x)),
-        negrita: true,
-      ),
-    ],
-  ];
+      texto(t.preciosPedidos, gris: true),
+    ];
+  }
 
   List<pw.Widget> fotos(List<FotoInforme> fotos) => [
     for (final f in fotos)

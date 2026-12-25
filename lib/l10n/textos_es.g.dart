@@ -2348,7 +2348,7 @@ class TextosEs extends Textos {
       'Fecha, km, cantidad y si llenaste el tanque. Sin estación, precio ni notas.';
 
   @override
-  String get resumenFinanciero => 'Lo pagado cada año, por grupo';
+  String get resumenFinanciero => 'Lo pagado cada año y en total, por grupo';
 
   @override
   String resumenPendientes(int fallas, int planes) {
@@ -2365,6 +2365,20 @@ class TextosEs extends Textos {
 
   @override
   String get seOmitira => 'El PDF dirá que omitiste esta sección.';
+
+  @override
+  String get valoracionNoIncluida =>
+      'El PDF solo dirá que no incluye valoración.';
+
+  @override
+  String valoracionBloqueada(String motivo) {
+    return 'No se puede incluir todavía. $motivo';
+  }
+
+  @override
+  String avisoRangoCompleto(String rango) {
+    return 'El comprador verá el rango completo: $rango.';
+  }
 
   @override
   String get avisoDescripciones =>
@@ -2447,6 +2461,9 @@ class TextosEs extends Textos {
   @override
   String get informeTextoLibre =>
       'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.';
+
+  @override
+  String get informeSinValoracion => 'Este informe no incluye valoración.';
 
   @override
   String informeOmitidas(String secciones) {
@@ -2635,11 +2652,6 @@ class TextosEs extends Textos {
   }
 
   @override
-  String faltanAnunciosInforme(int n) {
-    return 'Anuncios vigentes: $n. Hacen falta al menos 3 para estimar un rango.';
-  }
-
-  @override
   String informeAjustadoPorKm(String km) {
     return 'Cada precio se llevó a los $km de esta moto.';
   }
@@ -2648,8 +2660,12 @@ class TextosEs extends Textos {
   String get informeConAjustes => 'Con los ajustes del propietario';
 
   @override
-  String get informeInvertidoDetalle =>
-      'Lo que el propietario anotó como pagado desde que la tiene. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.';
+  String informeInvertidoDetalle(String fecha) {
+    return 'Lo que el propietario anotó como pagado desde que empezó a anotar, el $fecha. Es aparte del valor comercial: lo invertido no sube el precio por sí solo.';
+  }
+
+  @override
+  String get gastoSinAnotar => 'Sin anotar';
 
   @override
   String get informeSinCompra => 'No incluye lo que pagó al comprarla.';

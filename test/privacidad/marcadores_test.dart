@@ -329,10 +329,10 @@ void main() {
         'observaciones',
       ],
       SeccionInforme.consumo: ['2,00 gal', 'Muestra insuficiente'],
-      SeccionInforme.financiero: ['Lo pagado cada año'],
+      SeccionInforme.financiero: ['Dinero invertido', r'$ 7.704.321'],
       SeccionInforme.pendientes: ['FallaVisible', 'Fallas sin arreglar'],
       SeccionInforme.documentos: ['SOAT', 'Multas pendientes'],
-      SeccionInforme.valoracion: ['Valor comercial', 'Dinero invertido'],
+      SeccionInforme.valoracion: ['Valor comercial', r'$ 8.000.000'],
     };
     for (final sola in propio.keys) {
       final s = textoDelPdf(

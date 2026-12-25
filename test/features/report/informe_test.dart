@@ -189,6 +189,7 @@ void main() {
   InformeVenta armar(
     SeleccionInforme s, {
     bool conLegal = true,
+    List<Anuncio>? conAnuncios,
     List<RegistroTanqueada>? conTanqueadas,
     List<Registro>? conLinea,
     Fecha? elDia,
@@ -215,8 +216,12 @@ void main() {
       ],
       agenda: agenda,
       lineas: lineas,
-      valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
-      anuncios: anuncios,
+      valoracion: valorar(
+        anuncios: conAnuncios ?? anuncios,
+        ajustes: const [],
+        hoy: hoy,
+      ),
+      anuncios: conAnuncios ?? anuncios,
       ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
       fotos: [foto('a', 9), foto('b', 5)],
       mantenimientos: detalles,
@@ -245,36 +250,33 @@ void main() {
     expect(i.fotos!.single.bytes, isNull);
   });
 
-  test(
-    'por defecto: sin el consumo, lo financiero, los documentos ni fotos',
-    () {
-      final i = armar(const SeleccionInforme());
-      expect(i.omitidas, [
-        SeccionInforme.consumo,
-        SeccionInforme.financiero,
-        SeccionInforme.documentos,
-        SeccionInforme.fotos,
-      ]);
-      expect((i.consumo, i.financiero, i.documentos), (null, null, null));
-      expect(i.fotos, isNull);
-      final g = i.general!;
-      expect(
-        (g.marca, g.modelo, g.anio, g.cilindrajeCc),
-        ('Ficticia', 'Uno', 2022, 150),
-      );
-      expect(
-        (g.distanciaM, g.desde, g.registros, g.mantenimientos),
-        (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
-      );
-      final filas = i.mantenimiento!.filas;
-      expect(
-        [for (final m in filas) m.fecha],
-        [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
-        reason: 'del más reciente al más antiguo',
-      );
-      expect(filas.every((m) => m.nota == null), isTrue);
-    },
-  );
+  test('por defecto, solo la moto, sus mantenimientos y lo pendiente', () {
+    final i = armar(const SeleccionInforme());
+    expect(i.omitidas, [
+      SeccionInforme.consumo,
+      SeccionInforme.financiero,
+      SeccionInforme.documentos,
+      SeccionInforme.fotos,
+    ], reason: 'la valoración que falta no se cuenta como omitida');
+    expect((i.consumo, i.financiero, i.documentos), (null, null, null));
+    expect((i.valoracion, i.fotos), (null, null));
+    final g = i.general!;
+    expect(
+      (g.marca, g.modelo, g.anio, g.cilindrajeCc),
+      ('Ficticia', 'Uno', 2022, 150),
+    );
+    expect(
+      (g.distanciaM, g.desde, g.registros, g.mantenimientos),
+      (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
+    );
+    final filas = i.mantenimiento!.filas;
+    expect(
+      [for (final m in filas) m.fecha],
+      [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
+      reason: 'del más reciente al más antiguo',
+    );
+    expect(filas.every((m) => m.nota == null), isTrue);
+  });
 
   test('cada mantenimiento lleva todo lo suyo en campos propios', () {
     final m = armar(const SeleccionInforme()).mantenimiento!;
@@ -304,16 +306,23 @@ void main() {
     expect(p.planes.single.pasadoM, 400000);
   });
 
-  test('la valoración, con lo invertido aparte y sin el precio de compra', () {
-    final v = armar(const SeleccionInforme()).valoracion!;
-    expect((v.rango!.bajo, v.rango!.alto), (840000000, 930000000));
+  test('la valoración, solo si se pide', () {
+    final v = armar(
+      const SeleccionInforme().alternar(SeccionInforme.valoracion),
+    ).valoracion!;
+    expect((v.rango.bajo, v.rango.alto), (840000000, 930000000));
     expect((v.vigentes, v.bajaConfianza), (3, true));
     expect((v.desde, v.hasta), (hoy.masDias(-70), hoy.masDias(-10)));
-    expect(v.invertido, {
-      GrupoCosto.propiedad: 36500000,
-      GrupoCosto.mantenimiento: 12000000,
-    });
     expect(v.ajustes.single.porcentaje, -5);
+  });
+
+  test('con 2 anuncios no hay valoración, ni pidiéndola', () {
+    final i = armar(
+      const SeleccionInforme().alternar(SeccionInforme.valoracion),
+      conAnuncios: anuncios.take(2).toList(),
+    );
+    expect(i.valoracion, isNull);
+    expect(i.omitidas, isNot(contains(SeccionInforme.valoracion)));
   });
 
   test('el consumo, con las cifras de siempre y la tabla solo si se pide', () {
@@ -412,9 +421,19 @@ void main() {
     );
     expect(i.mantenimiento!.filas.last.nota, 'NOTA-PRIVADA');
     expect(
-      [for (final a in i.financiero!) (a.anio, a.total)],
+      [for (final a in i.financiero!.anios) (a.anio, a.total)],
       [(2025, 36500000), (2026, 12000000)],
     );
+    expect(i.financiero!.desde, Fecha(2026, 3, 1));
+    expect(
+      i.financiero!.anios.first.porGrupo.keys,
+      [GrupoCosto.propiedad],
+      reason: 'un grupo sin gastos ese año no va en cero',
+    );
+    expect(i.financiero!.invertido, {
+      GrupoCosto.propiedad: 36500000,
+      GrupoCosto.mantenimiento: 12000000,
+    });
     expect(
       [for (final f in i.fotos!) f.fecha],
       [Fecha(2026, 5, 1)],

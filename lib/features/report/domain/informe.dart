@@ -26,14 +26,12 @@ enum SeccionInforme {
   fotos,
 }
 
-/// Como en el diseño: el consumo, lo financiero y las fotos se eligen a
-/// propósito. Los documentos y multas también: son declarados por el
-/// propietario.
+/// Lo que toca a la moto y a su estado. El consumo, el dinero, los documentos,
+/// la valoración y las fotos se eligen a propósito.
 const seccionesPorDefecto = {
   SeccionInforme.general,
   SeccionInforme.mantenimiento,
   SeccionInforme.pendientes,
-  SeccionInforme.valoracion,
 };
 
 /// Lo que el usuario decide compartir.
@@ -168,14 +166,15 @@ final class InformeVenta {
 
   final Fecha generado;
 
-  /// Las que el usuario dejó fuera. El PDF las nombra.
+  /// Las que el usuario dejó fuera. El PDF las nombra. La valoración no entra
+  /// aquí: si falta, el PDF solo dice que no la incluye.
   final List<SeccionInforme> omitidas;
   final bool conNotas;
 
   final GeneralInforme? general;
   final MantenimientosInforme? mantenimiento;
   final ConsumoInforme? consumo;
-  final List<AnioFinanciero>? financiero;
+  final FinancieroInforme? financiero;
   final PendientesInforme? pendientes;
   final DocumentosInforme? documentos;
   final ValoracionInforme? valoracion;
@@ -312,10 +311,31 @@ final class ConsumoAntiguo {
   final int? diasAlInforme;
 }
 
+final class FinancieroInforme {
+  const FinancieroInforme(this.anios, {required this.desde});
+  final List<AnioFinanciero> anios;
+
+  /// El primer día del historial: antes no se anotó nada.
+  final Fecha desde;
+
+  /// Todo lo pagado, por grupo. El precio de compra no sale.
+  Map<GrupoCosto, int> get invertido {
+    final total = <GrupoCosto, int>{};
+    for (final a in anios) {
+      a.porGrupo.forEach(
+        (g, x) => total.update(g, (y) => y + x, ifAbsent: () => x),
+      );
+    }
+    return total;
+  }
+}
+
 /// Lo pagado cada año, por grupo, en la fecha de pago.
 final class AnioFinanciero {
   const AnioFinanciero(this.anio, this.porGrupo);
   final int anio;
+
+  /// Sin los grupos en los que ese año no se anotó ningún gasto.
   final Map<GrupoCosto, int> porGrupo;
   int get total => porGrupo.values.fold(0, (s, x) => s + x);
 }
@@ -362,25 +382,21 @@ final class PlanVencido {
   final int? pasadoDias;
 }
 
-/// El valor comercial y, en otro bloque, lo invertido.
+/// El valor comercial. Solo existe si hay un rango que mostrar.
 final class ValoracionInforme {
   const ValoracionInforme({
+    required this.rango,
     required this.vigentes,
-    required this.faltan,
     required this.ajustes,
-    required this.invertido,
-    this.rango,
     this.bajaConfianza = false,
     this.odometroM,
     this.desde,
     this.hasta,
   });
 
-  /// `null` con menos de [minimoComparables] anuncios vigentes.
-  final RangoVenta? rango;
+  final RangoVenta rango;
   final bool bajaConfianza;
   final int vigentes;
-  final int faltan;
   final List<Ajuste> ajustes;
 
   /// Los km con que se compararon los anuncios, si se ajustó por km.
@@ -389,9 +405,6 @@ final class ValoracionInforme {
   /// Fechas del anuncio vigente más antiguo y del más reciente.
   final Fecha? desde;
   final Fecha? hasta;
-
-  /// Todo lo pagado, por grupo. El precio de compra no sale.
-  final Map<GrupoCosto, int> invertido;
 }
 
 final class FotoInforme {
@@ -468,12 +481,15 @@ InformeVenta armarInforme(
   final DatosInforme(:moto, :linea, :tableros, :fallas, :agenda) = d;
   final DatosInforme(:lineas, :valoracion, :anuncios, :ajustes, :legal) = d;
   final elegidas = d.elegidas(seleccion);
+  final rango = valoracion.rango.valor;
   bool incluye(SeccionInforme s) => switch (s) {
     // Pedir fotos sin elegir ninguna es no incluirlas.
     SeccionInforme.fotos =>
       seleccion.secciones.contains(s) && elegidas.isNotEmpty,
     SeccionInforme.documentos =>
       seleccion.secciones.contains(s) && legal != null,
+    SeccionInforme.valoracion =>
+      seleccion.secciones.contains(s) && rango != null,
     _ => seleccion.secciones.contains(s),
   };
   final conNotas = seleccion.conNotas && incluye(SeccionInforme.mantenimiento);
@@ -481,11 +497,10 @@ InformeVenta armarInforme(
     for (final r in linea)
       if (r.totalM != null) r,
   ];
+  final desde = linea.firstOrNull?.fecha;
   final lecturas = [for (final r in linea) ?r.lecturaM];
-  final invertido = <GrupoCosto, int>{};
   final porAnio = <int, Map<GrupoCosto, int>>{};
   for (final l in lineas) {
-    invertido.update(l.grupo, (x) => x + l.importe, ifAbsent: () => l.importe);
     (porAnio[l.fecha.anio] ??= {}).update(
       l.grupo,
       (x) => x + l.importe,
@@ -502,7 +517,7 @@ InformeVenta armarInforme(
     conNotas: conNotas,
     omitidas: [
       for (final s in SeccionInforme.values)
-        if (!incluye(s)) s,
+        if (s != SeccionInforme.valoracion && !incluye(s)) s,
     ],
     general: !incluye(SeccionInforme.general)
         ? null
@@ -515,7 +530,7 @@ InformeVenta armarInforme(
             alimentacion: moto.alimentacion,
             distanciaM: conDistancia.lastOrNull?.totalM,
             lecturaM: lecturas.lastOrNull,
-            desde: linea.firstOrNull?.fecha,
+            desde: desde,
             registros: linea.length,
             mantenimientos: linea
                 .where((r) => r.tipo == TipoRegistro.mantenimiento)
@@ -536,10 +551,10 @@ InformeVenta armarInforme(
           ),
     financiero: !incluye(SeccionInforme.financiero)
         ? null
-        : [
+        : FinancieroInforme([
             for (final anio in porAnio.keys.toList()..sort())
               AnioFinanciero(anio, porAnio[anio]!),
-          ],
+          ], desde: desde ?? hoy),
     pendientes: !incluye(SeccionInforme.pendientes)
         ? null
         : PendientesInforme(
@@ -587,17 +602,13 @@ InformeVenta armarInforme(
     valoracion: !incluye(SeccionInforme.valoracion)
         ? null
         : ValoracionInforme(
-            rango: valoracion.rango.valor,
+            rango: rango!,
             bajaConfianza: valoracion.rango.calidad == Calidad.baja,
             vigentes: valoracion.vigentes,
-            faltan: valoracion.faltan,
             ajustes: ajustes,
-            odometroM: valoracion.rango.valor?.ajustadoPorKm ?? false
-                ? valoracion.odometroM
-                : null,
+            odometroM: rango.ajustadoPorKm ? valoracion.odometroM : null,
             desde: vigentes.firstOrNull,
             hasta: vigentes.lastOrNull,
-            invertido: invertido,
           ),
     fotos: !incluye(SeccionInforme.fotos)
         ? null

@@ -28,6 +28,7 @@ void main() {
   InformeVenta completo({
     List<SeccionInforme> omitidas = const [],
     bool conNotas = false,
+    bool conValoracion = true,
   }) => InformeVenta(
     generado: hoy,
     omitidas: omitidas,
@@ -77,9 +78,13 @@ void main() {
           ),
     financiero: omitidas.contains(SeccionInforme.financiero)
         ? null
-        : const [
-            AnioFinanciero(2026, {GrupoCosto.mantenimiento: 12000000}),
-          ],
+        : FinancieroInforme(const [
+            AnioFinanciero(2025, {GrupoCosto.mantenimiento: 2000000}),
+            AnioFinanciero(2026, {
+              GrupoCosto.mantenimiento: 10000000,
+              GrupoCosto.operacion: 0,
+            }),
+          ], desde: Fecha(2025, 3, 1)),
     pendientes: omitidas.contains(SeccionInforme.pendientes)
         ? null
         : PendientesInforme([
@@ -90,7 +95,7 @@ void main() {
               parte: ParteDeMoto.frenos,
             ),
           ], const []),
-    valoracion: omitidas.contains(SeccionInforme.valoracion)
+    valoracion: !conValoracion
         ? null
         : ValoracionInforme(
             rango: const RangoVenta(
@@ -101,11 +106,9 @@ void main() {
             ),
             bajaConfianza: true,
             vigentes: 3,
-            faltan: 0,
             ajustes: const [Ajuste('Llanta trasera', -5)],
             desde: Fecha(2026, 10, 12),
             hasta: Fecha(2026, 12, 11),
-            invertido: const {GrupoCosto.mantenimiento: 12000000},
           ),
     documentos: omitidas.contains(SeccionInforme.documentos)
         ? null
@@ -174,6 +177,13 @@ void main() {
     expect(s, contains('Generado con Rodaje el 21 dic 2026.'));
   });
 
+  test('sin valoración, solo lo dice en el aviso', () async {
+    final s = await texto(completo(conValoracion: false));
+    expect(s, contains('Este informe no incluye valoración.'));
+    expect('aloración'.allMatches(s), hasLength(1));
+    expect(s, isNot(contains('omitió')));
+  });
+
   test('las secciones completas, con el valor y lo invertido aparte', () async {
     final s = await texto(completo());
     for (final esperado in [
@@ -183,19 +193,65 @@ void main() {
       'Consumo promedio 100,0 km/gal',
       'Ruido al frenar ?',
       'Frenos · Hay que revisarla pronto',
-      r'$ 7.980.000 - $ 8.835.000',
-      r'Según los anuncios $ 8.400.000 - $ 9.300.000',
-      r'Llanta trasera, -5 % -$ 420.000 - -$ 465.000',
+      r'$ 7.980.000 a $ 8.835.000',
+      r'Según los anuncios $ 8.400.000 a $ 9.300.000',
+      r'Llanta trasera, -5 % -$ 420.000 a -$ 465.000',
       'Con los ajustes del propietario',
       'Son precios pedidos en anuncios, no lo que se pagó.',
-      'Dinero invertido',
-      'No incluye lo que pagó al comprarla.',
+      'desde que empezó a anotar, el 1 mar 2025.',
+      'No incluye lo que pagó al comprarla. Mantenimiento '
+          r'$ 120.000 Operación $ 0 Total $ 120.000',
+      // Un gasto de cero no es lo mismo que no haber anotado ninguno.
+      r'2025 $ 20.000 Sin anotar $ 20.000',
+      r'2026 $ 100.000 $ 0 $ 100.000',
       'Factura: Mantenimiento del 1 sep 2026',
       'Esta foto no se pudo incluir.',
     ]) {
       expect(s, contains(esperado));
     }
     expect(s, isNot(contains('omitió')));
+    // Lo invertido va con el dinero, no con el valor.
+    final orden = [
+      for (final x in [
+        'Historial financiero',
+        'Dinero invertido',
+        'Reparaciones pendientes',
+        'Valor comercial estimado',
+      ])
+        s.indexOf(x),
+    ];
+    expect(orden, [...orden]..sort());
+    expect(orden, isNot(contains(-1)));
+  });
+
+  test('lo invertido no se parte, esté donde esté en la página', () async {
+    for (var filas = 0; filas < 40; filas++) {
+      final s = await texto(
+        InformeVenta(
+          generado: hoy,
+          omitidas: [
+            for (final s in SeccionInforme.values)
+              if (s != SeccionInforme.consumo &&
+                  s != SeccionInforme.financiero &&
+                  s != SeccionInforme.valoracion)
+                s,
+          ],
+          conNotas: false,
+          consumo: ConsumoInforme(
+            hayTanqueadas: true,
+            tanqueadas: [
+              for (var n = 0; n < filas; n++)
+                (fecha: hoy, distanciaM: null, ml: 5000, llena: true),
+            ],
+          ),
+          financiero: completo().financiero,
+        ),
+      );
+      // Entre el título y el total no hay ningún cambio de página.
+      final bloque = RegExp(r'Dinero invertido.*?Total \$ 120\.000');
+      expect(bloque.stringMatch(s), isNotNull, reason: '$filas filas');
+      expect(bloque.stringMatch(s), isNot(contains('Página')));
+    }
   });
 
   test('los documentos, declarados y sin números', () async {
@@ -235,7 +291,8 @@ void main() {
         generado: hoy,
         omitidas: [
           for (final s in SeccionInforme.values)
-            if (s != SeccionInforme.consumo) s,
+            if (s != SeccionInforme.consumo && s != SeccionInforme.valoracion)
+              s,
         ],
         conNotas: false,
         consumo: ConsumoInforme(
@@ -275,39 +332,6 @@ void main() {
       ),
     );
     expect(tarde, contains('$aviso El informe se generó 1.234 días después.'));
-  });
-
-  test('sin anuncios suficientes no inventa un rango', () async {
-    final i = completo();
-    final s = await texto(
-      InformeVenta(
-        generado: hoy,
-        omitidas: const [],
-        conNotas: false,
-        valoracion: ValoracionInforme(
-          vigentes: 2,
-          faltan: 1,
-          ajustes: const [],
-          invertido: const {},
-        ),
-        general: i.general,
-        mantenimiento: const MantenimientosInforme([]),
-        consumo: const ConsumoInforme(hayTanqueadas: false),
-        financiero: const [],
-        pendientes: const PendientesInforme([], []),
-        documentos: const DocumentosInforme(
-          documentos: [],
-          multasPendientes: 0,
-        ),
-        fotos: const [],
-      ),
-    );
-    expect(s, contains('Datos insuficientes'));
-    expect(s, contains('Anuncios vigentes: 2.'));
-    expect(s, contains('No hay mantenimientos anotados.'));
-    expect(s, contains('No hay reparaciones pendientes anotadas.'));
-    expect(s, contains('Todavía no hay gastos anotados.'));
-    expect(s, contains('Multas pendientes Ninguna declarada'));
   });
 
   test('la nota sale solo si el modelo la trae', () async {

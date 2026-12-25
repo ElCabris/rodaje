@@ -127,6 +127,24 @@ void main() {
     expect(s, isNot(contains('salen tal como los escribió')));
   });
 
+  test('con 2 anuncios no hay valoración ni se dice por qué', () async {
+    await i.anuncio(8000000);
+    await i.anuncio(9000000);
+    final s = await i.pdf(porDefecto.alternar(SeccionInforme.valoracion));
+    expect(s, contains('Este informe no incluye valoración.'));
+    expect('aloración'.allMatches(s), hasLength(1));
+    for (final delatador in ['nuncio', 'insuficiente', r'$ 8.000.000']) {
+      expect(s, isNot(contains(delatador)), reason: delatador);
+    }
+    // Con el tercero ya se puede.
+    await i.anuncio(8500000);
+    final con = await i.pdf(porDefecto.alternar(SeccionInforme.valoracion));
+    expect(con, contains(r'$ 8.000.000 a $ 9.000.000'));
+    expect(con, isNot(contains('no incluye valoración')));
+    // Apagada, no se nota que hay con qué calcularla.
+    expect(await i.pdf(), s);
+  });
+
   BorradorTanqueada lleno(
     int dia,
     int km, {
@@ -171,7 +189,7 @@ void main() {
       '15 may 2026 10.450 km 2,00 gal no',
       '1 may 2026 10.200 km 2,00 gal sí',
     ]);
-    for (final oculto in ['OCULTA', '16.543']) {
+    for (final oculto in ['OCULTA', '16.543', r'$']) {
       expect(tabla, isNot(contains(oculto)), reason: oculto);
     }
   });
