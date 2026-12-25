@@ -96,10 +96,7 @@ Future<Uint8List> generarInformePdf(
           else
             ...switch (s) {
               SeccionInforme.general => p.general(i.general!),
-              SeccionInforme.mantenimiento => p.mantenimiento(
-                i.mantenimiento!,
-                conNotas: i.conNotas,
-              ),
+              SeccionInforme.mantenimiento => p.mantenimiento(i.mantenimiento!),
               SeccionInforme.financiero => p.financiero(i.financiero!),
               SeccionInforme.pendientes => p.pendientes(i.pendientes!),
               SeccionInforme.documentos => p.documentos(i.documentos!),
@@ -124,12 +121,39 @@ final class _Piezas {
     double tamano = 10,
     bool negrita = false,
     bool gris = false,
+    pw.TextAlign? alineado,
   }) => pw.Text(
     paraPdf(s),
+    textAlign: alineado,
     style: pw.TextStyle(
       fontSize: tamano,
       fontWeight: negrita ? pw.FontWeight.bold : null,
       color: gris ? _gris : null,
+    ),
+  );
+
+  /// Un texto de cualquier largo, que sigue en la página siguiente si no cabe.
+  /// Solo se parte si va directo en la página, no dentro de una fila.
+  pw.Widget parrafo(
+    String s, {
+    String? etiqueta,
+    double tamano = 10,
+    double sangria = 0,
+  }) => pw.Padding(
+    padding: pw.EdgeInsets.only(left: sangria),
+    child: pw.RichText(
+      overflow: pw.TextOverflow.span,
+      text: pw.TextSpan(
+        style: pw.TextStyle(fontSize: tamano),
+        children: [
+          if (etiqueta != null)
+            pw.TextSpan(
+              text: paraPdf('$etiqueta: '),
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            ),
+          pw.TextSpan(text: paraPdf(s)),
+        ],
+      ),
     ),
   );
 
@@ -160,9 +184,17 @@ final class _Piezas {
       pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 2),
         child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Expanded(child: texto(concepto, negrita: negrita)),
-            texto(valor, negrita: negrita),
+            pw.ConstrainedBox(
+              constraints: const pw.BoxConstraints(maxWidth: 330),
+              child: texto(
+                valor,
+                negrita: negrita,
+                alineado: pw.TextAlign.right,
+              ),
+            ),
           ],
         ),
       );
@@ -246,26 +278,86 @@ final class _Piezas {
     ],
   ];
 
-  List<pw.Widget> mantenimiento(
-    List<FilaMantenimiento> filas, {
-    required bool conNotas,
-  }) => filas.isEmpty
-      ? [texto(t.sinMantenimientos)]
-      : [
-          tabla(
-            [t.colFecha, t.colKm, t.colQueSeHizo, if (conNotas) t.colNota],
-            anchas: {2, 3},
-            [
-              for (final f in filas)
-                [
-                  Formato.fecha(f.fecha),
-                  if (f.distanciaM case final m?) Formato.km(m) else '',
-                  [?f.titulo, ?f.trabajos].join(': '),
-                  if (conNotas) f.nota ?? '',
-                ],
-            ],
-          ),
-        ];
+  static const _anchoFecha = 58.0, _anchoKm = 62.0;
+  static const _sangria = _anchoFecha + _anchoKm;
+
+  /// Las columnas de un mantenimiento, para recorrerlos de un vistazo.
+  pw.Widget _columnas(
+    String fecha,
+    String km,
+    pw.Widget queSeHizo, {
+    bool negrita = false,
+  }) => pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.SizedBox(
+        width: _anchoFecha,
+        child: texto(fecha, tamano: 9, negrita: negrita),
+      ),
+      pw.SizedBox(
+        width: _anchoKm,
+        child: texto(km, tamano: 9, negrita: negrita),
+      ),
+      pw.Expanded(child: queSeHizo),
+    ],
+  );
+
+  List<pw.Widget> mantenimiento(List<FilaMantenimiento> filas) => [
+    if (filas.isEmpty)
+      texto(t.sinMantenimientos)
+    else ...[
+      pw.Container(
+        color: PdfColors.grey200,
+        padding: const pw.EdgeInsets.symmetric(vertical: 3),
+        child: _columnas(
+          t.colFecha,
+          t.colKm,
+          texto(t.colQueSeHizo, tamano: 9, negrita: true),
+          negrita: true,
+        ),
+      ),
+      for (final f in filas) ..._bloque(f),
+    ],
+  ];
+
+  /// Un mantenimiento. No es la fila de una tabla porque esas no se parten:
+  /// con una nota más larga que la página, `pdf` crearía páginas sin fin.
+  List<pw.Widget> _bloque(FilaMantenimiento f) {
+    final lineas = <(String?, String)>[
+      (null, [?f.titulo, ?f.trabajos].join(': ')),
+      if (f.nota case final n?) (t.nota, n),
+    ];
+    pw.Widget linea((String?, String) l, {double sangria = 0}) =>
+        parrafo(l.$2, etiqueta: l.$1, tamano: 9, sangria: sangria);
+    // Lo primero va junto a la fecha, salvo que sea tan largo que haya que
+    // poder partirlo.
+    final arriba = lineas.isNotEmpty && _renglones(lineas.first.$2) <= 6;
+    final partes = [
+      pw.SizedBox(height: 3),
+      _columnas(
+        Formato.fecha(f.fecha),
+        f.distanciaM == null ? '' : Formato.km(f.distanciaM!),
+        arriba ? linea(lineas.first) : pw.SizedBox(),
+      ),
+      for (final l in lineas.skip(arriba ? 1 : 0)) linea(l, sangria: _sangria),
+      pw.Divider(height: 4, thickness: .4, color: PdfColors.grey400),
+    ];
+    final alto = lineas.fold(0, (n, l) => n + _renglones(l.$2));
+    return alto > 30
+        ? partes
+        : [
+            pw.Inseparable(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: partes,
+              ),
+            ),
+          ];
+  }
+
+  /// Cuántos renglones ocupa un texto junto a las columnas, por lo alto.
+  int _renglones(String s) =>
+      s.split('\n').fold(0, (n, x) => n + 1 + x.length ~/ 55);
 
   List<pw.Widget> financiero(List<AnioFinanciero> anios) {
     final grupos = [
@@ -303,7 +395,7 @@ final class _Piezas {
             if (p.fallas.isNotEmpty) ...[
               texto(t.informeFallas, negrita: true),
               for (final f in p.fallas) ...[
-                texto('${Formato.fecha(f.fecha)}: ${f.sintoma}'),
+                parrafo(f.sintoma, etiqueta: Formato.fecha(f.fecha)),
                 texto(
                   [
                     if (f.parte != null) textoParte(t, f.parte!),
