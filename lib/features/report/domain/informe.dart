@@ -39,6 +39,7 @@ final class SeleccionInforme {
   const SeleccionInforme({
     this.secciones = seccionesPorDefecto,
     this.fotos = const {},
+    this.facturas = const {},
     this.conNotas = false,
     this.conTanqueadas = false,
   });
@@ -47,6 +48,9 @@ final class SeleccionInforme {
 
   /// Huellas de las fotos elegidas.
   final Set<String> fotos;
+
+  /// De ellas, las que son facturas: van a todo el ancho para poder leerlas.
+  final Set<String> facturas;
 
   /// Las notas de los mantenimientos. Son privadas: apagadas por defecto.
   final bool conNotas;
@@ -57,11 +61,13 @@ final class SeleccionInforme {
   SeleccionInforme con({
     Set<SeccionInforme>? secciones,
     Set<String>? fotos,
+    Set<String>? facturas,
     bool? conNotas,
     bool? conTanqueadas,
   }) => SeleccionInforme(
     secciones: secciones ?? this.secciones,
     fotos: fotos ?? this.fotos,
+    facturas: facturas ?? this.facturas,
     conNotas: conNotas ?? this.conNotas,
     conTanqueadas: conTanqueadas ?? this.conTanqueadas,
   );
@@ -179,6 +185,7 @@ final class InformeVenta {
   final DocumentosInforme? documentos;
   final ValoracionInforme? valoracion;
 
+  /// Vacía si la moto no tiene ninguna; `null` si se omitieron.
   final List<FotoInforme>? fotos;
 
   /// Si lleva algo que el propietario redactó, y que por eso puede nombrar un
@@ -495,9 +502,10 @@ InformeVenta armarInforme(
   final elegidas = d.elegidas(seleccion);
   final rango = valoracion.rango.valor;
   bool incluye(SeccionInforme s) => switch (s) {
-    // Pedir fotos sin elegir ninguna es no incluirlas.
+    // Sin ninguna foto no hay qué omitir. Pedirlas sin elegir es omitirlas.
     SeccionInforme.fotos =>
-      seleccion.secciones.contains(s) && elegidas.isNotEmpty,
+      d.fotos.isEmpty ||
+          (seleccion.secciones.contains(s) && elegidas.isNotEmpty),
     SeccionInforme.documentos =>
       seleccion.secciones.contains(s) && legal != null,
     SeccionInforme.valoracion =>
@@ -634,7 +642,7 @@ InformeVenta armarInforme(
               FotoInforme(
                 fecha: f.fecha,
                 tipo: f.tipo,
-                esFactura: f.esFactura,
+                esFactura: f.esFactura || seleccion.facturas.contains(f.sha256),
                 bytes: bytes[f.sha256],
               ),
           ],

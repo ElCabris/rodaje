@@ -223,6 +223,7 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
               t.resumenFotos(elegidas, d.fotos.length),
             ),
             if (incluida(SeccionInforme.fotos)) ...[
+              _Aviso(t.avisoFotos),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
@@ -238,7 +239,7 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
                   ),
                 ),
               ),
-              for (final f in d.fotos)
+              for (final f in d.fotos) ...[
                 _FotoParaElegir(
                   foto: f,
                   elegida: s.fotos.contains(f.sha256),
@@ -250,6 +251,24 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
                     ),
                   ),
                 ),
+                if (s.fotos.contains(f.sha256) && !f.esFactura)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 72),
+                    child: CheckboxListTile(
+                      value: s.facturas.contains(f.sha256),
+                      onChanged: (v) => setState(
+                        () => _seleccion = s.con(
+                          facturas: v ?? false
+                              ? {...s.facturas, f.sha256}
+                              : ({...s.facturas}..remove(f.sha256)),
+                        ),
+                      ),
+                      title: Text(t.esFactura),
+                      subtitle: Text(t.esFacturaDetalle),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+              ],
             ],
           ],
           const SizedBox(height: 16),

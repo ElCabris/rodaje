@@ -191,6 +191,17 @@ void main() {
     expect(s, contains('Generado con Rodaje el 21 dic 2026.'));
   });
 
+  test('con fotos, aclara que la exclusión no cubre las imágenes', () async {
+    const aclaracion =
+        'Esa exclusión cubre los datos escritos, no el contenido de las '
+        'imágenes: una foto o una factura puede mostrarlos.';
+    expect(await texto(completo()), contains(aclaracion));
+    expect(
+      await texto(completo(omitidas: [SeccionInforme.fotos])),
+      isNot(contains(aclaracion)),
+    );
+  });
+
   test('sin valoración, solo lo dice en el aviso', () async {
     final s = await texto(completo(conValoracion: false));
     expect(s, contains('Este informe no incluye valoración.'));
@@ -381,6 +392,47 @@ void main() {
       ),
     );
     expect(tarde, contains('$aviso El informe se generó 1.234 días después.'));
+  });
+
+  test('las fotos van de a dos y las facturas a todo el ancho', () async {
+    FotoInforme foto({bool esFactura = false}) => FotoInforme(
+      fecha: Fecha(2026, 9, 1),
+      tipo: TipoRegistro.mantenimiento,
+      bytes: png,
+      esFactura: esFactura,
+    );
+    final crudo = latin1.decode(
+      await generarInformePdf(
+        InformeVenta(
+          generado: hoy,
+          omitidas: const [],
+          conNotas: false,
+          general: completo().general,
+          mantenimiento: const MantenimientosInforme([]),
+          consumo: const ConsumoInforme(hayTanqueadas: false),
+          financiero: FinancieroInforme(const [], desde: hoy),
+          pendientes: const PendientesInforme(),
+          documentos: const DocumentosInforme(
+            documentos: [],
+            multasPendientes: 0,
+          ),
+          fotos: [foto(esFactura: true), foto(), foto()],
+        ),
+        t,
+        comprimir: false,
+      ),
+    );
+    // Cada imagen se dibuja con su matriz: ancho 0 0 alto x y.
+    final anchos = [
+      for (final m in RegExp(
+        r'([\d.]+) 0 0 ([\d.]+) ([\d.]+) ([\d.]+) cm\s*/I\d+ Do',
+      ).allMatches(crudo))
+        double.parse(m[1]!),
+    ];
+    expect(anchos, hasLength(3), reason: crudo.length.toString());
+    expect(anchos[0], closeTo(anchos[1], 1));
+    expect(anchos[0], inInclusiveRange(240, 260));
+    expect(anchos[2], greaterThan(500), reason: 'la factura');
   });
 
   test('la nota sale solo si el modelo la trae', () async {

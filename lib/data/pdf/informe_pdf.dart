@@ -88,6 +88,7 @@ Future<Uint8List> generarInformePdf(
           t.informeNoIncluyeNunca,
           if (!i.conNotas) t.informeSinNotas,
           if (i.conTextoLibre) t.informeTextoLibre,
+          if (i.fotos?.isNotEmpty ?? false) t.informeConFotos,
           if (i.omitidas.isNotEmpty)
             t.informeOmitidas(
               i.omitidas.map((s) => p.seccion(s).toLowerCase()).join(', '),
@@ -97,6 +98,7 @@ Future<Uint8List> generarInformePdf(
         for (final s in SeccionInforme.values)
           // La valoración que falta no deja hueco: el aviso ya lo dice.
           if (s != SeccionInforme.valoracion || i.valoracion != null) ...[
+            pw.NewPage(freeSpace: p.espacio(s, i)),
             p.titulo(p.seccion(s)),
             if (i.omitidas.contains(s))
               p.texto(t.seccionOmitida, negrita: true)
@@ -232,6 +234,15 @@ final class _Piezas {
     headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
     border: pw.TableBorder.all(color: PdfColors.grey400, width: .5),
   );
+
+  /// El sitio que debe quedar en la página para empezar una sección ahí: que
+  /// el título no quede solo al final.
+  double espacio(SeccionInforme s, InformeVenta i) => switch (s) {
+    SeccionInforme.fotos when i.fotos?.any((f) => !f.esFactura) ?? false =>
+      _altoFoto + 80,
+    SeccionInforme.fotos when i.fotos?.isNotEmpty ?? false => _altoFactura + 70,
+    _ => 90,
+  };
 
   String _periodo(Fecha? desde, Fecha? hasta) => switch ((desde, hasta)) {
     (final a?, final b?) when a == b => Formato.fecha(a),
@@ -588,34 +599,66 @@ final class _Piezas {
     ];
   }
 
-  List<pw.Widget> fotos(List<FotoInforme> fotos) => [
-    for (final f in fotos)
-      pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 12),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            _imagen(f.bytes),
-            pw.SizedBox(height: 4),
-            texto(
-              (f.esFactura ? t.facturaDe : t.fotoDe)(
-                textoTipoRegistro(t, f.tipo),
-                Formato.fecha(f.fecha),
-              ),
-              tamano: 9,
-              gris: true,
-            ),
-          ],
-        ),
-      ),
-  ];
+  static const _altoFoto = 300.0, _altoFactura = 665.0;
 
-  pw.Widget _imagen(Uint8List? bytes) {
+  /// Las fotos van de a dos. Cada factura, sola y a todo el ancho, para que se
+  /// pueda leer.
+  List<pw.Widget> fotos(List<FotoInforme> fotos) {
+    if (fotos.isEmpty) return [texto(t.informeSinFotos)];
+    final sueltas = [
+      for (final f in fotos)
+        if (!f.esFactura) f,
+    ];
+    return [
+      for (var i = 0; i < sueltas.length; i += 2)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 12),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(child: _foto(sueltas[i], _altoFoto)),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                child: i + 1 < sueltas.length
+                    ? _foto(sueltas[i + 1], _altoFoto)
+                    : pw.SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      for (final f in fotos)
+        if (f.esFactura)
+          pw.Inseparable(
+            child: pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 12),
+              child: _foto(f, _altoFactura),
+            ),
+          ),
+    ];
+  }
+
+  pw.Widget _foto(FotoInforme f, double alto) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      _imagen(f.bytes, alto),
+      pw.SizedBox(height: 4),
+      texto(
+        (f.esFactura ? t.facturaDe : t.fotoDe)(
+          textoTipoRegistro(t, f.tipo),
+          Formato.fecha(f.fecha),
+        ),
+        tamano: 9,
+        gris: true,
+      ),
+    ],
+  );
+
+  pw.Widget _imagen(Uint8List? bytes, double alto) {
     if (bytes == null) return texto(t.fotoIlegible);
     try {
       return pw.Image(
         pw.MemoryImage(bytes),
-        height: 320,
+        height: alto,
         fit: pw.BoxFit.contain,
       );
     } on Object {

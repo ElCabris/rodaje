@@ -117,16 +117,14 @@ void main() {
       'No hay fallas sin arreglar anotadas.',
       'No hay planes de mantenimiento anotados: no se puede saber si alguno '
           'está vencido.',
+      'No hay fotos anotadas.',
     ]);
-    expect(
-      s,
-      contains(
-        'El propietario no incluyó: documentos y multas, fotos y facturas.',
-      ),
-    );
-    expect('El propietario omitió esta sección.'.allMatches(s), hasLength(2));
-    // Sin textos del propietario no hay de qué advertir.
+    // Solo los documentos se omitieron: lo demás no está.
+    expect(s, contains('El propietario no incluyó: documentos y multas.'));
+    expect('El propietario omitió esta sección.'.allMatches(s), hasLength(1));
+    // Sin textos ni fotos del propietario no hay de qué advertir.
     expect(s, isNot(contains('salen tal como los escribió')));
+    expect(s, isNot(contains('contenido de las imágenes')));
   });
 
   test('con 2 anuncios no hay valoración ni se dice por qué', () async {

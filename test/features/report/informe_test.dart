@@ -199,6 +199,7 @@ void main() {
     SeleccionInforme s, {
     bool conLegal = true,
     List<Anuncio>? conAnuncios,
+    List<FotoDeMoto>? conFotos,
     List<RegistroTanqueada>? conTanqueadas,
     Agenda? conAgenda,
     List<Registro>? conLinea,
@@ -233,7 +234,7 @@ void main() {
       ),
       anuncios: conAnuncios ?? anuncios,
       ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
-      fotos: [foto('a', 9), foto('b', 5)],
+      fotos: conFotos ?? [foto('a', 9), foto('b', 5)],
       mantenimientos: detalles,
       tanqueadas: conTanqueadas ?? tanqueadas,
       consumo: analizarConsumo(
@@ -258,6 +259,27 @@ void main() {
       SeleccionInforme(fotos: {'a' * 64}).alternar(SeccionInforme.fotos),
     );
     expect(i.fotos!.single.bytes, isNull);
+  });
+
+  test('una foto marcada como factura llega como factura', () {
+    final i = armar(
+      SeleccionInforme(
+        fotos: {'a' * 64, 'b' * 64},
+        facturas: {'b' * 64, 'z' * 64},
+      ).alternar(SeccionInforme.fotos),
+    );
+    expect([for (final f in i.fotos!) f.esFactura], [false, true]);
+  });
+
+  test('sin fotos guardadas no hay nada que omitir', () {
+    for (final s in [
+      const SeleccionInforme(),
+      const SeleccionInforme().alternar(SeccionInforme.fotos),
+    ]) {
+      final i = armar(s, conFotos: const []);
+      expect(i.fotos, isEmpty);
+      expect(i.omitidas, isNot(contains(SeccionInforme.fotos)));
+    }
   });
 
   test('por defecto, solo la moto, sus mantenimientos y lo pendiente', () {

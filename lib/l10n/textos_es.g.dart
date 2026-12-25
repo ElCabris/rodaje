@@ -2393,6 +2393,17 @@ class TextosEs extends Textos {
       'Lo que anotaste que se encontró en los trabajos no sale. El PDF dirá que hay observaciones que no se muestran, sin decir cuáles.';
 
   @override
+  String get esFactura => 'Es una factura';
+
+  @override
+  String get esFacturaDetalle =>
+      'En el PDF va sola y a todo el ancho, para que se pueda leer.';
+
+  @override
+  String get avisoFotos =>
+      'Las fotos, sobre todo las facturas, pueden mostrar la placa, tu nombre, el taller o una dirección. Revisa cada una antes de compartirla.';
+
+  @override
   String get elegirTodas => 'Elegir todas';
 
   @override
@@ -2461,6 +2472,10 @@ class TextosEs extends Textos {
   @override
   String get informeTextoLibre =>
       'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.';
+
+  @override
+  String get informeConFotos =>
+      'Esa exclusión cubre los datos escritos, no el contenido de las imágenes: una foto o una factura puede mostrarlos.';
 
   @override
   String get informeSinValoracion => 'Este informe no incluye valoración.';
@@ -2636,6 +2651,9 @@ class TextosEs extends Textos {
     );
     return '$_temp0';
   }
+
+  @override
+  String get informeSinFotos => 'No hay fotos anotadas.';
 
   @override
   String get informeFallas => 'Fallas sin arreglar';

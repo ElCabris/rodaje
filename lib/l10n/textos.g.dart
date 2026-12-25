@@ -3991,6 +3991,24 @@ abstract class Textos {
   /// **'Lo que anotaste que se encontró en los trabajos no sale. El PDF dirá que hay observaciones que no se muestran, sin decir cuáles.'**
   String get avisoObservaciones;
 
+  /// No description provided for @esFactura.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una factura'**
+  String get esFactura;
+
+  /// No description provided for @esFacturaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'En el PDF va sola y a todo el ancho, para que se pueda leer.'**
+  String get esFacturaDetalle;
+
+  /// No description provided for @avisoFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Las fotos, sobre todo las facturas, pueden mostrar la placa, tu nombre, el taller o una dirección. Revisa cada una antes de compartirla.'**
+  String get avisoFotos;
+
   /// No description provided for @elegirTodas.
   ///
   /// In es, this message translates to:
@@ -4110,6 +4128,12 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Las descripciones y los demás textos del propietario salen tal como los escribió y pueden mencionar esos datos.'**
   String get informeTextoLibre;
+
+  /// No description provided for @informeConFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa exclusión cubre los datos escritos, no el contenido de las imágenes: una foto o una factura puede mostrarlos.'**
+  String get informeConFotos;
 
   /// No description provided for @informeSinValoracion.
   ///
@@ -4410,6 +4434,12 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'{n, plural, =1{1 plan no tiene datos suficientes para saber si venció.} other{{n} planes no tienen datos suficientes para saber si vencieron.}}'**
   String informePlanesSinBase(int n);
+
+  /// No description provided for @informeSinFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay fotos anotadas.'**
+  String get informeSinFotos;
 
   /// No description provided for @informeFallas.
   ///

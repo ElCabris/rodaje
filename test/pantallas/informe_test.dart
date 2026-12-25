@@ -132,14 +132,26 @@ void main() {
       find.text('0 de 2 elegidas\nEl PDF dirá que omitiste esta sección.'),
       findsOneWidget,
     );
+    expect(find.textContaining('pueden mostrar la placa'), findsNothing);
     await app.tocar('Fotos y facturas');
+    await app.bajarHasta(
+      'Las fotos, sobre todo las facturas, pueden mostrar la placa, tu nombre, '
+      'el taller o una dirección. Revisa cada una antes de compartirla.',
+    );
     await app.bajarHasta('Elegir todas');
-    await app.tocar('Elegir todas');
-    expect(find.text('Quitar todas'), findsOneWidget);
     await tester.ensureVisible(find.text('Mantenimiento del 20 abr 2026').last);
     await tester.pumpAndSettle();
     expect(find.text('Mantenimiento del 20 abr 2026'), findsNWidgets(2));
-    await app.tocar(find.text('Mantenimiento del 20 abr 2026').last);
+    expect(find.text('Es una factura'), findsNothing);
+    await app.subir();
+    await app.bajarHasta('Elegir todas');
+    await app.tocar('Elegir todas');
+    await app.tocar('Quitar todas');
+    // Solo una foto elegida se puede marcar como factura.
+    expect(find.text('Es una factura'), findsNothing);
+    await app.tocar(find.text('Mantenimiento del 20 abr 2026').first);
+    await app.bajarHasta('Es una factura');
+    await app.tocar('Es una factura');
     await app.subir();
     await app.bajarHasta('1 de 2 elegidas');
 
@@ -166,7 +178,8 @@ void main() {
       ),
     );
     expect(s, contains('Descripción: Cambio de bobina'));
-    expect(s, contains('Mantenimiento del 20 abr 2026'));
+    expect(s, contains('no el contenido de las imágenes'));
+    expect(s, contains('Factura: Mantenimiento del 20 abr 2026'));
     expect(s, contains('SOAT Sin vigencia declarada'));
     expect(s, contains('Multas pendientes Ninguna declarada'));
     expect(s, isNot(contains('Ruido al frenar')));
@@ -387,6 +400,7 @@ void main() {
     await app.bajarHasta('Fotos y facturas');
     await app.tocar('Fotos y facturas');
     await app.bajarHasta('Elegir todas');
+    await app.tocar('Elegir todas');
     await app.bajarHasta('Exportar PDF');
     expect(find.text('Vista previa'), findsOneWidget);
     expect(tester.takeException(), isNull);
