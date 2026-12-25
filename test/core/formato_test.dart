@@ -17,6 +17,7 @@ void main() {
     expect(Formato.dinero(aCentesimas(-5000)), r'−$ 5.000');
     expect(Formato.km(10990000), '10.990 km');
     expect(Formato.galones(galonesAMl(1.75)), '1,750 gal');
+    expect(Formato.galones(galonesAMl(1.755), decimales: 2), '1,75 gal');
     expect(Formato.fecha(Fecha(2026, 12, 21)), '21 dic 2026');
   });
 

@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:motor/motor.dart';
 
 import '../../documents/domain/documentos.dart';
+import '../../fuel/domain/consumo_de_moto.dart';
+import '../../fuel/domain/tanqueada.dart';
 import '../../garage/domain/moto.dart';
 import '../../maintenance/domain/falla.dart';
 import '../../maintenance/domain/intervencion.dart'
@@ -16,6 +18,7 @@ import 'valoracion.dart';
 enum SeccionInforme {
   general,
   mantenimiento,
+  consumo,
   financiero,
   pendientes,
   documentos,
@@ -23,8 +26,9 @@ enum SeccionInforme {
   fotos,
 }
 
-/// Como en el diseño: lo financiero y las fotos se eligen a propósito. Los
-/// documentos y multas también: son declarados por el propietario.
+/// Como en el diseño: el consumo, lo financiero y las fotos se eligen a
+/// propósito. Los documentos y multas también: son declarados por el
+/// propietario.
 const seccionesPorDefecto = {
   SeccionInforme.general,
   SeccionInforme.mantenimiento,
@@ -38,6 +42,7 @@ final class SeleccionInforme {
     this.secciones = seccionesPorDefecto,
     this.fotos = const {},
     this.conNotas = false,
+    this.conTanqueadas = false,
   });
 
   final Set<SeccionInforme> secciones;
@@ -48,14 +53,19 @@ final class SeleccionInforme {
   /// Las notas de los mantenimientos. Son privadas: apagadas por defecto.
   final bool conNotas;
 
+  /// La tabla de tanqueadas. Solo cuenta dentro del consumo.
+  final bool conTanqueadas;
+
   SeleccionInforme con({
     Set<SeccionInforme>? secciones,
     Set<String>? fotos,
     bool? conNotas,
+    bool? conTanqueadas,
   }) => SeleccionInforme(
     secciones: secciones ?? this.secciones,
     fotos: fotos ?? this.fotos,
     conNotas: conNotas ?? this.conNotas,
+    conTanqueadas: conTanqueadas ?? this.conTanqueadas,
   );
 
   SeleccionInforme alternar(SeccionInforme s) => con(
@@ -148,6 +158,7 @@ final class InformeVenta {
     required this.conNotas,
     this.general,
     this.mantenimiento,
+    this.consumo,
     this.financiero,
     this.pendientes,
     this.documentos,
@@ -163,6 +174,7 @@ final class InformeVenta {
 
   final GeneralInforme? general;
   final MantenimientosInforme? mantenimiento;
+  final ConsumoInforme? consumo;
   final List<AnioFinanciero>? financiero;
   final PendientesInforme? pendientes;
   final DocumentosInforme? documentos;
@@ -246,6 +258,58 @@ final class FilaMantenimiento {
 
   /// Solo si el usuario la incluyó.
   final String? nota;
+}
+
+/// Sin estación, precio ni nota: no tienen campo.
+typedef TanqueadaInforme = ({Fecha fecha, int? distanciaM, int ml, bool llena});
+
+/// Con más de esto entre la última medición y la última lectura del odómetro,
+/// o la fecha del informe, el consumo ya no describe a la moto de hoy.
+const diasConsumoAntiguo = 90;
+const distanciaConsumoAntiguoM = 1000000;
+
+final class ConsumoInforme {
+  const ConsumoInforme({
+    required this.hayTanqueadas,
+    this.promedio,
+    this.desde,
+    this.hasta,
+    this.antiguo,
+    this.autonomia,
+    this.tanqueadas,
+  });
+
+  final bool hayTanqueadas;
+
+  /// Con su muestra y su calidad. `null` si la muestra no alcanza.
+  final Resultado<Rendimiento>? promedio;
+
+  /// Desde el llenado que abre el primer tanque válido hasta el que cierra el
+  /// último.
+  final Fecha? desde;
+  final Fecha? hasta;
+
+  /// `null` si la última medición es reciente.
+  final ConsumoAntiguo? antiguo;
+  final Autonomia? autonomia;
+
+  /// De la más reciente a la más antigua. `null` si no se pidió la tabla.
+  final List<TanqueadaInforme>? tanqueadas;
+}
+
+/// Dónde quedó la última medición, cuando la moto o el tiempo ya siguieron.
+final class ConsumoAntiguo {
+  const ConsumoAntiguo({
+    required this.hasta,
+    required this.distanciaM,
+    this.diasAlInforme,
+  });
+
+  final Fecha hasta;
+  final int distanciaM;
+
+  /// Los días hasta la fecha del informe, si son muchos.
+  final int? diasAlInforme;
 }
 
 /// Lo pagado cada año, por grupo, en la fecha de pago.
@@ -360,6 +424,8 @@ final class DatosInforme {
     required this.ajustes,
     required this.fotos,
     required this.mantenimientos,
+    required this.consumo,
+    required this.tanqueadas,
     this.legal,
   });
 
@@ -376,6 +442,8 @@ final class DatosInforme {
 
   /// Lo que se hizo en cada mantenimiento de [linea], por su id.
   final Map<String, DetalleMantenimiento> mantenimientos;
+  final ConsumoDeMoto consumo;
+  final List<RegistroTanqueada> tanqueadas;
 
   /// Documentos y multas, con lo privado: el informe solo toma el estado.
   final SituacionLegal? legal;
@@ -409,7 +477,10 @@ InformeVenta armarInforme(
     _ => seleccion.secciones.contains(s),
   };
   final conNotas = seleccion.conNotas && incluye(SeccionInforme.mantenimiento);
-  final conDistancia = [for (final r in linea) ?r.totalM];
+  final conDistancia = [
+    for (final r in linea)
+      if (r.totalM != null) r,
+  ];
   final lecturas = [for (final r in linea) ?r.lecturaM];
   final invertido = <GrupoCosto, int>{};
   final porAnio = <int, Map<GrupoCosto, int>>{};
@@ -442,7 +513,7 @@ InformeVenta armarInforme(
             cilindrajeCc: moto.cilindrajeCc,
             transmision: moto.transmision,
             alimentacion: moto.alimentacion,
-            distanciaM: conDistancia.lastOrNull,
+            distanciaM: conDistancia.lastOrNull?.totalM,
             lecturaM: lecturas.lastOrNull,
             desde: linea.firstOrNull?.fecha,
             registros: linea.length,
@@ -454,6 +525,15 @@ InformeVenta armarInforme(
     mantenimiento: !incluye(SeccionInforme.mantenimiento)
         ? null
         : _mantenimiento(linea, d.mantenimientos, conNotas: conNotas),
+    consumo: !incluye(SeccionInforme.consumo)
+        ? null
+        : _consumo(
+            d.consumo,
+            d.tanqueadas,
+            conTabla: seleccion.conTanqueadas,
+            ultimaLectura: conDistancia.lastOrNull,
+            hoy: hoy,
+          ),
     financiero: !incluye(SeccionInforme.financiero)
         ? null
         : [
@@ -554,4 +634,57 @@ MantenimientosInforme _mantenimiento(
         nota: conNotas ? r.nota : null,
       ),
   ], hayObservaciones: registros.any((x) => x.$2?.conObservaciones ?? false));
+}
+
+/// Las cifras son las de la pantalla de consumo: aquí no se calcula ninguna.
+ConsumoInforme _consumo(
+  ConsumoDeMoto c,
+  List<RegistroTanqueada> tanqueadas, {
+  required bool conTabla,
+  required Registro? ultimaLectura,
+  required Fecha hoy,
+}) {
+  final porId = {for (final x in tanqueadas) x.id: x};
+  final validos = c.ventanas.where((v) => v.esDefinitiva);
+  final cierre = porId[validos.lastOrNull?.id];
+  return ConsumoInforme(
+    hayTanqueadas: tanqueadas.isNotEmpty,
+    promedio: c.promedio.hayCifra ? c.promedio : null,
+    desde: porId[validos.firstOrNull?.desdeId]?.fecha,
+    hasta: cierre?.fecha,
+    antiguo: _antiguo(cierre, ultimaLectura, hoy),
+    autonomia: c.autonomia?.valor,
+    tanqueadas: !conTabla
+        ? null
+        : [
+            for (final x in tanqueadas.reversed)
+              (
+                fecha: x.fecha,
+                distanciaM: x.totalM,
+                ml: x.ml,
+                llena: x.completa,
+              ),
+          ],
+  );
+}
+
+ConsumoAntiguo? _antiguo(
+  RegistroTanqueada? cierre,
+  Registro? ultimaLectura,
+  Fecha hoy,
+) {
+  final medidoM = cierre?.totalM;
+  if (cierre == null || medidoM == null) return null;
+  final alInforme = cierre.fecha.diasHasta(hoy);
+  final informeTarde = alInforme > diasConsumoAntiguo;
+  final motoSiguio =
+      ultimaLectura != null &&
+      (cierre.fecha.diasHasta(ultimaLectura.fecha) > diasConsumoAntiguo ||
+          ultimaLectura.totalM! - medidoM > distanciaConsumoAntiguoM);
+  if (!informeTarde && !motoSiguio) return null;
+  return ConsumoAntiguo(
+    hasta: cierre.fecha,
+    distanciaM: medidoM,
+    diasAlInforme: informeTarde ? alInforme : null,
+  );
 }

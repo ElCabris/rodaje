@@ -63,6 +63,18 @@ void main() {
               nota: conNotas ? 'Nota-del-dueño' : null,
             ),
           ]),
+    consumo: omitidas.contains(SeccionInforme.consumo)
+        ? null
+        : ConsumoInforme(
+            hayTanqueadas: true,
+            promedio: Resultado(
+              Rendimiento(kmAMetros(300), galonesAMl(3)),
+              calidad: Calidad.definitiva,
+              n: 3,
+            ),
+            desde: Fecha(2026, 5, 1),
+            hasta: Fecha(2026, 6, 1),
+          ),
     financiero: omitidas.contains(SeccionInforme.financiero)
         ? null
         : const [
@@ -168,6 +180,7 @@ void main() {
       'Ficticia Uno 2022',
       'Distancia recorrida 15.000 km',
       '1 sep 2026 15.000 km Preventivo Cambiar llanta trasera (90/90)',
+      'Consumo promedio 100,0 km/gal',
       'Ruido al frenar ?',
       'Frenos · Hay que revisarla pronto',
       r'$ 7.980.000 - $ 8.835.000',
@@ -216,6 +229,54 @@ void main() {
     expect(s, isNot(contains('Ruido al frenar')));
   });
 
+  test('dice hasta cuándo se midió el consumo si ya es antiguo', () async {
+    Future<String> con(ConsumoAntiguo? antiguo) => texto(
+      InformeVenta(
+        generado: hoy,
+        omitidas: [
+          for (final s in SeccionInforme.values)
+            if (s != SeccionInforme.consumo) s,
+        ],
+        conNotas: false,
+        consumo: ConsumoInforme(
+          hayTanqueadas: true,
+          promedio: Resultado(
+            Rendimiento(kmAMetros(300), galonesAMl(3)),
+            calidad: Calidad.definitiva,
+            n: 3,
+          ),
+          desde: Fecha(2025, 5, 1),
+          hasta: Fecha(2025, 6, 1),
+          antiguo: antiguo,
+        ),
+      ),
+    );
+    const aviso =
+        'Medido hasta el 1 jun 2025, a los 7.000 km. No hay mediciones '
+        'posteriores.';
+    const calidad = 'Calidad del cálculo Definitivo para el periodo medido';
+
+    final reciente = await con(null);
+    expect(reciente, contains(calidad));
+    expect(reciente, isNot(contains('Medido hasta')));
+
+    final siguio = await con(
+      ConsumoAntiguo(hasta: Fecha(2025, 6, 1), distanciaM: kmAMetros(7000)),
+    );
+    expect(siguio, contains(calidad));
+    expect(siguio, contains(aviso));
+    expect(siguio, isNot(contains('días después')));
+
+    final tarde = await con(
+      ConsumoAntiguo(
+        hasta: Fecha(2025, 6, 1),
+        distanciaM: kmAMetros(7000),
+        diasAlInforme: 1234,
+      ),
+    );
+    expect(tarde, contains('$aviso El informe se generó 1.234 días después.'));
+  });
+
   test('sin anuncios suficientes no inventa un rango', () async {
     final i = completo();
     final s = await texto(
@@ -231,6 +292,7 @@ void main() {
         ),
         general: i.general,
         mantenimiento: const MantenimientosInforme([]),
+        consumo: const ConsumoInforme(hayTanqueadas: false),
         financiero: const [],
         pendientes: const PendientesInforme([], []),
         documentos: const DocumentosInforme(

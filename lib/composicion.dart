@@ -320,6 +320,8 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
   final ajustes = listo(ref.watch(ajustesVentaProvider));
   final fotos = listo(ref.watch(fotosParaInformeProvider));
   final mantenimientos = listo(ref.watch(_mantenimientosParaInformeProvider));
+  final tanqueadas = listo(ref.watch(tanqueadasProvider));
+  final consumo = ref.watch(consumoProvider);
   final agendas = ref.watch(agendasProvider);
   final valoracion = ref.watch(valoracionProvider);
   final legal = ref.watch(situacionLegalProvider);
@@ -332,6 +334,8 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
       ajustes == null ||
       fotos == null ||
       mantenimientos == null ||
+      tanqueadas == null ||
+      consumo == null ||
       agendas == null ||
       valoracion == null ||
       legal == null) {
@@ -349,6 +353,8 @@ final datosInformeProvider = Provider<DatosInforme?>((ref) {
     ajustes: ajustes,
     fotos: fotos,
     mantenimientos: mantenimientos,
+    consumo: consumo,
+    tanqueadas: tanqueadas,
     legal: legal,
   );
 });

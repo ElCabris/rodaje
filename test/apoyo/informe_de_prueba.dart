@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/composicion.dart';
+import 'package:rodaje/data/db/datos_de_moto.dart';
 import 'package:rodaje/data/pdf/informe_pdf.dart';
+import 'package:rodaje/features/fuel/domain/revisar.dart';
+import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/maintenance/domain/revisar_intervencion.dart';
@@ -59,6 +62,37 @@ final class InformeDePrueba {
       revisarIntervencion(b, hoy: hoy, linea: d.linea, tableros: d.tableros),
     );
     await datos((x) => x.mantenimientos.length > d.mantenimientos.length);
+  }
+
+  Future<void> ponerCapacidad(int ml) async {
+    await base.escritor.transaccion(
+      (e) => guardarDato(
+        e,
+        base.base,
+        motoId: 'v1',
+        clave: 'fuel.tank_capacity_ml',
+        valor: ml,
+        desde: Fecha(2026, 3, 1),
+      ),
+    );
+    await datos((x) => x.moto.capacidadMl == ml);
+  }
+
+  Future<void> tanqueo(BorradorTanqueada b) async {
+    final d = await datos();
+    await _entorno.combustible.guardar(
+      'v1',
+      b,
+      revisarTanqueada(
+        b,
+        hoy: hoy,
+        linea: d.linea,
+        tableros: d.tableros,
+        previas: d.tanqueadas,
+        capacidadMl: d.moto.capacidadMl,
+      ),
+    );
+    await datos((x) => x.tanqueadas.length > d.tanqueadas.length);
   }
 
   Future<void> falla(BorradorFalla b) async {

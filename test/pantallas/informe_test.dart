@@ -2,11 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart' show CheckboxListTile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/app.dart';
 import 'package:rodaje/composicion.dart';
+import 'package:rodaje/features/fuel/domain/revisar.dart';
+import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/maintenance/domain/revisar_intervencion.dart';
 
@@ -160,8 +163,8 @@ void main() {
     expect(
       s,
       contains(
-        'El propietario no incluyó: historial financiero, reparaciones '
-        'pendientes.',
+        'El propietario no incluyó: consumo, historial financiero, '
+        'reparaciones pendientes.',
       ),
     );
     expect(s, contains('Descripción: Cambio de bobina'));
@@ -228,8 +231,8 @@ void main() {
     expect(
       textoDelPdf(guardados.values.single),
       contains(
-        'El propietario no incluyó: historial financiero, documentos y '
-        'multas, fotos y facturas.',
+        'El propietario no incluyó: consumo, historial financiero, documentos '
+        'y multas, fotos y facturas.',
       ),
     );
   });
@@ -245,6 +248,64 @@ void main() {
     await accion(await c.read(entornoProvider.future), moto.id);
     await tester.pumpAndSettle();
   }
+
+  CheckboxListTile casilla(WidgetTester tester, String titulo) => tester.widget(
+    find.ancestor(
+      of: find.text(titulo),
+      matching: find.byType(CheckboxListTile),
+    ),
+  );
+
+  testWidgets('el consumo se pide aparte, y la tabla dentro de él', (
+    tester,
+  ) async {
+    final guardados = <String, Uint8List>{};
+    final app = await conHistoria(tester, guardados: guardados);
+    await app.bajarHasta('Consumo');
+    expect(casilla(tester, 'Consumo').value, isFalse);
+    await app.tocar('Consumo');
+    expect(
+      find.text(
+        'Todavía no hay una muestra suficiente: el PDF lo dirá sin dar una '
+        'cifra.',
+      ),
+      findsOneWidget,
+    );
+    const tabla = 'Incluir la tabla de tanqueadas';
+    expect(find.text(tabla), findsNothing, reason: 'no hay tanqueadas');
+
+    await guardar(tester, app, (e, id) async {
+      final b = BorradorTanqueada(
+        fecha: Fecha(2026, 4, 10),
+        completa: true,
+        ml: galonesAMl(2),
+        precioUnitario: aCentesimas(16000),
+        estacion: 'ESTACION-SECRETA',
+      );
+      await e.combustible.guardar(
+        id,
+        b,
+        revisarTanqueada(
+          b,
+          hoy: app.hoy,
+          linea: const [],
+          tableros: const [],
+          previas: const [],
+          capacidadMl: null,
+        ),
+      );
+    });
+    await app.bajarHasta(tabla);
+    expect(casilla(tester, tabla).value, isFalse);
+    await app.tocar(tabla);
+    await app.bajarHasta('Exportar PDF');
+    await tester.tap(find.text('Exportar PDF'));
+    await esperarArchivo(tester, guardados);
+    final s = textoDelPdf(guardados.values.single);
+    expect(s, contains('Muestra insuficiente'));
+    expect(s, contains('10 abr 2026 2,00 gal sí'));
+    expect(s, isNot(contains('ESTACION-SECRETA')));
+  });
 
   testWidgets('avisa que las observaciones de los trabajos no se muestran', (
     tester,
@@ -277,6 +338,8 @@ void main() {
 
   testWidgets('a 200 % de texto no se corta nada', (tester) async {
     final app = await conHistoria(tester, escala: 2);
+    await app.bajarHasta('Consumo');
+    await app.tocar('Consumo');
     await app.bajarHasta('Fotos y facturas');
     await app.tocar('Fotos y facturas');
     await app.bajarHasta('Elegir todas');

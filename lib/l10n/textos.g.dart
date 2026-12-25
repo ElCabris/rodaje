@@ -3901,6 +3901,30 @@ abstract class Textos {
   /// **'{n, plural, =0{Sin mantenimientos anotados} =1{1 mantenimiento} other{{n} mantenimientos}}'**
   String resumenMantenimiento(int n);
 
+  /// No description provided for @resumenConsumo.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio en km/galón, tanques válidos, periodo y autonomía'**
+  String get resumenConsumo;
+
+  /// No description provided for @resumenConsumoSinMuestra.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay una muestra suficiente: el PDF lo dirá sin dar una cifra.'**
+  String get resumenConsumoSinMuestra;
+
+  /// No description provided for @incluirTablaTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir la tabla de tanqueadas'**
+  String get incluirTablaTanqueadas;
+
+  /// No description provided for @incluirTablaTanqueadasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha, km, cantidad y si llenaste el tanque. Sin estación, precio ni notas.'**
+  String get incluirTablaTanqueadasDetalle;
+
   /// No description provided for @resumenFinanciero.
   ///
   /// In es, this message translates to:
@@ -4093,6 +4117,12 @@ abstract class Textos {
   /// **'Historial de mantenimiento'**
   String get seccionMantenimiento;
 
+  /// No description provided for @seccionConsumo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumo'**
+  String get seccionConsumo;
+
   /// No description provided for @seccionFinanciero.
   ///
   /// In es, this message translates to:
@@ -4116,6 +4146,12 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'Fotos y facturas'**
   String get seccionFotos;
+
+  /// No description provided for @sinDatosAnotados.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay datos anotados'**
+  String get sinDatosAnotados;
 
   /// No description provided for @filaMarcaModelo.
   ///
@@ -4254,6 +4290,84 @@ abstract class Textos {
   /// In es, this message translates to:
   /// **'El propietario anotó observaciones en algunos trabajos que no se muestran en este informe.'**
   String get informeObservaciones;
+
+  /// No description provided for @informeSinTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay tanqueadas anotadas.'**
+  String get informeSinTanqueadas;
+
+  /// No description provided for @informeSinMuestra.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra insuficiente: todavía no hay un tanque completo que sirva de medida, así que no se da una cifra.'**
+  String get informeSinMuestra;
+
+  /// No description provided for @filaTanquesValidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanques válidos'**
+  String get filaTanquesValidos;
+
+  /// No description provided for @filaPeriodoMedido.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo medido'**
+  String get filaPeriodoMedido;
+
+  /// No description provided for @filaCalidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Calidad del cálculo'**
+  String get filaCalidad;
+
+  /// No description provided for @calidadDelPeriodo.
+  ///
+  /// In es, this message translates to:
+  /// **'{calidad} para el periodo medido'**
+  String calidadDelPeriodo(String calidad);
+
+  /// No description provided for @consumoMedidoHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Medido hasta el {fecha}, a los {km}. No hay mediciones posteriores.'**
+  String consumoMedidoHasta(String fecha, String km);
+
+  /// No description provided for @consumoInformeDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'El informe se generó {dias} días después.'**
+  String consumoInformeDespues(String dias);
+
+  /// No description provided for @filaAutonomia.
+  ///
+  /// In es, this message translates to:
+  /// **'Autonomía estimada'**
+  String get filaAutonomia;
+
+  /// No description provided for @informeConsumoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo cuentan los tanques medidos entre dos llenados completos con odómetro, sin datos dudosos.'**
+  String get informeConsumoDetalle;
+
+  /// No description provided for @informeTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanqueadas'**
+  String get informeTanqueadas;
+
+  /// No description provided for @colTanqueLleno.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanque lleno'**
+  String get colTanqueLleno;
+
+  /// No description provided for @informeSinTablaTanqueadas.
+  ///
+  /// In es, this message translates to:
+  /// **'El propietario no incluyó la tabla de tanqueadas.'**
+  String get informeSinTablaTanqueadas;
 
   /// No description provided for @informeFallas.
   ///

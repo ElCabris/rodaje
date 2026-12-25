@@ -135,6 +135,26 @@ class _InformePantallaState extends ConsumerState<InformePantalla> {
               _Aviso(t.avisoObservaciones),
           ],
           seccion(
+            SeccionInforme.consumo,
+            t.seccionConsumo,
+            d.consumo.promedio.hayCifra
+                ? t.resumenConsumo
+                : t.resumenConsumoSinMuestra,
+          ),
+          if (incluida(SeccionInforme.consumo) && d.tanqueadas.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 16),
+              child: CheckboxListTile(
+                value: s.conTanqueadas,
+                onChanged: (v) => setState(
+                  () => _seleccion = s.con(conTanqueadas: v ?? false),
+                ),
+                title: Text(t.incluirTablaTanqueadas),
+                subtitle: Text(t.incluirTablaTanqueadasDetalle),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          seccion(
             SeccionInforme.financiero,
             t.seccionFinanciero,
             t.resumenFinanciero,

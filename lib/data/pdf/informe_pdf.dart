@@ -11,6 +11,7 @@ import '../../features/report/domain/informe.dart';
 import '../../l10n/textos_documentos.dart';
 import '../../l10n/textos.g.dart';
 import '../../l10n/textos_analisis.dart';
+import '../../l10n/textos_consumo.dart';
 import '../../l10n/textos_moto.dart';
 import '../../l10n/textos_registro.dart';
 import '../../l10n/textos_taller.dart';
@@ -100,6 +101,7 @@ Future<Uint8List> generarInformePdf(
             ...switch (s) {
               SeccionInforme.general => p.general(i.general!),
               SeccionInforme.mantenimiento => p.mantenimiento(i.mantenimiento!),
+              SeccionInforme.consumo => p.consumo(i.consumo!),
               SeccionInforme.financiero => p.financiero(i.financiero!),
               SeccionInforme.pendientes => p.pendientes(i.pendientes!),
               SeccionInforme.documentos => p.documentos(i.documentos!),
@@ -226,6 +228,12 @@ final class _Piezas {
     border: pw.TableBorder.all(color: PdfColors.grey400, width: .5),
   );
 
+  String _periodo(Fecha? desde, Fecha? hasta) => switch ((desde, hasta)) {
+    (final a?, final b?) when a == b => Formato.fecha(a),
+    (final a?, final b?) => '${Formato.fecha(a)} – ${Formato.fecha(b)}',
+    _ => t.sinDatosAnotados,
+  };
+
   /// Solo el estado y hasta cuándo: ni números, ni entidades, ni valores.
   List<pw.Widget> documentos(DocumentosInforme d) => [
     for (final x in d.documentos)
@@ -245,6 +253,7 @@ final class _Piezas {
   String seccion(SeccionInforme s) => switch (s) {
     SeccionInforme.general => t.seccionGeneral,
     SeccionInforme.mantenimiento => t.seccionMantenimiento,
+    SeccionInforme.consumo => t.seccionConsumo,
     SeccionInforme.financiero => t.seccionFinanciero,
     SeccionInforme.pendientes => t.seccionPendientes,
     SeccionInforme.documentos => t.seccionDocumentos,
@@ -395,6 +404,57 @@ final class _Piezas {
     Lado.trasero => t.posicionAtras,
     Lado.izquierdo || Lado.derecho => textoLado(t, l).toLowerCase(),
   };
+
+  List<pw.Widget> consumo(ConsumoInforme c) {
+    if (!c.hayTanqueadas) return [texto(t.informeSinTanqueadas)];
+    return [
+      if (c.promedio case final p?) ...[
+        renglon(t.consumoPromedio, textoRendimiento(t, p.valor!)),
+        renglon(t.filaTanquesValidos, '${p.n}'),
+        renglon(t.filaPeriodoMedido, _periodo(c.desde, c.hasta)),
+        renglon(t.filaCalidad, t.calidadDelPeriodo(textoCalidad(t, p.calidad))),
+        if (c.autonomia case final a?)
+          renglon(t.filaAutonomia, textoAutonomia(t, a)),
+        if (c.antiguo case final a?) ...[
+          pw.SizedBox(height: 4),
+          texto(
+            [
+              t.consumoMedidoHasta(
+                Formato.fecha(a.hasta),
+                Formato.km(a.distanciaM),
+              ),
+              if (a.diasAlInforme case final d?)
+                t.consumoInformeDespues(Formato.numero(d)),
+            ].join(' '),
+            tamano: 9,
+            negrita: true,
+          ),
+        ],
+        pw.SizedBox(height: 4),
+        texto(t.informeConsumoDetalle, tamano: 9, gris: true),
+      ] else
+        texto(t.informeSinMuestra),
+      pw.SizedBox(height: 8),
+      if (c.tanqueadas case final filas?) ...[
+        texto(t.informeTanqueadas, negrita: true),
+        pw.SizedBox(height: 4),
+        tabla(
+          [t.colFecha, t.colKm, t.cantidad, t.colTanqueLleno],
+          anchas: {0, 1, 2, 3},
+          [
+            for (final x in filas)
+              [
+                Formato.fecha(x.fecha),
+                x.distanciaM == null ? '' : Formato.km(x.distanciaM!),
+                Formato.galones(x.ml, decimales: 2),
+                x.llena ? t.si : t.no,
+              ],
+          ],
+        ),
+      ] else
+        texto(t.informeSinTablaTanqueadas, tamano: 9, gris: true),
+    ];
+  }
 
   List<pw.Widget> financiero(List<AnioFinanciero> anios) {
     final grupos = [

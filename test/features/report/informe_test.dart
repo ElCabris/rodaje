@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 import 'package:rodaje/features/documents/domain/documentos.dart';
+import 'package:rodaje/features/fuel/domain/consumo_de_moto.dart';
+import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/garage/domain/moto.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
@@ -112,6 +114,30 @@ void main() {
     ),
     'r3': const DetalleMantenimiento(tipo: TipoIntervencion.revisionGeneral),
   };
+  // Tres llenos: dos tanques de 100 km con 1 galón.
+  final tanqueadas = [
+    for (var i = 0; i < 3; i++)
+      RegistroTanqueada(
+        id: 't$i',
+        fecha: Fecha(2026, 6, 1 + i),
+        ml: galonesAMl(1),
+        completa: true,
+        total: 1600000,
+        totalM: kmAMetros(12000 + 100 * i),
+        estacion: 'ESTACION-PRIVADA',
+      ),
+  ];
+  final tableros = [
+    Tablero(
+      TramoOdometro(
+        id: 's1',
+        seq: 1,
+        lecturaInicialM: kmAMetros(10000),
+        aperturaM: kmAMetros(10000),
+      ),
+      Fecha(2026, 3, 1),
+    ),
+  ];
   FotoDeMoto foto(String letra, int mes) => FotoDeMoto(
     sha256: letra * 64,
     mime: 'image/jpeg',
@@ -160,41 +186,52 @@ void main() {
     hoy: hoy,
   );
 
-  InformeVenta armar(SeleccionInforme s, {bool conLegal = true}) =>
-      armarInforme(
-        DatosInforme(
-          moto: moto,
-          linea: linea,
-          tableros: const [],
-          fallas: [
-            Falla(
-              id: 'f1',
-              fecha: Fecha(2026, 10, 1),
-              sintoma: 'Ruido al frenar',
-              gravedad: GravedadFalla.moderada,
-              parte: ParteDeMoto.frenos,
-            ),
-            Falla(
-              id: 'f2',
-              fecha: Fecha(2026, 4, 1),
-              sintoma: 'Ya arreglada',
-              gravedad: GravedadFalla.leve,
-              reparacionId: 'r2',
-            ),
-          ],
-          agenda: agenda,
-          lineas: lineas,
-          valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
-          anuncios: anuncios,
-          ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
-          fotos: [foto('a', 9), foto('b', 5)],
-          mantenimientos: detalles,
-          legal: conLegal ? legal : null,
+  InformeVenta armar(
+    SeleccionInforme s, {
+    bool conLegal = true,
+    List<RegistroTanqueada>? conTanqueadas,
+    List<Registro>? conLinea,
+    Fecha? elDia,
+  }) => armarInforme(
+    DatosInforme(
+      moto: moto,
+      linea: conLinea ?? linea,
+      tableros: const [],
+      fallas: [
+        Falla(
+          id: 'f1',
+          fecha: Fecha(2026, 10, 1),
+          sintoma: 'Ruido al frenar',
+          gravedad: GravedadFalla.moderada,
+          parte: ParteDeMoto.frenos,
         ),
-        s,
-        hoy: hoy,
-        bytes: {'b' * 64: Uint8List(4)},
-      );
+        Falla(
+          id: 'f2',
+          fecha: Fecha(2026, 4, 1),
+          sintoma: 'Ya arreglada',
+          gravedad: GravedadFalla.leve,
+          reparacionId: 'r2',
+        ),
+      ],
+      agenda: agenda,
+      lineas: lineas,
+      valoracion: valorar(anuncios: anuncios, ajustes: const [], hoy: hoy),
+      anuncios: anuncios,
+      ajustes: const [Ajuste('Llanta trasera por cambiar', -5)],
+      fotos: [foto('a', 9), foto('b', 5)],
+      mantenimientos: detalles,
+      tanqueadas: conTanqueadas ?? tanqueadas,
+      consumo: analizarConsumo(
+        tanqueadas: conTanqueadas ?? tanqueadas,
+        tableros: tableros,
+        capacidadMl: galonesAMl(3),
+      ),
+      legal: conLegal ? legal : null,
+    ),
+    s,
+    hoy: elDia ?? hoy,
+    bytes: {'b' * 64: Uint8List(4)},
+  );
 
   test('pedir las fotos sin elegir ninguna es omitirlas', () {
     final i = armar(const SeleccionInforme().alternar(SeccionInforme.fotos));
@@ -208,32 +245,36 @@ void main() {
     expect(i.fotos!.single.bytes, isNull);
   });
 
-  test('por defecto: sin lo financiero, los documentos ni las fotos', () {
-    final i = armar(const SeleccionInforme());
-    expect(i.omitidas, [
-      SeccionInforme.financiero,
-      SeccionInforme.documentos,
-      SeccionInforme.fotos,
-    ]);
-    expect((i.financiero, i.documentos), (null, null));
-    expect(i.fotos, isNull);
-    final g = i.general!;
-    expect(
-      (g.marca, g.modelo, g.anio, g.cilindrajeCc),
-      ('Ficticia', 'Uno', 2022, 150),
-    );
-    expect(
-      (g.distanciaM, g.desde, g.registros, g.mantenimientos),
-      (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
-    );
-    final filas = i.mantenimiento!.filas;
-    expect(
-      [for (final m in filas) m.fecha],
-      [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
-      reason: 'del más reciente al más antiguo',
-    );
-    expect(filas.every((m) => m.nota == null), isTrue);
-  });
+  test(
+    'por defecto: sin el consumo, lo financiero, los documentos ni fotos',
+    () {
+      final i = armar(const SeleccionInforme());
+      expect(i.omitidas, [
+        SeccionInforme.consumo,
+        SeccionInforme.financiero,
+        SeccionInforme.documentos,
+        SeccionInforme.fotos,
+      ]);
+      expect((i.consumo, i.financiero, i.documentos), (null, null, null));
+      expect(i.fotos, isNull);
+      final g = i.general!;
+      expect(
+        (g.marca, g.modelo, g.anio, g.cilindrajeCc),
+        ('Ficticia', 'Uno', 2022, 150),
+      );
+      expect(
+        (g.distanciaM, g.desde, g.registros, g.mantenimientos),
+        (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
+      );
+      final filas = i.mantenimiento!.filas;
+      expect(
+        [for (final m in filas) m.fecha],
+        [Fecha(2026, 9, 1), Fecha(2026, 5, 1)],
+        reason: 'del más reciente al más antiguo',
+      );
+      expect(filas.every((m) => m.nota == null), isTrue);
+    },
+  );
 
   test('cada mantenimiento lleva todo lo suyo en campos propios', () {
     final m = armar(const SeleccionInforme()).mantenimiento!;
@@ -275,6 +316,84 @@ void main() {
     expect(v.ajustes.single.porcentaje, -5);
   });
 
+  test('el consumo, con las cifras de siempre y la tabla solo si se pide', () {
+    final pedido = const SeleccionInforme().alternar(SeccionInforme.consumo);
+    final c = armar(pedido).consumo!;
+    expect(c.promedio!.valor!.kmPorGalon, closeTo(100, .1));
+    expect((c.promedio!.n, c.promedio!.calidad), (2, Calidad.definitiva));
+    expect((c.desde, c.hasta), (Fecha(2026, 6, 1), Fecha(2026, 6, 3)));
+    expect(c.autonomia!.llenoKm, closeTo(300, .5));
+    expect(c.tanqueadas, isNull);
+
+    final t = armar(pedido.con(conTanqueadas: true)).consumo!.tanqueadas!;
+    expect([for (final x in t) x.fecha.dia], [3, 2, 1]);
+    expect(t.first, (
+      fecha: Fecha(2026, 6, 3),
+      distanciaM: kmAMetros(12200),
+      ml: galonesAMl(1),
+      llena: true,
+    ));
+    expect(
+      armar(const SeleccionInforme(conTanqueadas: true)).consumo,
+      isNull,
+      reason: 'la tabla sola no trae el consumo',
+    );
+  });
+
+  group('la última medición del consumo, a los 12.200 km del 3 de junio,', () {
+    final medida = Fecha(2026, 6, 3);
+    ConsumoAntiguo? antiguo({
+      required int lecturaDias,
+      required int km,
+      int? informeDias,
+    }) => armar(
+      const SeleccionInforme().alternar(SeccionInforme.consumo),
+      conLinea: [
+        Registro(
+          id: 'r',
+          tipo: TipoRegistro.lectura,
+          fecha: medida.masDias(lecturaDias),
+          orden: 1000,
+          lecturaM: kmAMetros(km),
+          totalM: kmAMetros(km),
+        ),
+      ],
+      elDia: medida.masDias(informeDias ?? lecturaDias),
+    ).consumo!.antiguo;
+
+    test('es reciente hasta 90 días y 1.000 km después', () {
+      expect(antiguo(lecturaDias: 0, km: 12200), isNull);
+      expect(antiguo(lecturaDias: 90, km: 13200), isNull);
+    });
+
+    test('es antigua si la moto siguió más de 1.000 km', () {
+      final a = antiguo(lecturaDias: 10, km: 13201)!;
+      expect((a.hasta, a.distanciaM), (medida, kmAMetros(12200)));
+      expect(a.diasAlInforme, isNull, reason: 'el informe es de esos días');
+    });
+
+    test('es antigua si hay lecturas más de 90 días después', () {
+      expect(antiguo(lecturaDias: 91, km: 12201)!.diasAlInforme, 91);
+    });
+
+    test('es antigua si el informe se hace mucho después', () {
+      final a = antiguo(lecturaDias: 0, km: 12200, informeDias: 200)!;
+      expect(a.diasAlInforme, 200);
+    });
+  });
+
+  test('sin muestra suficiente el consumo no lleva cifra', () {
+    final pedido = const SeleccionInforme().alternar(SeccionInforme.consumo);
+    final uno = armar(
+      pedido,
+      conTanqueadas: tanqueadas.take(1).toList(),
+    ).consumo!;
+    expect((uno.hayTanqueadas, uno.promedio), (true, null));
+    expect((uno.autonomia, uno.desde, uno.hasta), (null, null, null));
+    expect(uno.antiguo, isNull);
+    expect(armar(pedido, conTanqueadas: []).consumo!.hayTanqueadas, isFalse);
+  });
+
   test('quitar las reparaciones pendientes las nombra como omitidas', () {
     final i = armar(
       const SeleccionInforme().alternar(SeccionInforme.pendientes),
@@ -286,6 +405,7 @@ void main() {
   test('las notas y lo financiero solo si se piden', () {
     final i = armar(
       SeleccionInforme(conNotas: true, fotos: {'b' * 64, 'z' * 64})
+          .alternar(SeccionInforme.consumo)
           .alternar(SeccionInforme.financiero)
           .alternar(SeccionInforme.documentos)
           .alternar(SeccionInforme.fotos),

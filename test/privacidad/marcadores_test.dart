@@ -175,7 +175,7 @@ void main() {
       fecha: Fecha(2026, 5, 1),
       lecturaM: kmAMetros(11500),
       ml: galonesAMl(2),
-      precioUnitario: aCentesimas(16000),
+      precioUnitario: aCentesimas(16543),
       completa: true,
       estacion: _estacion,
       nota: 'NOTA-TANQUEO',
@@ -259,6 +259,7 @@ void main() {
       if (d != null &&
           d.anuncios.length == 3 &&
           d.fallas.isNotEmpty &&
+          d.tanqueadas.isNotEmpty &&
           d.mantenimientos.length == 2 &&
           d.legal?.multas.pendientes == 1) {
         return d;
@@ -268,7 +269,10 @@ void main() {
     throw StateError('Los datos del informe no cargaron');
   }
 
-  final todo = SeleccionInforme(secciones: SeccionInforme.values.toSet());
+  final todo = SeleccionInforme(
+    secciones: SeccionInforme.values.toSet(),
+    conTanqueadas: true,
+  );
 
   Future<String> pdf(SeleccionInforme s) async => latin1.decode(
     await generarInformePdf(
@@ -294,7 +298,8 @@ void main() {
       ..._soloEstado,
       _estacion,
       'NOTA-FALLA',
-      // Lo que costó un repuesto.
+      // El precio del galón y lo que costó un repuesto.
+      '16.543',
       '7.654.321',
     ]) {
       expect(s, isNot(contains(m)), reason: m);
@@ -323,6 +328,7 @@ void main() {
         'RepuestoVisible',
         'observaciones',
       ],
+      SeccionInforme.consumo: ['2,00 gal', 'Muestra insuficiente'],
       SeccionInforme.financiero: ['Lo pagado cada año'],
       SeccionInforme.pendientes: ['FallaVisible', 'Fallas sin arreglar'],
       SeccionInforme.documentos: ['SOAT', 'Multas pendientes'],
@@ -330,7 +336,9 @@ void main() {
     };
     for (final sola in propio.keys) {
       final s = textoDelPdf(
-        latin1.encode(await pdf(SeleccionInforme(secciones: {sola}))),
+        latin1.encode(
+          await pdf(SeleccionInforme(secciones: {sola}, conTanqueadas: true)),
+        ),
       );
       for (final MapEntry(key: seccion, value: marcas) in propio.entries) {
         for (final m in marcas) {

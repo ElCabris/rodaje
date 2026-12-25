@@ -2333,6 +2333,21 @@ class TextosEs extends Textos {
   }
 
   @override
+  String get resumenConsumo =>
+      'Promedio en km/galón, tanques válidos, periodo y autonomía';
+
+  @override
+  String get resumenConsumoSinMuestra =>
+      'Todavía no hay una muestra suficiente: el PDF lo dirá sin dar una cifra.';
+
+  @override
+  String get incluirTablaTanqueadas => 'Incluir la tabla de tanqueadas';
+
+  @override
+  String get incluirTablaTanqueadasDetalle =>
+      'Fecha, km, cantidad y si llenaste el tanque. Sin estación, precio ni notas.';
+
+  @override
   String get resumenFinanciero => 'Lo pagado cada año, por grupo';
 
   @override
@@ -2448,6 +2463,9 @@ class TextosEs extends Textos {
   String get seccionMantenimiento => 'Historial de mantenimiento';
 
   @override
+  String get seccionConsumo => 'Consumo';
+
+  @override
   String get seccionFinanciero => 'Historial financiero';
 
   @override
@@ -2458,6 +2476,9 @@ class TextosEs extends Textos {
 
   @override
   String get seccionFotos => 'Fotos y facturas';
+
+  @override
+  String get sinDatosAnotados => 'No hay datos anotados';
 
   @override
   String get filaMarcaModelo => 'Marca y modelo';
@@ -2531,6 +2552,54 @@ class TextosEs extends Textos {
   @override
   String get informeObservaciones =>
       'El propietario anotó observaciones en algunos trabajos que no se muestran en este informe.';
+
+  @override
+  String get informeSinTanqueadas => 'No hay tanqueadas anotadas.';
+
+  @override
+  String get informeSinMuestra =>
+      'Muestra insuficiente: todavía no hay un tanque completo que sirva de medida, así que no se da una cifra.';
+
+  @override
+  String get filaTanquesValidos => 'Tanques válidos';
+
+  @override
+  String get filaPeriodoMedido => 'Periodo medido';
+
+  @override
+  String get filaCalidad => 'Calidad del cálculo';
+
+  @override
+  String calidadDelPeriodo(String calidad) {
+    return '$calidad para el periodo medido';
+  }
+
+  @override
+  String consumoMedidoHasta(String fecha, String km) {
+    return 'Medido hasta el $fecha, a los $km. No hay mediciones posteriores.';
+  }
+
+  @override
+  String consumoInformeDespues(String dias) {
+    return 'El informe se generó $dias días después.';
+  }
+
+  @override
+  String get filaAutonomia => 'Autonomía estimada';
+
+  @override
+  String get informeConsumoDetalle =>
+      'Solo cuentan los tanques medidos entre dos llenados completos con odómetro, sin datos dudosos.';
+
+  @override
+  String get informeTanqueadas => 'Tanqueadas';
+
+  @override
+  String get colTanqueLleno => 'Tanque lleno';
+
+  @override
+  String get informeSinTablaTanqueadas =>
+      'El propietario no incluyó la tabla de tanqueadas.';
 
   @override
   String get informeFallas => 'Fallas sin arreglar';

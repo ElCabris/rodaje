@@ -36,8 +36,8 @@ abstract final class Formato {
   static String km(num metros, {int decimales = 0}) =>
       '${numero(metrosAKm(metros), decimales: decimales)} km';
 
-  static String galones(int ml) =>
-      '${numero(mlAGalones(ml), decimales: 3)} gal';
+  static String galones(int ml, {int decimales = 3}) =>
+      '${numero(mlAGalones(ml), decimales: decimales)} gal';
 
   static String volumen(int ml, UnidadVolumen unidad) => switch (unidad) {
     UnidadVolumen.galon => galones(ml),

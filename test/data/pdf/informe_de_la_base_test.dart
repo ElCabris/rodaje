@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
+import 'package:rodaje/features/fuel/domain/tanqueada.dart';
 import 'package:rodaje/features/maintenance/domain/falla.dart';
 import 'package:rodaje/features/maintenance/domain/intervencion.dart';
 import 'package:rodaje/features/report/domain/informe.dart';
@@ -15,6 +16,7 @@ void main() {
   late InformeDePrueba i;
   setUp(() async => i = await InformeDePrueba.abrir());
 
+  const porDefecto = SeleccionInforme();
   const limpiarFiltro = Trabajo('sistema.air_filter.clean');
   const cambiarFiltro = Trabajo('sistema.air_filter.replace');
 
@@ -103,11 +105,14 @@ void main() {
 
   test('sin nada anotado, cada sección dice qué falta', () async {
     final s = await i.pdf(
-      const SeleccionInforme().alternar(SeccionInforme.financiero),
+      const SeleccionInforme()
+          .alternar(SeccionInforme.consumo)
+          .alternar(SeccionInforme.financiero),
     );
     expectTodos(s, [
       'Mantenimientos anotados 0',
       'No hay mantenimientos anotados.',
+      'No hay tanqueadas anotadas.',
       'Todavía no hay gastos anotados.',
       'No hay reparaciones pendientes anotadas.',
     ]);
@@ -120,6 +125,93 @@ void main() {
     expect('El propietario omitió esta sección.'.allMatches(s), hasLength(2));
     // Sin textos del propietario no hay de qué advertir.
     expect(s, isNot(contains('salen tal como los escribió')));
+  });
+
+  BorradorTanqueada lleno(
+    int dia,
+    int km, {
+    int mes = 5,
+    bool completa = true,
+  }) => BorradorTanqueada(
+    fecha: Fecha(2026, mes, dia),
+    lecturaM: kmAMetros(km),
+    ml: galonesAMl(2),
+    precioUnitario: aCentesimas(16543),
+    completa: completa,
+    estacion: 'ESTACION-OCULTA',
+    nota: 'NOTA-OCULTA',
+  );
+  final conConsumo = porDefecto.alternar(SeccionInforme.consumo);
+
+  test('el consumo: sin muestra lo dice; con ella, da las cifras', () async {
+    await i.tanqueo(lleno(1, 10200));
+    final sin = await i.pdf(conConsumo);
+    expect(sin, contains('Muestra insuficiente'));
+    expect(sin, isNot(contains('km/gal')));
+
+    // Sin la capacidad ningún tanque llega a definitivo.
+    await i.ponerCapacidad(galonesAMl(3));
+    await i.tanqueo(lleno(10, 10400));
+    await i.tanqueo(lleno(15, 10450, completa: false));
+    await i.tanqueo(lleno(20, 10800));
+    final con = await i.pdf(conConsumo);
+    expectTodos(con, [
+      'Consumo promedio 100,0 km/gal',
+      'Tanques válidos 2',
+      'Periodo medido 1 may 2026 - 20 may 2026',
+      'Calidad del cálculo Definitivo para el periodo medido',
+      'Autonomía estimada 300 km con el tanque lleno',
+      'El propietario no incluyó la tabla de tanqueadas.',
+    ]);
+    expect(con, isNot(contains('Tanque lleno')));
+
+    final tabla = await i.pdf(conConsumo.con(conTanqueadas: true));
+    expectTodos(tabla, [
+      'Fecha Km Cantidad Tanque lleno',
+      '15 may 2026 10.450 km 2,00 gal no',
+      '1 may 2026 10.200 km 2,00 gal sí',
+    ]);
+    for (final oculto in ['OCULTA', '16.543']) {
+      expect(tabla, isNot(contains(oculto)), reason: oculto);
+    }
+  });
+
+  test('un consumo antiguo dice hasta cuándo se midió', () async {
+    await i.ponerCapacidad(galonesAMl(3));
+    await i.tanqueo(lleno(1, 10200));
+    await i.tanqueo(lleno(20, 10400));
+    // Esta no cierra ningún tanque: no es una medición.
+    await i.tanqueo(lleno(25, 10450, completa: false));
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 6, 2),
+        lecturaM: kmAMetros(12000),
+        trabajos: const [limpiarFiltro],
+      ),
+    );
+    expectTodos(await i.pdf(conConsumo), [
+      'Medido hasta el 20 may 2026, a los 10.400 km. No hay mediciones '
+          'posteriores. El informe se generó 215 días después.',
+    ]);
+  });
+
+  test('un consumo reciente no lleva ese aviso', () async {
+    await i.ponerCapacidad(galonesAMl(3));
+    await i.tanqueo(lleno(1, 10200, mes: 12));
+    await i.tanqueo(lleno(10, 10400, mes: 12));
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 12, 20),
+        lecturaM: kmAMetros(10900),
+        trabajos: const [limpiarFiltro],
+      ),
+    );
+    final s = await i.pdf(conConsumo);
+    expect(s, contains('Consumo promedio 100,0 km/gal'));
+    expect(s, contains('Definitivo para el periodo medido'));
+    for (final aviso in ['Medido hasta', 'posteriores', 'días después']) {
+      expect(s, isNot(contains(aviso)), reason: aviso);
+    }
   });
 
   test('100 mantenimientos: están todos y en pocas páginas', () async {
