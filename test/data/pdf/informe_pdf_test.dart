@@ -42,9 +42,11 @@ void main() {
             cilindrajeCc: 150,
             distanciaM: kmAMetros(15000),
             lecturaM: kmAMetros(3000),
+            leidoEl: Fecha(2026, 9, 1),
+            inicioM: kmAMetros(12000),
             desde: Fecha(2026, 3, 1),
+            hasta: Fecha(2026, 10, 1),
             registros: 3,
-            mantenimientos: 1,
             tableros: 2,
           ),
     mantenimiento: omitidas.contains(SeccionInforme.mantenimiento)
@@ -213,7 +215,10 @@ void main() {
     final s = await texto(completo());
     for (final esperado in [
       'Ficticia Uno 2022',
-      'Distancia recorrida 15.000 km',
+      'Resumen Distancia recorrida 15.000 km · última lectura: 1 sep 2026',
+      '150 cc Distancia recorrida 15.000 km · última lectura: 1 sep 2026',
+      'Registros desde 1 mar 2026, con 12.000 km',
+      'Mantenimientos vencidos 1 vencido; de 1 plan faltan datos',
       '1 sep 2026 15.000 km Preventivo Cambiar llanta trasera (90/90)',
       'Consumo promedio 100,0 km/gal',
       'Cambiar aceite de motor: vencido hace 400 km',
@@ -340,7 +345,14 @@ void main() {
     expect(alDia, contains(nada));
     expect(alDia, isNot(contains(sinPlanes)));
 
+    expect(ninguno, contains('Mantenimientos vencidos Sin planes anotados'));
+    expect(alDia, contains('Mantenimientos vencidos 0 '));
+
     final sinBase = await con(planes: 2, sinBase: 2);
+    expect(
+      sinBase,
+      contains('Mantenimientos vencidos De 2 planes faltan datos'),
+    );
     expect(sinBase, contains(noSeSabe));
     expect(sinBase, isNot(contains(nada)));
   });

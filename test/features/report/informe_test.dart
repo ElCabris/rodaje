@@ -298,9 +298,10 @@ void main() {
       ('Ficticia', 'Uno', 2022, 150),
     );
     expect(
-      (g.distanciaM, g.desde, g.registros, g.mantenimientos),
-      (kmAMetros(15000), Fecha(2026, 3, 1), 3, 2),
+      (g.distanciaM, g.desde, g.hasta, g.registros),
+      (kmAMetros(15000), Fecha(2026, 3, 1), Fecha(2026, 9, 1), 3),
     );
+    expect((g.leidoEl, g.inicioM), (Fecha(2026, 9, 1), kmAMetros(10000)));
     final filas = i.mantenimiento!.filas;
     expect(
       [for (final m in filas) m.fecha],
@@ -308,6 +309,25 @@ void main() {
       reason: 'del más reciente al más antiguo',
     );
     expect(filas.every((m) => m.nota == null), isTrue);
+  });
+
+  test('los km se fechan con su lectura, no con el último registro', () {
+    Registro gasto(Fecha f) => Registro(
+      id: 'g${f.mes}',
+      tipo: TipoRegistro.gasto,
+      fecha: f,
+      orden: 1000,
+    );
+    final g = armar(
+      const SeleccionInforme(),
+      conLinea: [gasto(Fecha(2026, 2, 1)), ...linea, gasto(Fecha(2026, 11, 1))],
+    ).general!;
+    expect((g.hasta, g.leidoEl), (Fecha(2026, 11, 1), Fecha(2026, 9, 1)));
+    expect(
+      (g.desde, g.inicioM),
+      (Fecha(2026, 2, 1), null),
+      reason: 'no se sabe con cuántos km empezó',
+    );
   });
 
   test('cada mantenimiento lleva todo lo suyo en campos propios', () {

@@ -110,7 +110,11 @@ void main() {
           .alternar(SeccionInforme.financiero),
     );
     expectTodos(s, [
+      'Distancia recorrida No hay datos anotados',
+      'Periodo registrado No hay datos anotados',
       'Mantenimientos anotados 0',
+      'Último mantenimiento No hay datos anotados',
+      'Mantenimientos vencidos Sin planes anotados',
       'No hay mantenimientos anotados.',
       'No hay tanqueadas anotadas.',
       'Todavía no hay gastos anotados.',
@@ -208,6 +212,8 @@ void main() {
       ),
     );
     expectTodos(await i.pdf(conConsumo), [
+      'Distancia recorrida 12.000 km · última lectura: 2 jun 2026',
+      'Registros desde 1 may 2026, con 10.200 km',
       'Medido hasta el 20 may 2026, a los 10.400 km. No hay mediciones '
           'posteriores. El informe se generó 215 días después.',
     ]);
@@ -323,5 +329,47 @@ void main() {
       expect(RegExp(r'\br\d+\b').allMatches(s), hasLength(900));
       expect('W'.allMatches(s), hasLength(5000));
     });
+  });
+
+  test('el resumen no cuenta nada de una sección omitida', () async {
+    await i.mantenimiento(
+      BorradorIntervencion(
+        fecha: Fecha(2026, 4, 2),
+        lecturaM: kmAMetros(11000),
+        trabajos: const [limpiarFiltro],
+      ),
+    );
+    await i.falla(
+      BorradorFalla(fecha: Fecha(2026, 7, 1), sintoma: 'Ruido al frenar'),
+    );
+    final completo = await i.pdf();
+    expectTodos(completo, [
+      'Resumen Distancia recorrida 11.000 km · última lectura: 2 abr 2026',
+      'Periodo registrado 2 abr 2026 - 1 jul 2026',
+      'Mantenimientos anotados 1',
+      'Último mantenimiento 2 abr 2026 · 11.000 km · Preventivo',
+      'Fallas sin arreglar 1',
+    ]);
+
+    final sinHistorial = await i.pdf(
+      porDefecto.alternar(SeccionInforme.mantenimiento),
+    );
+    expect(sinHistorial, isNot(contains('Mantenimientos anotados')));
+    expect(sinHistorial, isNot(contains('Último mantenimiento')));
+    expect(sinHistorial, isNot(contains('Preventivo')));
+
+    final sinPendientes = await i.pdf(
+      porDefecto.alternar(SeccionInforme.pendientes),
+    );
+    expect(sinPendientes, isNot(contains('Fallas sin arreglar')));
+    expect(sinPendientes, isNot(contains('vencidos')));
+
+    final sinGeneral = await i.pdf(porDefecto.alternar(SeccionInforme.general));
+    expect(sinGeneral, isNot(contains('Distancia recorrida')));
+    expect(sinGeneral, isNot(contains('Periodo registrado')));
+    expect(sinGeneral, isNot(contains('Ficticia')));
+
+    final nada = await i.pdf(const SeleccionInforme(secciones: {}));
+    expect(nada, isNot(contains('Resumen')));
   });
 }

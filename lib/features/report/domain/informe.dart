@@ -203,7 +203,6 @@ final class GeneralInforme {
     required this.marca,
     required this.modelo,
     required this.registros,
-    required this.mantenimientos,
     required this.tableros,
     this.anio,
     this.cilindrajeCc,
@@ -211,7 +210,10 @@ final class GeneralInforme {
     this.alimentacion,
     this.distanciaM,
     this.lecturaM,
+    this.leidoEl,
+    this.inicioM,
     this.desde,
+    this.hasta,
   });
 
   final String marca;
@@ -227,10 +229,17 @@ final class GeneralInforme {
   /// Lo que marca el tablero que tiene ahora.
   final int? lecturaM;
 
-  /// Desde cuándo hay registros.
+  /// De cuándo es [distanciaM].
+  final Fecha? leidoEl;
+
+  /// La distancia con que empezó el historial. `null` si el primer día no se
+  /// anotó el odómetro.
+  final int? inicioM;
+
+  /// Las fechas del primer registro y del último.
   final Fecha? desde;
+  final Fecha? hasta;
   final int registros;
-  final int mantenimientos;
   final int tableros;
 }
 
@@ -551,11 +560,14 @@ InformeVenta armarInforme(
             alimentacion: moto.alimentacion,
             distanciaM: conDistancia.lastOrNull?.totalM,
             lecturaM: lecturas.lastOrNull,
+            leidoEl: conDistancia.lastOrNull?.fecha,
+            inicioM: switch (conDistancia.firstOrNull) {
+              final r? when r.fecha == desde => r.totalM,
+              _ => null,
+            },
             desde: desde,
+            hasta: linea.lastOrNull?.fecha,
             registros: linea.length,
-            mantenimientos: linea
-                .where((r) => r.tipo == TipoRegistro.mantenimiento)
-                .length,
             tableros: tableros.length,
           ),
     mantenimiento: !incluye(SeccionInforme.mantenimiento)

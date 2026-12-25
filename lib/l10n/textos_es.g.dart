@@ -2510,7 +2510,57 @@ class TextosEs extends Textos {
   String get seccionFotos => 'Fotos y facturas';
 
   @override
+  String get informeResumen => 'Resumen';
+
+  @override
+  String get filaPeriodo => 'Periodo registrado';
+
+  @override
+  String get filaUltimoMantenimiento => 'Último mantenimiento';
+
+  @override
   String get sinDatosAnotados => 'No hay datos anotados';
+
+  @override
+  String get sinPlanesAnotados => 'Sin planes anotados';
+
+  @override
+  String resumenVencidos(int n, int m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n vencidos',
+      one: '1 vencido',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      m,
+      locale: localeName,
+      other: 'de $m planes faltan datos',
+      one: 'de 1 plan faltan datos',
+    );
+    return '$_temp0; $_temp1';
+  }
+
+  @override
+  String vencidosSinBase(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'De $n planes faltan datos',
+      one: 'De 1 plan faltan datos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanciaLeida(String km, String fecha) {
+    return '$km · última lectura: $fecha';
+  }
+
+  @override
+  String desdeConKm(String fecha, String km) {
+    return '$fecha, con $km';
+  }
 
   @override
   String get filaMarcaModelo => 'Marca y modelo';

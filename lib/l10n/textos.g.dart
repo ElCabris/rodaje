@@ -4195,11 +4195,59 @@ abstract class Textos {
   /// **'Fotos y facturas'**
   String get seccionFotos;
 
+  /// No description provided for @informeResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get informeResumen;
+
+  /// No description provided for @filaPeriodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo registrado'**
+  String get filaPeriodo;
+
+  /// No description provided for @filaUltimoMantenimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Último mantenimiento'**
+  String get filaUltimoMantenimiento;
+
   /// No description provided for @sinDatosAnotados.
   ///
   /// In es, this message translates to:
   /// **'No hay datos anotados'**
   String get sinDatosAnotados;
+
+  /// No description provided for @sinPlanesAnotados.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin planes anotados'**
+  String get sinPlanesAnotados;
+
+  /// No description provided for @resumenVencidos.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 vencido} other{{n} vencidos}}; {m, plural, =1{de 1 plan faltan datos} other{de {m} planes faltan datos}}'**
+  String resumenVencidos(int n, int m);
+
+  /// No description provided for @vencidosSinBase.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{De 1 plan faltan datos} other{De {n} planes faltan datos}}'**
+  String vencidosSinBase(int n);
+
+  /// No description provided for @distanciaLeida.
+  ///
+  /// In es, this message translates to:
+  /// **'{km} · última lectura: {fecha}'**
+  String distanciaLeida(String km, String fecha);
+
+  /// No description provided for @desdeConKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha}, con {km}'**
+  String desdeConKm(String fecha, String km);
 
   /// No description provided for @filaMarcaModelo.
   ///

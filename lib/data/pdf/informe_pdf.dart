@@ -82,6 +82,7 @@ Future<Uint8List> generarInformePdf(
             tamano: 14,
           ),
         pw.SizedBox(height: 12),
+        ...p.resumen(i),
         p.aviso([
           t.informeGenerado(Formato.fecha(i.generado)),
           t.informeDeclarado,
@@ -175,6 +176,7 @@ final class _Piezas {
   );
 
   pw.Widget aviso(List<String> lineas) => pw.Container(
+    width: double.infinity,
     padding: const pw.EdgeInsets.all(10),
     decoration: pw.BoxDecoration(
       border: pw.Border.all(color: PdfColors.grey500),
@@ -244,10 +246,74 @@ final class _Piezas {
     _ => 90,
   };
 
+  /// Lee solo lo que el informe incluye: de una sección omitida no hay nada
+  /// que mostrar aquí.
+  List<pw.Widget> resumen(InformeVenta i) {
+    final InformeVenta(:general, :mantenimiento, :pendientes) = i;
+    final filas = [
+      if (general != null) ...[
+        renglon(t.filaDistancia, _distancia(general) ?? t.sinDatosAnotados),
+        renglon(t.filaPeriodo, _periodo(general.desde, general.hasta)),
+      ],
+      if (mantenimiento != null) ...[
+        renglon(t.filaMantenimientos, '${mantenimiento.filas.length}'),
+        renglon(
+          t.filaUltimoMantenimiento,
+          switch (mantenimiento.filas.firstOrNull) {
+            null => t.sinDatosAnotados,
+            final f => [
+              Formato.fecha(f.fecha),
+              if (f.distanciaM case final m?) Formato.km(m),
+              if (f.tipo case final x?) textoTipoCorto(t, x),
+            ].join(' · '),
+          },
+        ),
+      ],
+      if (pendientes != null) ...[
+        renglon(t.informeFallas, '${pendientes.fallas.length}'),
+        renglon(t.planesVencidos, _vencidos(pendientes)),
+      ],
+    ];
+    return [
+      if (filas.isNotEmpty) ...[
+        pw.Container(
+          padding: const pw.EdgeInsets.fromLTRB(10, 8, 10, 8),
+          decoration: pw.BoxDecoration(
+            color: PdfColors.grey200,
+            borderRadius: pw.BorderRadius.circular(4),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              texto(t.informeResumen, tamano: 12, negrita: true),
+              pw.SizedBox(height: 2),
+              ...filas,
+            ],
+          ),
+        ),
+        pw.SizedBox(height: 10),
+      ],
+    ];
+  }
+
   String _periodo(Fecha? desde, Fecha? hasta) => switch ((desde, hasta)) {
     (final a?, final b?) when a == b => Formato.fecha(a),
     (final a?, final b?) => '${Formato.fecha(a)} – ${Formato.fecha(b)}',
     _ => t.sinDatosAnotados,
+  };
+
+  /// Con la fecha en que se leyó: puede no ser de hoy.
+  String? _distancia(GeneralInforme g) => switch ((g.distanciaM, g.leidoEl)) {
+    (null, _) => null,
+    (final m?, null) => Formato.km(m),
+    (final m?, final f?) => t.distanciaLeida(Formato.km(m), Formato.fecha(f)),
+  };
+
+  String _vencidos(PendientesInforme p) => switch (p.planesSinBase) {
+    _ when p.planes == 0 => t.sinPlanesAnotados,
+    0 => '${p.vencidos.length}',
+    final n when n == p.planes => t.vencidosSinBase(n),
+    final n => t.resumenVencidos(p.vencidos.length, n),
   };
 
   /// Solo el estado y hasta cuándo: ni números, ni entidades, ni valores.
@@ -292,15 +358,19 @@ final class _Piezas {
       renglon(t.filaTransmision, textoTransmision(t, g.transmision!)),
     if (g.alimentacion != null)
       renglon(t.filaAlimentacion, textoAlimentacion(t, g.alimentacion!)),
-    if (g.distanciaM != null)
-      renglon(t.filaDistancia, Formato.km(g.distanciaM!)),
+    if (_distancia(g) case final d?) renglon(t.filaDistancia, d),
     if (g.tableros > 1 && g.lecturaM != null) ...[
       renglon(t.filaTablero, Formato.km(g.lecturaM!)),
       renglon(t.filaTableros, '${g.tableros}'),
     ],
-    if (g.desde != null) renglon(t.filaDesde, Formato.fecha(g.desde!)),
+    if (g.desde case final f?)
+      renglon(
+        t.filaDesde,
+        g.inicioM == null
+            ? Formato.fecha(f)
+            : t.desdeConKm(Formato.fecha(f), Formato.km(g.inicioM!)),
+      ),
     renglon(t.filaRegistros, '${g.registros}'),
-    renglon(t.filaMantenimientos, '${g.mantenimientos}'),
     if (g.tableros > 1) ...[
       pw.SizedBox(height: 4),
       texto(t.distanciaConTableros, tamano: 9, gris: true),

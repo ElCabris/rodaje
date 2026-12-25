@@ -326,6 +326,7 @@ void main() {
       SeccionInforme.mantenimiento: [
         'TrabajoVisible',
         'RepuestoVisible',
+        'Mantenimientos anotados',
         'observaciones',
       ],
       SeccionInforme.consumo: ['2,00 gal', 'Muestra insuficiente'],
