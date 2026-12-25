@@ -98,7 +98,7 @@ Versiones consultadas en pub.dev el 2026-12-21.
 | Base de datos | Aislamiento del sistema operativo; cifrado opcional con una clave aleatoria guardada con el Android Keystore. En iOS todavía no se ofrece. El detalle está en [03](03-modelo-datos.md#cifrado-de-la-base) |
 | Respaldo | Cifrado con contraseña por defecto; exportarlo sin cifrar exige confirmación |
 | Fotos | Se eliminan los metadatos EXIF (incluida la ubicación GPS) al adjuntarlas. Con la base cifrada, se cifran con una subclave de su clave ([03](03-modelo-datos.md#fotos-cifradas)) |
-| Placa, VIN, mecánico, dirección, notas | Marcados como sensibles; excluidos de toda exportación salvo que se incluyan a mano. El informe de venta solo deja incluir las notas de los mantenimientos: placa, VIN, estaciones, talleres, mecánicos y direcciones no tienen sitio en su modelo |
+| Placa, VIN, mecánico, dirección, notas | Marcados como sensibles; excluidos de toda exportación salvo que se incluyan a mano. En el informe de venta, placa, VIN, estaciones, talleres, mecánicos y direcciones no tienen sitio en el modelo. Las notas de los mantenimientos salen solo si se piden. Las descripciones, los síntomas y las fotos elegidas salen tal cual y podrían mostrar esos datos: la pantalla lo advierte ([fase 4](12-fase-4.md#el-informe-como-hoja-de-vida)) |
 | Copia automática de Android | Desactivada: una base cifrada restaurada sin su clave sería ilegible |
 
 La contraseña del respaldo no se puede recuperar. La app lo advierte al crearla y verifica cada respaldo abriéndolo después de escribirlo.

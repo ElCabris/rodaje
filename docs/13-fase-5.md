@@ -81,4 +81,4 @@ Se suma a las listas de las fases [1](09-fase-1.md#validación-en-un-teléfono-r
 - **Importar mantenimientos, fallas, lavadas o aditivos.** El CSV no trae sus repuestos, productos ni detalles.
 - **Ocultar el nombre de una foto cifrada.** Sigue siendo el SHA-256 de la foto: quien ya tenga esa misma foto puede comprobar que está en el teléfono, pero no puede ver ninguna otra.
 - **Cifrado en iOS.**
-- Siguen abiertos el consumo en el informe, las letras fuera de Latin-1 en el PDF, recuperar una base cifrada sin su clave y los precios en línea ([fase 4](12-fase-4.md#lo-que-todavía-no-hace)).
+- Siguen abiertos las letras fuera de Latin-1 en el PDF, recuperar una base cifrada sin su clave y los precios en línea ([fase 4](12-fase-4.md#lo-que-todavía-no-hace)).

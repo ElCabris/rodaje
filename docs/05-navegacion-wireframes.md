@@ -274,21 +274,32 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 │ INCLUIR                            │
 │ [✓] Información general            │
 │ [✓] Historial de mantenimiento     │
+│     ⓘ La descripción es texto      │
+│       libre y se comparte tal como │
+│       la escribiste. Revísala.     │
+│ [✓] Consumo                        │
+│     [ ] Incluir la tabla de        │
+│         tanqueadas                 │
 │ [ ] Historial financiero           │
 │     El PDF dirá que omitiste esta  │
 │     sección.                       │
 │ [✓] Reparaciones pendientes        │
 │     Fallas sin arreglar: 1. …      │
+│     ⓘ El síntoma es texto libre…   │
 │ [ ] Documentos y multas            │
 │     Vigencias y si hay multas      │
 │     pendientes, sin números        │
-│ [✓] Valoración                     │
-│     Ningún anuncio vigente. Faltan │
-│     3 para estimar un rango.       │
+│ [–] Valoración (bloqueada)         │
+│     No se puede incluir todavía.   │
+│     2 anuncios vigentes. Falta 1.  │
 │     [+ Agregar anuncio]            │
-│ [ ] Fotos y facturas               │
-│     0 de 2 elegidas                │
-│     [ ] ▣ Mantenimiento del 20 abr │
+│ [✓] Fotos y facturas               │
+│     1 de 2 elegidas                │
+│     ⓘ Pueden mostrar la placa, tu  │
+│       nombre, el taller o una      │
+│       dirección. Revísalas.        │
+│     [✓] ▣ Mantenimiento del 20 abr │
+│         [ ] Es una factura         │
 │ OCULTO POR PRIVACIDAD              │
 │ 🔒 Placa y VIN                     │
 │ 🔒 Estaciones, talleres, mecánicos │
@@ -300,11 +311,20 @@ El paso 2 lista los registros afectados, con su valor antes y después, y pide c
 ```
 
 - La vista previa muestra exactamente lo que se comparte: es el mismo archivo que se guarda o se comparte desde ahí.
-- Toda sección que no se incluye, como las reparaciones pendientes, aparece en el PDF con «El propietario omitió esta sección.», y el aviso del principio la nombra.
-- Pedir fotos sin elegir ninguna es omitirlas.
+- Vienen marcadas la información general, el historial de mantenimiento y las reparaciones pendientes. Lo demás se pide a propósito.
+- El PDF empieza con un resumen: km con la fecha de su última lectura, periodo registrado, mantenimientos, el último y lo pendiente. Cada renglón sale solo si su sección está incluida.
+- Cada mantenimiento lleva su tipo, los trabajos con su acción («Cambiar filtro de aire»), los repuestos y la descripción, sin que uno oculte a otro. Lo que costó no sale ahí.
+- Lo que se encontró en cada trabajo no sale. Si hay algo anotado, el PDF dice que existen observaciones que no se muestran, y la pantalla lo avisa.
+- Consumo usa las cifras de la pantalla de consumo. Sin muestra suficiente lo dice y no da cifra. Si la última medición ya es antigua, dice hasta cuándo se midió. La tabla de tanqueadas es una casilla aparte, dentro de Consumo, sin estación, precio ni notas.
+- El dinero invertido va en el historial financiero. Un grupo sin gastos en un año dice «Sin anotar», no `$ 0`.
+- Valoración no se puede marcar con menos de 3 anuncios vigentes, y el motivo se dice solo en la pantalla. Al marcarla, avisa que el comprador verá el rango completo.
+- Toda sección que no se incluye, como las reparaciones pendientes, aparece en el PDF con «El propietario omitió esta sección.», y el aviso del principio la nombra. La valoración es la excepción: el aviso solo dice que el informe no la incluye.
+- Una sección incluida sin datos lo dice, como «No hay mantenimientos anotados». Las fotos dicen «No hay fotos anotadas» si la moto no tiene ninguna; pedirlas sin elegir es omitirlas.
+- Las fotos van en dos columnas. Al elegir una se puede marcar «Es una factura»: va sola y a todo el ancho. La marca vale solo para ese informe.
+- Si lleva fotos, el PDF aclara que la exclusión cubre los datos escritos y no el contenido de las imágenes. Si lleva descripciones, notas o síntomas, aclara que salen tal como se escribieron.
 - El PDF indica en el aviso del principio y al pie de cada página que los datos fueron declarados por el propietario y no están verificados por terceros.
 - Placa, VIN, estaciones, talleres, mecánicos y direcciones no se pueden incluir: el modelo que recibe el generador no tiene campos para ellos. Las notas de los mantenimientos sí, apagadas por defecto.
-- El precio de compra no sale: el bloque de dinero invertido lo dice.
+- El precio de compra no sale: el dinero invertido lo dice.
 - Documentos y multas va sin marcar. Si se incluye, lleva el estado de cada documento y si hay multas pendientes, como declarados por el propietario. Nunca lleva números de póliza, de certificado o de comparendo, entidades, motivos ni valores.
 
 ## Documentos y multas
