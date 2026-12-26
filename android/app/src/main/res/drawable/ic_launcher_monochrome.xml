@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un solo color, para los iconos con tema de Android 13. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.148"
+        android:scaleY="0.148"
+        android:translateX="16.112"
+        android:translateY="14.928">
+        <path
+            android:pathData="M151,372A148,148 0,1 1,361 372"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="58"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M256,268L322,202"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="34"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M218,268a38,38 0,1 0,76 0a38,38 0,1 0,-76 0z" />
+        <path
+            android:pathData="M216,400H296"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="30"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
